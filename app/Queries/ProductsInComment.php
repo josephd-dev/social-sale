@@ -1,0 +1,20 @@
+<?php
+
+namespace App\Queries;
+
+use App\Models\Comment;
+use App\Models\Product;
+use Illuminate\Database\Eloquent\Builder;
+
+class ProductsInComment
+{
+    public function __invoke(Comment $comment): Builder
+    {
+        $message = $comment->message;
+
+        return Product::query()
+            ->whereHas('tags', function ($query) use ($message) {
+                $query->whereRaw("'$message' REGEXP name");
+            });
+    }
+}
