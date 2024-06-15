@@ -1,7 +1,7 @@
-@servers(['staging' => 'dev@137.184.246.131']);
+@servers(['staging' => 'dev@social-sale.rubic.chat']);
 
 @setup
-    $repository = "git@github.com:RobustAgency/amazon-review-intelligence.git";
+    $repository = "git@github.com:RobustAgency/social-sale.git";
     $releases_dir = '/var/www/app/releases';
     $app_dir = '/var/www/app';
     $release = date('Y_m_d_H_i_s');
@@ -20,7 +20,7 @@
 @task('clone_repository')
     echo 'Cloning repository'
     [ -d {{ $releases_dir }} ] || mkdir {{ $releases_dir }}
-    git clone --depth 1 --branch development {{ $repository }} {{ $new_release_dir }}
+    git clone --depth 1 --branch main {{ $repository }} {{ $new_release_dir }}
     cd {{ $new_release_dir }}
     git reset --hard {{ $commit }}
 @endtask
