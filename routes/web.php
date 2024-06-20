@@ -11,9 +11,13 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/privacy-policy', function () {
+    return view('privacy-policy');
+});
+
+Route::get('/terms-of-service', function () {
+    return view('terms-of-service');
+});
 
 Route::get('/auth/facebook', [FacebookOAuthController::class, 'redirect']);
 Route::get('/auth/facebook/callback', [FacebookOAuthController::class, 'callback']);
@@ -22,8 +26,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-
-    Route::get('/comments', [CommentsController::class, 'index']);
+    Route::get('/dashboard', [CommentsController::class, 'index'])->name('dashboard');
 });
 
 Route::get('/facebook/subscribe-webhooks', function () {

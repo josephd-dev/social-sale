@@ -3,18 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Models\Comment;
-use Illuminate\Http\Request;
+use Inertia\Inertia;
 
 class CommentsController extends Controller
 {
     public function index()
     {
-        $comments = Comment::query()->with('privateMessage:id')->select('id', 'commentor', 'post_type', 'message')->paginate();
+        $comments = Comment::query()->with('privateMessage:comment_id')->select('id', 'commentor', 'post_type', 'post_link', 'facebook_id', 'message', 'created_at')->latest()->paginate();
 
-        return \response()->json([
-            'data' => $comments,
-            'message' => '',
-            'error' => false,
+        return Inertia::render('Activity/Show', [
+            'comments' => $comments,
         ]);
     }
 }
