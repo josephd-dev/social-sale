@@ -44,7 +44,6 @@ Route::get('/shopify/subscribe-webhooks', function (Shopify $shopify) {
     foreach (\App\Http\Controllers\ShopifyWebhookController::getWebhooks() as $webhook) {
         if (\array_search($webhook['name'], \array_column($registeredWebhooks, 'topic')) === false) {
             $shopify->createWebhookSubscription($webhook['name'], $webhook['callback']);
-            \dump("{$webhook['name']} webhook registered for {$this->store->name} store.");
         }
     }
 
