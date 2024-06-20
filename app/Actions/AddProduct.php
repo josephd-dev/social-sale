@@ -37,11 +37,13 @@ class AddProduct
         $tags = \array_filter($tags);
 
         foreach ($tags as $tag) {
-            $tagAttrs = [
-                'name' => $tag,
-                'product_id' => $product->id,
-            ];
-            Tag::where($tagAttrs)->firstOr(fn () => Tag::create($tagAttrs));
+            if (\str_starts_with($tag, 'trigger-')) {
+                $tagAttrs = [
+                    'name' => $tag,
+                    'product_id' => $product->id,
+                ];
+                Tag::where($tagAttrs)->firstOr(fn () => Tag::create($tagAttrs));
+            }
         }
     }
 }
