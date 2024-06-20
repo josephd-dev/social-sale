@@ -25,6 +25,7 @@ class Shopify
     public function getAllProducts(array $params = []): Iterator
     {
         $nextPage = true;
+        $params['active'] = 'true';
         unset($params['page_info'], $params['limit']);
         while ($nextPage) {
             \is_string($nextPage) ? $params['page_info'] = $nextPage : null;
