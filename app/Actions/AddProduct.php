@@ -38,6 +38,7 @@ class AddProduct
 
         foreach ($tags as $tag) {
             if (\str_starts_with($tag, 'trigger-')) {
+                $tag = \substr($tag, 8);
                 $tagAttrs = [
                     'name' => $tag,
                     'product_id' => $product->id,
