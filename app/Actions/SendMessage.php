@@ -15,7 +15,7 @@ class SendMessage
         $accessToken = \App\Models\User::first()->facebook_page_token;
 
         \logger()->info("Sending message to comment.", ['comment_id' => $commentId]);
-        
+
         $message = $this->buildMessage($comment);
         $res = Http::retry(3, 60)->connectTimeout(120)->timeout(60)->post("https://graph.facebook.com/v20.0/{$pageId}/messages?access_token={$accessToken}", $message);
 
@@ -62,7 +62,7 @@ class SendMessage
                                     [
                                         "type" => "web_url",
                                         "url" => $websiteAddress . '/products/' . $product->handle,
-                                        "title" => "Show Now",
+                                        "title" => "Shop Now",
                                     ]
                                 ],
                             ];
