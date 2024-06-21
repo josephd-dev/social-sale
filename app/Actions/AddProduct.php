@@ -17,16 +17,14 @@ class AddProduct
         $productId = $product['id'];
         $shortDescription = $this->shopify->getProductMetafields($productId, ['key' => 'description_tag'])[0]['value'] ?? null;
         $imageUrl = \reset($product['images'])['src'] ?? null;
-        $tags = $product['tags'];
-        $product = Product::updateOrCreate([
+        $product = Product::create([
             'shopify_id' => $productId,
-        ], [
             'name' => $product['title'],
             'handle' => $product['handle'],
             'image_url' => $imageUrl,
             'short_description' => $shortDescription,
         ]);
-        $this->addTags($product, $tags);
+        $this->addTags($product, $product['tags']);
     }
 
     private function addTags(Product $product, string $tags)
