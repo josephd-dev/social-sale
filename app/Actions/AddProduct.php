@@ -17,7 +17,7 @@ class AddProduct
         $shortDescription = $this->shopify->getProductMetafields($productId, ['key' => 'description_tag'])[0]['value'] ?? null;
         $imageUrl = \reset($product['images'])['src'] ?? null;
 
-        $localProduct = Product::createOrUpdate(
+        $localProduct = Product::updateOrCreate(
             ['shopify_id' => $productId],
             [
                 'name' => $product['title'],
