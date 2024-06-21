@@ -25,14 +25,14 @@ class Shopify
     public function getAllProducts(array $params = []): Iterator
     {
         $nextPage = true;
-        $params['active'] = 'true';
-        unset($params['page_info'], $params['limit']);
+        unset($params['page_info']);
+        \array_merge($params, ['limit' => 250, 'active' => true]);
         while ($nextPage) {
             \is_string($nextPage) ? $params['page_info'] = $nextPage : null;
-
+            
             $res = $this->http->get('/products.json' . ($params ? '?' . \http_build_query($params) : ''));
-            $products = $res->json()['products'];
 
+            $products = $res->json()['products'];
             if (empty($products)) {
                 return;
             }

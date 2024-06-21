@@ -3,6 +3,7 @@
 namespace App\Handlers;
 
 use App\Models\Product;
+use App\Actions\AddTags;
 use App\Clients\Shopify;
 use App\Actions\AddProduct;
 

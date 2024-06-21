@@ -1,5 +1,7 @@
 <?php
 
+namespace App\Actions;
+
 use App\Models\Tag;
 use App\Models\Product;
 
