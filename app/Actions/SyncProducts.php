@@ -14,7 +14,7 @@ class SyncProducts
     {
         $products = $this->shopify->getAllProducts(['fields' => 'id,title,handle,tags,images']);
         foreach ($products as $product) {
-            $productContainTriggerTag = \is_int(\strpos($product['tags'], 'trigger'));
+            $productContainTriggerTag = \is_int(\strpos($product['tags'], 'trigger-'));
             if (!$productContainTriggerTag): continue; endif;
             $this->addProduct->execute($product);
         }

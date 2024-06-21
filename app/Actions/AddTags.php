@@ -1,0 +1,27 @@
+<?php
+
+use App\Models\Tag;
+use App\Models\Product;
+
+class AddTags
+{
+    public function execute(Product $product, string $tags)
+    {
+        $tags = \explode(',', $tags);
+        $tags = array_map('trim', $tags);
+        $tags = \array_unique($tags);
+        $tags = \array_filter($tags);
+
+        foreach ($tags as $tag) {
+            if (\str_starts_with($tag, 'trigger-') == false) {
+                continue;
+            }
+
+            $tagAttrs = [
+                'name' => \substr($tag, 8),
+                'product_id' => $product->id,
+            ];
+            Tag::where($tagAttrs)->firstOr(fn () => Tag::create($tagAttrs));
+        }
+    }
+}
