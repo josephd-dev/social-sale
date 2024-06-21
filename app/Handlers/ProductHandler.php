@@ -16,12 +16,14 @@ class ProductHandler
     public function handle(string $topic, array $product)
     {
         if ($topic == 'PRODUCTS_DELETE') {
+            \logger()->info('Deleting product', ['product_id' => $product['id'], 'shopify_id' => $product['shopify_id']]);
             Product::where('shopify_id', $product['id'])->delete();
 
             return;
         }
 
         if ($topic == 'PRODUCTS_CREATE') {
+            \logger()->info('Creating product', ['product_id' => $product['id'], 'shopify_id' => $product['shopify_id']]);
             $this->addProduct->execute($product);
 
             return;
@@ -30,6 +32,8 @@ class ProductHandler
         /** @var Product */
         $localProduct = Product::where('shopify_id', $productId)->first();
         if (! $product) {
+            \logger()->error('Product not found when updating.', ['product_id' => $productId, 'shopify_id' => $product['shopify_id']]);
+
             return;
         }
         $productContainTriggerTag = \is_int(\strpos($product['tags'], 'trigger-'));
@@ -50,5 +54,7 @@ class ProductHandler
         ]);
         $localProduct->tags()->delete();
         $this->addTags->execute($localProduct, $product['tags']);
+
+        \logger()->info('Updated product', ['product_id' => $productId, 'shopify_id' => $product['shopify_id']]);
     }
 }
