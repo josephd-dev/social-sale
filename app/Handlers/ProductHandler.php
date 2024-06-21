@@ -31,15 +31,18 @@ class ProductHandler
         $productId = $product['id'];
         /** @var Product */
         $localProduct = Product::where('shopify_id', $productId)->first();
-        if (! $product) {
-            \logger()->error('Product not found when updating.', ['product_id' => $productId, 'shopify_id' => $product['shopify_id']]);
+
+        $productContainTriggerTag = \is_int(\strpos($product['tags'], 'trigger-'));
+        if ($localProduct && ! $productContainTriggerTag) {
+            \logger()->info("Deleting product which doesn't contain trigger tag", ['product_id' => $localProduct->id, 'shopify_id' => $productId]);
+            $localProduct->delete();
 
             return;
         }
-        $productContainTriggerTag = \is_int(\strpos($product['tags'], 'trigger-'));
-        if (! $productContainTriggerTag) {
-            \logger()->info("Deleting product which doesn't contain trigger tag", ['product_id' => $productId, 'shopify_id' => $product['shopify_id']]);
-            $localProduct->delete();
+
+        if (!$localProduct && $productContainTriggerTag) {
+            \logger()->info("Adding new product which was not added before", ['shopify_id' => $productId]);
+            $this->addProduct->execute($product);
 
             return;
         }
@@ -55,6 +58,6 @@ class ProductHandler
         $localProduct->tags()->delete();
         $this->addTags->execute($localProduct, $product['tags']);
 
-        \logger()->info('Updated product', ['product_id' => $productId, 'shopify_id' => $product['shopify_id']]);
+        \logger()->info('Updated product', ['product_id' => $localProduct->id, 'shopify_id' => $productId]);
     }
 }
