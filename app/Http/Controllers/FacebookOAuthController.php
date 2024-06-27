@@ -39,6 +39,8 @@ class FacebookOAuthController extends Controller
             'facebook_page_id' => \data_get($authorizedPages, 'data.0.id')
         ])->create();
 
-        dd($user->toArray());
+        dump($user->toArray());
+
+        return "success";
     }
 }
