@@ -26,7 +26,7 @@ class SyncProductsTest extends TestCase
                         'id' => 111,
                         'title' => 'Product 1',
                         'handle' => 'product-handle-1',
-                        'tags' => 'tag1, tag2, tag3',
+                        'tags' => 'tag1, tag2, tag3, trigger-dagger',
                         'images' => [
                             ['src' => 'image-url']
                         ]
@@ -64,13 +64,13 @@ class SyncProductsTest extends TestCase
             'short_description' => 'Short description 1',
         ]);
         $this->assertDatabaseHas('tags', [
-            'name' => 'tag1',
+            'name' => 'dagger',
         ]);
-        $this->assertEquals(9, Tag::count());
-        $this->assertEquals(3, Product::count());
+        $this->assertEquals(1, Tag::count());
+        $this->assertEquals(1, Product::count());
     }
 
-    public function testSyncProductWithoutImagesOrShortDescrption(): void
+    public function testSyncProductWithoutImagesOrShortDescription(): void
     {
         $this->partialMock(Shopify::class, function ($mock) {
             $mock->shouldReceive('getProductMetafields')
@@ -82,7 +82,7 @@ class SyncProductsTest extends TestCase
                         'id' => 111,
                         'title' => 'Product 1',
                         'handle' => 'product-handle-1',
-                        'tags' => 'tag1, tag2, tag3',
+                        'tags' => 'tag1, tag2, tag3, trigger-dagger',
                         'images' => []
                     ],
                 ]));
@@ -100,9 +100,9 @@ class SyncProductsTest extends TestCase
             'short_description' => null,
         ]);
         $this->assertDatabaseHas('tags', [
-            'name' => 'tag1',
+            'name' => 'dagger',
         ]);
-        $this->assertEquals(3, Tag::count());
+        $this->assertEquals(1, Tag::count());
         $this->assertEquals(1, Product::count());
     }
 }
