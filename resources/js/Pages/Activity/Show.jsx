@@ -18,7 +18,6 @@ export default function Show() {
     const {
         props: { comments },
     } = usePage();
-    console.log("comments: ", comments);
 
     useEffect(() => {
         if (comments?.data.length > 0) {
@@ -49,11 +48,15 @@ export default function Show() {
     const rows = activity.map((element) => (
         <Table.Tr key={element.activity_id}>
             <Table.Td>
-                <Text fw={500}>{element.user}</Text>
+                <div className="max-w-[120px]" title={element.user}>
+                    <Text truncate="end" fw={500}>
+                        {element.user}
+                    </Text>
+                </div>
             </Table.Td>
             <Table.Td>
-                <div className="max-w-sm">
-                    <Text truncate>{element.comment}</Text>
+                <div className="max-w-md" title={element.comment}>
+                    <Text truncate="end">{element.comment}</Text>
                 </div>
             </Table.Td>
             <Table.Td>
@@ -89,50 +92,56 @@ export default function Show() {
                                 </Badge>
                             </Group>
                         </Card.Section>
-                        <Card.Section
-                            inheritPadding
-                            mt="sm"
-                            pb="md"
-                            className="overflow-x-auto"
-                        >
-                            <Table striped highlightOnHover>
-                                <Table.Thead>
-                                    <Table.Tr>
-                                        <Table.Th>
-                                            <p className="font-bolder uppercase">
-                                                User
-                                            </p>
-                                        </Table.Th>
-                                        <Table.Th>
-                                            <p className="font-bolder uppercase">
-                                                Comment
-                                            </p>
-                                        </Table.Th>
-                                        <Table.Th>
-                                            <p className="font-bolder uppercase">
-                                                Post
-                                            </p>
-                                        </Table.Th>
-                                        <Table.Th>
-                                            <p className="font-bolder uppercase">
-                                                Type
-                                            </p>
-                                        </Table.Th>
-                                        <Table.Th>
-                                            <p className="font-bolder uppercase">
-                                                Status
-                                            </p>
-                                        </Table.Th>
-                                        <Table.Th>
-                                            <p className="font-bolder uppercase">
-                                                Date
-                                            </p>
-                                        </Table.Th>
-                                    </Table.Tr>
-                                </Table.Thead>
-                                <Table.Tbody>{rows}</Table.Tbody>
-                            </Table>
-                        </Card.Section>
+                        {activity.length > 0 ? (
+                            <Card.Section
+                                inheritPadding
+                                mt="sm"
+                                pb="md"
+                                className="overflow-x-auto"
+                            >
+                                <Table striped highlightOnHover>
+                                    <Table.Thead>
+                                        <Table.Tr>
+                                            <Table.Th>
+                                                <p className="font-bolder uppercase">
+                                                    User
+                                                </p>
+                                            </Table.Th>
+                                            <Table.Th>
+                                                <p className="font-bolder uppercase">
+                                                    Comment
+                                                </p>
+                                            </Table.Th>
+                                            <Table.Th>
+                                                <p className="font-bolder uppercase">
+                                                    Post
+                                                </p>
+                                            </Table.Th>
+                                            <Table.Th>
+                                                <p className="font-bolder uppercase">
+                                                    Type
+                                                </p>
+                                            </Table.Th>
+                                            <Table.Th>
+                                                <p className="font-bolder uppercase">
+                                                    Status
+                                                </p>
+                                            </Table.Th>
+                                            <Table.Th>
+                                                <p className="font-bolder uppercase">
+                                                    Date
+                                                </p>
+                                            </Table.Th>
+                                        </Table.Tr>
+                                    </Table.Thead>
+                                    <Table.Tbody>{rows}</Table.Tbody>
+                                </Table>
+                            </Card.Section>
+                        ) : (
+                            <p className="pt-4 text-center italic">
+                                No activity detected yet
+                            </p>
+                        )}
                         {comments?.data?.length > 0 && (
                             <div className="flex justify-center">
                                 <Pagination.Root

@@ -15,7 +15,6 @@ class FacebookOAuthController extends Controller
             "pages_manage_metadata ",
             "pages_read_engagement",
             "pages_read_user_content",
-            "pages_manage_posts",
             "pages_manage_engagement",
         ];
 
@@ -39,6 +38,6 @@ class FacebookOAuthController extends Controller
             'facebook_page_id' => \data_get($authorizedPages, 'data.0.id')
         ])->create();
 
-        dd($user->toArray());
+        dd('Authorized!');
     }
 }
