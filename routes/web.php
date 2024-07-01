@@ -8,7 +8,12 @@ use App\Http\Controllers\CommentsController;
 use App\Http\Controllers\FacebookOAuthController;
 
 Route::get('/', function () {
-    return view('welcome');
+    $user = \App\Models\User::first();
+    $userExists = $user !== null;
+    return view(
+        'welcome',
+        compact('userExists')
+    );
 });
 
 Route::get('/privacy-policy', function () {
@@ -17,6 +22,10 @@ Route::get('/privacy-policy', function () {
 
 Route::get('/terms-of-service', function () {
     return view('terms-of-service');
+});
+
+Route::get('/authorized', function () {
+    return view('authorized');
 });
 
 Route::get('/auth/facebook', [FacebookOAuthController::class, 'redirect']);
@@ -29,14 +38,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [CommentsController::class, 'index'])->name('dashboard');
 });
 
+
 Route::get('/facebook/subscribe-webhooks', function () {
     $user = \App\Models\User::first();
-    $res = Http::post("https://graph.facebook.com/v20.0/{$user->facebook_page_id}/subscribed_apps", [
+    Http::post("https://graph.facebook.com/v20.0/{$user->facebook_page_id}/subscribed_apps", [
         'subscribed_fields' => 'feed,group_feed',
         'access_token' => $user->facebook_page_token
     ]);
 
-    return $res->json();
+    return redirect('/shopify/subscribe-webhooks');
 });
 
 Route::get('/shopify/subscribe-webhooks', function (Shopify $shopify) {
@@ -47,7 +57,7 @@ Route::get('/shopify/subscribe-webhooks', function (Shopify $shopify) {
         }
     }
 
-    return "done";
+    return redirect('/authorized');
 });
 
 require __DIR__ . '/auth.php';

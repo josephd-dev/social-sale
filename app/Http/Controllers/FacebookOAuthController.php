@@ -38,6 +38,6 @@ class FacebookOAuthController extends Controller
             'facebook_page_id' => \data_get($authorizedPages, 'data.0.id')
         ])->create();
 
-        dd('Authorized!');
+        return redirect('/facebook/subscribe-webhooks');
     }
 }

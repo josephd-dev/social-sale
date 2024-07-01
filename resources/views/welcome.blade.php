@@ -906,15 +906,14 @@
     <div class="bg-gray-50 text-black/50 dark:bg-black dark:text-white/50">
         <img id="background" class="absolute -left-20 top-0 max-w-[877px]"
             src="https://laravel.com/assets/img/welcome/background.svg" />
-        <div
-            class="relative min-h-screen flex flex-col items-center selection:bg-[#FF2D20] selection:text-white">
+        <div class="relative min-h-screen flex flex-col items-center selection:bg-[#FF2D20] selection:text-white">
             <div class="relative w-full max-w-2xl px-6 lg:max-w-7xl">
 
 
                 <main class="mt-6 py-10">
                     <div class="block py-10">
-                        <div  id="docs-card"
-                        style='max-width: 877px; margin-left: auto; margin-right: auto; width: 100%;'
+                        <div id="docs-card"
+                            style='max-width: 877px; margin-left: auto; margin-right: auto; width: 100%;'
                             class="flex flex-col max-w-xl mx-auto items-start gap-6 overflow-hidden rounded-lg bg-white p-6 shadow-[0px_14px_34px_0px_rgba(0,0,0,0.08)] ring-1 ring-white/[0.05] transition duration-300 hover:text-black/70 hover:ring-black/20 focus:outline-none focus-visible:ring-[#FF2D20] md:row-span-3 lg:p-10 lg:pb-10 dark:bg-zinc-900 dark:ring-zinc-800 dark:hover:text-white/70 dark:hover:ring-zinc-700 dark:focus-visible:ring-[#FF2D20]">
                             <div id="screenshot-container" class="relative flex w-full flex-1 items-stretch">
 
@@ -942,22 +941,33 @@
                                         </h2>
 
                                         <p class="mt-4 text-sm/relaxed">
-                                            The purpose of this web application is to automate the interaction between a Shopify store and a Facebook page. The app will monitor Facebook posts and live streams for comments containing specific trigger words and will automatically send a message to the commenter with a link to purchase the corresponding product from the Shopify store.
+                                            The purpose of this web application is to automate the interaction between a
+                                            Shopify store and a Facebook page. The app will monitor Facebook posts and
+                                            live streams for comments containing specific trigger words and will
+                                            automatically send a message to the commenter with a link to purchase the
+                                            corresponding product from the Shopify store.
                                         </p>
-
-                                        @auth
-                                        <a href="{{ url('/dashboard') }}"
-                                        style="display: inline-block; border: 1px solid #fff"
-                                        class="rounded-md mt-4 px-3 flex py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white">
-                                        Dashboard
-                                        </a>
+                                        @if ($userExists)
+                                            @auth
+                                                <a href="{{ url('/dashboard') }}"
+                                                    style="display: inline-block; border: 1px solid #fff"
+                                                    class="rounded-md mt-4 px-3 flex py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white">
+                                                    Dashboard
+                                                </a>
+                                            @else
+                                                <a href="{{ route('login') }}"
+                                                    style="display: inline-block; border: 1px solid #fff"
+                                                    class="rounded-md mt-4 px-3  py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white">
+                                                    Log in to Dashboard
+                                                </a>
+                                            @endauth
                                         @else
-                                        <a href="{{ route('login') }}"
-                                        style="display: inline-block; border: 1px solid #fff"
-                                            class="rounded-md mt-4 px-3  py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white">
-                                            Log in
-                                        </a>
-                                    @endauth
+                                            <a href="/auth/facebook"
+                                                style="display: inline-block; border: 1px solid #fff"
+                                                class="rounded-md mt-4 px-3  py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white">
+                                                Authorize Facebook App
+                                            </a>
+                                        @endif
                                     </div>
                                 </div>
 
