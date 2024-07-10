@@ -6,7 +6,6 @@ use App\Models\Tag;
 use Tests\TestCase;
 use App\Models\Comment;
 use App\Models\Product;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class ProductsInCommentTest extends TestCase
@@ -16,7 +15,12 @@ class ProductsInCommentTest extends TestCase
     public function testGetProductsMentionedInComment(): void
     {
         $products = Product::factory()->has(Tag::factory()->count(3))->count(2)->create();
-        $comment = Comment::factory()->create(['message' => "I like {$products[0]->tags->first()->name} and {$products[1]->tags->first()->name}"]);
+        $message = "
+
+            I like's {$products[0]->tags->first()->name}  \n and {$products[1]->tags->first()->name}
+            another thing
+        ";
+        $comment = Comment::factory()->create(\compact('message'));
 
         $productsInComment = (new \App\Queries\ProductsInComment)($comment)->get();
 

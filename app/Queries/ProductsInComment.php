@@ -10,7 +10,7 @@ class ProductsInComment
 {
     public function __invoke(Comment $comment): Builder
     {
-        $message = $comment->message;
+        $message = $comment->getCleanMessageContent();
 
         return Product::query()
             ->whereHas('tags', function ($query) use ($message) {

@@ -25,7 +25,7 @@ class SendMessage
 
         if ($res->json('error')) {
             if ($res->json('error.code') == 10900) {
-                \logger()->warning("Private message alreay sent for this comment.", ['comment_id' => $commentId]);
+                \logger()->warning("Private message already sent for this comment.", ['comment_id' => $commentId]);
                 return;
             }
         }
@@ -42,7 +42,7 @@ class SendMessage
 
     private function buildMessage(Comment $comment): array
     {
-        $products = Product::query()->whereHas('tags', fn ($query) => $query->whereRaw("'$comment->message' REGEXP name"))->limit(10)->get();
+        $products = (new \App\Queries\ProductsInComment)($comment)->limit(10)->get();
         $websiteAddress = "https://" . \config('services.shopify_store.name');
 
         return [
