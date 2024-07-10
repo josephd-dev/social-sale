@@ -45,7 +45,11 @@ class HandlePageWebhook
             'message' => $comment['message'],
             'facebook_created_at' => $comment['created_time'],
         ]);
-        $pageId = \App\Models\User::first()->facebook_page_id;
+        $pageId = \App\Models\User::first()?->facebook_page_id;
+        if (!$pageId) {
+            \logger()->error("No page id found for the user.");
+            return;
+        }
 
         if ($comment->facebook_page_id == $pageId) {
             \logger()->info("Comment is from the page itself.", ['comment_id' => $commentId, 'post_id' => $postId]);

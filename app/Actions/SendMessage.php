@@ -12,7 +12,11 @@ class SendMessage
     public function execute(int $pageId, Comment $comment)
     {
         $commentId = $comment->facebook_id;
-        $accessToken = \App\Models\User::first()->facebook_page_token;
+        $accessToken = \App\Models\User::first()?->facebook_page_token;
+        if (!$accessToken) {
+            \logger()->error("No access token found for the page.", ['page_id' => $pageId]);
+            return;
+        }
 
         \logger()->info("Sending message to comment.", ['comment_id' => $commentId]);
 

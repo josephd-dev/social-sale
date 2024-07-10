@@ -10,6 +10,7 @@ class FacebookOAuthController extends Controller
     public function redirect()
     {
         $scopes = [
+            "pages_show_list",
             "pages_messaging",
             "pages_manage_metadata ",
             "pages_read_user_content",
