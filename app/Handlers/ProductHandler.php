@@ -33,16 +33,22 @@ class ProductHandler
         $localProduct = Product::where('shopify_id', $productId)->first();
 
         $productContainTriggerTag = \is_int(\strpos($product['tags'], 'trigger-'));
-        if ($localProduct && ! $productContainTriggerTag) {
-            \logger()->info("Deleting product which doesn't contain trigger tag", ['product_id' => $localProduct->id, 'shopify_id' => $productId]);
-            $localProduct->delete();
 
+        if (!$localProduct && ! $productContainTriggerTag) {
+            \logger()->info("Does not have product and it does not contain trigger tag, not doing anything.", ['shopify_id' => $productId]);
             return;
         }
 
         if (!$localProduct && $productContainTriggerTag) {
-            \logger()->info("Adding new product which was not added before", ['shopify_id' => $productId]);
+            \logger()->info("Adding new product which was not added before, as it contains trigger tag.", ['shopify_id' => $productId]);
             $this->addProduct->execute($product);
+
+            return;
+        }
+
+        if ($localProduct && ! $productContainTriggerTag) {
+            \logger()->info("Deleting product which doesn't contain trigger tag.", ['product_id' => $localProduct->id, 'shopify_id' => $productId]);
+            $localProduct->delete();
 
             return;
         }
