@@ -52,7 +52,7 @@ class HandlePageWebhook
             return;
         }
 
-        $referencesProduct = \App\Models\Product::query()->whereHas('tags', fn ($query) => $query->whereRaw("'$comment->message' REGEXP name"))->limit(1)->get();
+        $referencesProduct = (new \App\Queries\ProductsInComment)($comment)->limit(1)->get();
         if ($referencesProduct->isEmpty()) {
             \logger()->info("Comment does not contain any products reference.", ['comment_id' => $commentId, 'post_id' => $postId]);
             return;
