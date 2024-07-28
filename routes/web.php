@@ -10,6 +10,7 @@ use App\Http\Controllers\FacebookOAuthController;
 Route::get('/', function () {
     $user = \App\Models\User::first();
     $userExists = $user !== null;
+
     return view(
         'welcome',
         compact('userExists')
@@ -38,15 +39,23 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [CommentsController::class, 'index'])->name('dashboard');
 });
 
-
 Route::get('/facebook/subscribe-webhooks', function () {
     $user = \App\Models\User::first();
     Http::post("https://graph.facebook.com/v20.0/{$user->facebook_page_id}/subscribed_apps", [
         'subscribed_fields' => 'feed,group_feed',
-        'access_token' => $user->facebook_page_token
+        'access_token' => $user->facebook_page_token,
     ]);
 
     return redirect('/shopify/subscribe-webhooks');
+});
+
+Route::get('/facebook/un-subscribe-webhooks', function () {
+    $user = \App\Models\User::first();
+    Http::delete("https://graph.facebook.com/v20.0/{$user->facebook_page_id}/subscribed_apps", [
+        'access_token' => $user->facebook_page_token,
+    ]);
+
+    return 'ok';
 });
 
 Route::get('/shopify/subscribe-webhooks', function (Shopify $shopify) {
@@ -60,4 +69,4 @@ Route::get('/shopify/subscribe-webhooks', function (Shopify $shopify) {
     return redirect('/authorized');
 });
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';
