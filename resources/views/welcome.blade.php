@@ -965,7 +965,7 @@
                                             <a href="/auth/facebook"
                                                 style="display: inline-block; border: 1px solid #fff"
                                                 class="rounded-md mt-4 px-3  py-2 text-black ring-1 ring-transparent transition hover:text-black/70 focus:outline-none focus-visible:ring-[#FF2D20] dark:text-white dark:hover:text-white/80 dark:focus-visible:ring-white">
-                                                Authorize Facebook App
+                                                Authorize your Facebook Page
                                             </a>
                                         @endif
                                     </div>
