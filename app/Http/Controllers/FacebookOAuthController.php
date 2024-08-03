@@ -10,13 +10,13 @@ class FacebookOAuthController extends Controller
     public function redirect()
     {
         $scopes = [
-            "pages_show_list",
-            "pages_messaging",
-            "pages_manage_metadata ",
-            "pages_read_user_content",
+            'pages_show_list', // Determine if we need this or not.
+            'pages_messaging',
+            'pages_manage_metadata ',
+            'pages_read_user_content',
         ];
 
-        $loginUrl = Facebook::getRedirect(\secure_url("/auth/facebook/callback"), $scopes);
+        $loginUrl = Facebook::getRedirect(\secure_url('/auth/facebook/callback'), $scopes);
 
         return redirect($loginUrl);
     }
@@ -33,7 +33,7 @@ class FacebookOAuthController extends Controller
             'facebook_user_id' => Facebook::getUser()->getId(),
             'facebook_user_token' => $token,
             'facebook_page_token' => \data_get($authorizedPages, 'data.0.access_token'),
-            'facebook_page_id' => \data_get($authorizedPages, 'data.0.id')
+            'facebook_page_id' => \data_get($authorizedPages, 'data.0.id'),
         ])->create();
 
         return redirect('/facebook/subscribe-webhooks');

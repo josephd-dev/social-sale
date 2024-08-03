@@ -9,9 +9,7 @@ use App\Actions\AddProduct;
 
 class ProductHandler
 {
-    public function __construct(private Shopify $shopify, private AddProduct $addProduct, private AddTags $addTags)
-    {
-    }
+    public function __construct(private Shopify $shopify, private AddProduct $addProduct, private AddTags $addTags) {}
 
     public function handle(string $topic, array $product)
     {
@@ -23,7 +21,7 @@ class ProductHandler
         }
 
         if ($topic == 'PRODUCTS_CREATE') {
-            \logger()->info('Creating product', ['product_id' => $product['id'], 'shopify_id' => $product['shopify_id']]);
+            \logger()->info('Creating product', ['product_id' => $product['id']]);
             $this->addProduct->execute($product);
 
             return;
@@ -34,13 +32,14 @@ class ProductHandler
 
         $productContainTriggerTag = \is_int(\strpos($product['tags'], 'trigger-'));
 
-        if (!$localProduct && ! $productContainTriggerTag) {
-            \logger()->info("Does not have product and it does not contain trigger tag, not doing anything.", ['shopify_id' => $productId]);
+        if (! $localProduct && ! $productContainTriggerTag) {
+            \logger()->info('Does not have product and it does not contain trigger tag, not doing anything.', ['shopify_id' => $productId]);
+
             return;
         }
 
-        if (!$localProduct && $productContainTriggerTag) {
-            \logger()->info("Adding new product which was not added before, as it contains trigger tag.", ['shopify_id' => $productId]);
+        if (! $localProduct && $productContainTriggerTag) {
+            \logger()->info('Adding new product which was not added before, as it contains trigger tag.', ['shopify_id' => $productId]);
             $this->addProduct->execute($product);
 
             return;
