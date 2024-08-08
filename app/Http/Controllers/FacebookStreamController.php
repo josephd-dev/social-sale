@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Inertia\Inertia;
 use App\Models\Post;
+use Inertia\Inertia;
 use App\Models\Comment;
 use Illuminate\Http\Request;
 
@@ -11,7 +11,8 @@ class FacebookStreamController extends Controller
 {
     public function getCurrentLiveStreams()
     {
-        $currentLiveStreams = Post::where('status', 'live')->where('post_type', 'status')->with('comments')->get();
+        $currentLiveStreams = Post::where('is_live', true)->where('post_type', 'live')->with('comments')->get();
+
         return Inertia::render('LiveStreams/Show', [
             'current_live_streams' => $currentLiveStreams,
         ]);
@@ -19,11 +20,8 @@ class FacebookStreamController extends Controller
 
     public function getPastStreams()
     {
-        $pastStreams = Post::where('status', 'not_live')->where('post_type', 'status')->with('comments')->get();
+        $pastStreams = Post::where('is_live', false)->where('post_type', 'live')->with('comments')->get();
 
-        // return response()->json([
-        //     'past_streams' => $pastStreams,
-        // ]);
         return Inertia::render('PastStreams/Show', [
             'past-streams' => $pastStreams,
         ]);

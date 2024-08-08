@@ -7,11 +7,9 @@ use Symfony\Component\Console\Helper\ProgressBar;
 
 class SyncProducts
 {
-    public function __construct(private Shopify $shopify, private AddProduct $addProduct)
-    {
-    }
+    public function __construct(private Shopify $shopify, private AddProduct $addProduct) {}
 
-    public function execute(?ProgressBar $progressBar = null)
+    public function execute(?ProgressBar $progressBar = null): void
     {
         $products = $this->shopify->getAllProducts(['fields' => 'id,title,handle,tags,images']);
         foreach ($products as $product) {

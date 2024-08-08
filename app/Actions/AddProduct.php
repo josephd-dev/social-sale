@@ -2,16 +2,14 @@
 
 namespace App\Actions;
 
-use App\Clients\Shopify;
 use App\Models\Product;
+use App\Clients\Shopify;
 
 class AddProduct
 {
-    public function __construct(private Shopify $shopify, private AddTags $addTags)
-    {
-    }
+    public function __construct(private Shopify $shopify, private AddTags $addTags) {}
 
-    public function execute(array $product)
+    public function execute(array $product): void
     {
         $productId = $product['id'];
         $shortDescription = $this->shopify->getProductMetafields($productId, ['key' => 'description_tag'])[0]['value'] ?? null;

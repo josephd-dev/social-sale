@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\Product;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,6 +12,9 @@ class Tag extends Model
 
     protected $fillable = ['name', 'product_id'];
 
+    /**
+     * @return BelongsTo<Product, Tag>
+     */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);

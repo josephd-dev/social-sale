@@ -7,7 +7,7 @@ use App\Models\Product;
 
 class AddTags
 {
-    public function execute(Product $product, string $tags)
+    public function execute(Product $product, string $tags): void
     {
         $tags = \explode(',', $tags);
         $tags = array_map('trim', $tags);

@@ -9,11 +9,9 @@ use App\Actions\AddProduct;
 
 class ProductHandler
 {
-    public function __construct(private Shopify $shopify, private AddProduct $addProduct, private AddTags $addTags)
-    {
-    }
+    public function __construct(private Shopify $shopify, private AddProduct $addProduct, private AddTags $addTags) {}
 
-    public function handle(string $topic, array $product)
+    public function handle(string $topic, array $product): void
     {
         if ($topic == 'PRODUCTS_DELETE') {
             \logger()->info('Deleting product', ['product_id' => $product['id'], 'shopify_id' => $product['shopify_id']]);
@@ -34,19 +32,20 @@ class ProductHandler
 
         $productContainTriggerTag = \is_int(\strpos($product['tags'], 'trigger-'));
 
-        if (!$localProduct && ! $productContainTriggerTag) {
-            \logger()->info("Does not have product and it does not contain trigger tag, not doing anything.", ['shopify_id' => $productId]);
+        if ($localProduct == null && ! $productContainTriggerTag) {
+            \logger()->info('Does not have product and it does not contain trigger tag, not doing anything.', ['shopify_id' => $productId]);
+
             return;
         }
 
-        if (!$localProduct && $productContainTriggerTag) {
-            \logger()->info("Adding new product which was not added before, as it contains trigger tag.", ['shopify_id' => $productId]);
+        if ($localProduct == null) {
+            \logger()->info('Adding new product which was not added before, as it contains trigger tag.', ['shopify_id' => $productId]);
             $this->addProduct->execute($product);
 
             return;
         }
 
-        if ($localProduct && ! $productContainTriggerTag) {
+        if (! $productContainTriggerTag) {
             \logger()->info("Deleting product which doesn't contain trigger tag.", ['product_id' => $localProduct->id, 'shopify_id' => $productId]);
             $localProduct->delete();
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
@@ -14,10 +15,11 @@ return new class extends Migration
         Schema::create('posts', function (Blueprint $table) {
             $table->id();
             $table->string('facebook_id')->unique();
+            $table->foreignIdFor(User::class);
             $table->string('message')->nullable();
             $table->string('link')->nullable();
-            $table->string('status')->nullable(); // live, not_live, etc.
-            $table->string('post_type')->nullable(); // status, photo, video, etc.
+            $table->boolean('is_live')->default(false);
+            $table->string('post_type')->nullable();
             $table->timestamps();
         });
     }

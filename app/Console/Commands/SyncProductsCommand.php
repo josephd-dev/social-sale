@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Actions\SyncProducts;
 use App\Clients\Shopify;
+use App\Actions\SyncProducts;
 use Illuminate\Console\Command;
 
 class SyncProductsCommand extends Command
@@ -25,11 +25,11 @@ class SyncProductsCommand extends Command
     /**
      * Execute the console command.
      */
-    public function handle(Shopify $shopify, SyncProducts $syncProducts)
+    public function handle(Shopify $shopify, SyncProducts $syncProducts): void
     {
         $this->output->title('Syncing products from Shopify to local database');
         $progressBar = $this->output->createProgressBar($shopify->productCount());
-        
+
         $syncProducts->execute($progressBar);
     }
 }

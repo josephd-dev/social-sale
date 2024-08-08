@@ -8,17 +8,17 @@ use Illuminate\Http\Client\PendingRequest;
 
 class Shopify
 {
-    private string $version = "2024-04";
-    private PendingRequest $http;
+    private string $version = '2024-04';
 
+    private PendingRequest $http;
 
     public function __construct()
     {
         $storeConfig = \config('services.shopify_store');
-        $baseUrl = 'https://' . $storeConfig['name'] . "/admin/api/{$this->version}";
+        $baseUrl = 'https://'.$storeConfig['name']."/admin/api/{$this->version}";
 
         $this->http = Http::withHeaders([
-            'X-Shopify-Access-Token' => $storeConfig['access_token']
+            'X-Shopify-Access-Token' => $storeConfig['access_token'],
         ])->acceptJson()->connectTimeout(60)->timeout(60)->retry(3, 30)->throw()->baseUrl($baseUrl);
     }
 
@@ -34,7 +34,8 @@ class Shopify
         $params = \array_merge($params, ['limit' => 250, 'active' => true]);
         while ($nextPage) {
             \is_string($nextPage) ? $params['page_info'] = $nextPage : null;
-            $res = $this->http->get('/products.json' . ($params ? '?' . \http_build_query($params) : ''));
+            // @phpstan-ignore ternary.alwaysTrue
+            $res = $this->http->get('/products.json'.($params ? '?'.\http_build_query($params) : ''));
 
             $products = $res->json()['products'];
             if (empty($products)) {
@@ -49,15 +50,14 @@ class Shopify
             $nextPage = $pagination['next'] ?? false;
         }
 
-        return;
     }
 
     public function getProductMetafields(int $productId, array $params = []): array
     {
-        return $this->http->get("/products/{$productId}/metafields.json" . ($params ? '?' . \http_build_query($params) : ''))->json('metafields');
+        return $this->http->get("/products/{$productId}/metafields.json".($params ? '?'.\http_build_query($params) : ''))->json('metafields');
     }
 
-    private function parsePaginationLinks(string $linksHeader)
+    private function parsePaginationLinks(string $linksHeader): array
     {
 
         $availableLinks = [];
@@ -67,6 +67,7 @@ class Shopify
             if (preg_match('/<(.*)>;\srel=\\"(.*)\\"/', $link, $matches)) {
 
                 $query_str = parse_url($matches[1], PHP_URL_QUERY);
+                // @phpstan-ignore argument.type
                 parse_str($query_str, $query_params);
                 $availableLinks[$matches[2]] = $query_params['page_info'];
             }
@@ -75,7 +76,7 @@ class Shopify
         return $availableLinks;
     }
 
-    public function webhookSubscriptions(int $count = 10)
+    public function webhookSubscriptions(int $count = 10): array
     {
         $query = <<<Query
         {
@@ -134,11 +135,11 @@ class Shopify
         }
         ';
         $variables = [
-            "topic" => $topic,
-            "webhookSubscription" => [
-                "callbackUrl" => $callbackUrl,
-                "format" => "JSON"
-            ]
+            'topic' => $topic,
+            'webhookSubscription' => [
+                'callbackUrl' => $callbackUrl,
+                'format' => 'JSON',
+            ],
         ];
 
         return $this->http->post('/graphql.json', \compact('query', 'variables'))->json('data.webhookSubscriptionCreate.webhookSubscription.id');

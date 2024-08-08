@@ -16,6 +16,8 @@ import {
 const Show = () => {
     const { props } = usePage();
     const currentLiveStreams = props.current_live_streams;
+    console.log(currentLiveStreams);
+    
     const [opened, setOpened] = useState(null);
     const [drawerOpened, setDrawerOpened] = useState(false);
     const [selectedComments, setSelectedComments] = useState([]);
