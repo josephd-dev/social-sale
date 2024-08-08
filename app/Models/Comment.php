@@ -11,7 +11,7 @@ class Comment extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['facebook_user_id', 'commentor', 'facebook_id', 'post_id', 'post_link', 'post_type', 'message', 'facebook_created_at'];
+    protected $fillable = ['facebook_user_id', 'commenter', 'facebook_id', 'post_id', 'post_link', 'post_type', 'message', 'facebook_created_at'];
 
     protected $casts = [
         'facebook_created_at' => 'datetime',
@@ -22,12 +22,17 @@ class Comment extends Model
         return $this->hasOne(\App\Models\PrivateMessage::class);
     }
 
+    public function post()
+    {
+        return $this->belongsTo(Post::class);
+    }
+
     public function getCleanMessageContent(): string
     {
         $message = $this->message;
         $message = \str_replace("'", '', $message);
         $message = Str::squish($message);
-        
+
         return $message;
     }
 }

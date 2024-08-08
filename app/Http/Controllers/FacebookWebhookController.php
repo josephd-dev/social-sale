@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Comment;
 use Illuminate\Http\Request;
+use App\Handlers\HandlePostWebhook;
+use App\Handlers\HandleCommentsWebhook;
 
 class FacebookWebhookController extends Controller
 {
     public function verify(Request $request)
     {
-        \logger()->info("Facebook Webhook Verification Request", $request->all());
+        \logger()->info('Facebook Webhook Verification Request', $request->all());
         $mode = $request->input('hub_mode');
         $token = $request->input('hub_verify_token');
         $challenge = $request->input('hub_challenge');
@@ -28,20 +30,39 @@ class FacebookWebhookController extends Controller
     public function handle(Request $request)
     {
         $payload = $request->all();
-        $webhookObject = $payload['object'];
-        \logger()->info("Facebook webhook received", ['object' => $webhookObject]);
+        logger()->info('Facebook webhook received', ['payload' => $payload]);
 
-        if ($webhookObject !== 'page') {
-            \response("ok");
+        if ($payload['object'] !== 'page') {
+            return;
         }
+
         foreach ($payload['entry'] as $entry) {
             if (isset($entry['messaging'])) {
-                \array_filter($entry['messaging'], fn ($message) => Comment::where('facebook_id', $message['comment_id'])->update(['post_type' => 'group_feed']));
+                foreach ($entry['messaging'] as $message) {
+                    Comment::where('facebook_id', $message['comment_id'])->update(['post_type' => 'group_feed']);
+                }
                 break;
             }
-            \array_filter($entry['changes'], fn ($change) => \app(\App\Handlers\HandlePageWebhook::class)->handle($change));
-        }
 
-        return response('ok');
+            foreach ($entry['changes'] as $change) {
+                $this->handleChange($change);
+            }
+        }
+    }
+
+    protected function handleChange(array $change)
+    {
+        $itemType = $change['value']['item'];
+        $handlerClass = match ($itemType) {
+            'comment' => HandleCommentsWebhook::class,
+            'status', 'photo', 'video' => HandlePostWebhook::class,
+            default => null,
+        };
+
+        if ($handlerClass) {
+            logger()->info("Webhook received for $itemType");
+            $action = app($handlerClass);
+            $action->execute($change);
+        }
     }
 }

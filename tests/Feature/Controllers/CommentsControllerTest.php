@@ -19,7 +19,7 @@ class CommentsControllerTest extends TestCase
 
         $response = $this->actingAs($user)->get('/comments');
 
-        $response->assertOk()->assertJsonFragment([$comments->random()->only(['id', 'commentor', 'post_type', 'message']) + ['private_message' => null]]);
+        $response->assertOk()->assertJsonFragment([$comments->random()->only(['id', 'commenter', 'post_type', 'message']) + ['private_message' => null]]);
     }
 
     public function testGetCommentsWhichDoNotHasMessagesSent(): void
@@ -33,7 +33,7 @@ class CommentsControllerTest extends TestCase
         $randomCommentWithMessage = $commentsB->random()->load('privateMessage:id');
         $randomCommentWithoutMessage = $commentsA->random()->load('privateMessage:id');
         $response->assertOk()
-            ->assertJsonFragment([$randomCommentWithMessage->only(['id', 'commentor', 'post_type', 'message', 'private_message'])])
-            ->assertJsonFragment([$randomCommentWithoutMessage->only(['id', 'commentor', 'post_type', 'message', 'private_message'])]);
+            ->assertJsonFragment([$randomCommentWithMessage->only(['id', 'commenter', 'post_type', 'message', 'private_message'])])
+            ->assertJsonFragment([$randomCommentWithoutMessage->only(['id', 'commenter', 'post_type', 'message', 'private_message'])]);
     }
 }

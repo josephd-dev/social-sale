@@ -18,7 +18,7 @@ class CommentFactory extends Factory
     {
         return [
             'facebook_user_id' => $this->faker->randomNumber(),
-            'commentor' => $this->faker->name(),
+            'commenter' => $this->faker->name(),
             'facebook_id' => $this->faker->randomNumber(),
             'post_id' => $this->faker->randomNumber(),
             'post_type' => $this->faker->word(),

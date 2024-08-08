@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Handlers;
+
+use App\Models\Comment;
+use App\Models\Product;
+use App\Actions\SendMessage;
+use App\Events\CommentPosted;
+
+class HandleCommentsWebhook
+{
+    public function __construct(private SendMessage $sendMessage) {}
+
+    public function execute(array $change): void
+    {
+        $postId = $change['value']['post_id'] ?? null;
+        $commentId = $change['value']['comment_id'];
+        $from = $change['value']['from'];
+        $field = $change['field'];
+        \logger()->info('Handling new comment ', ['comment_id' => $commentId, 'post_id' => $postId, 'post_type' => $field]);
+
+        $comment = Comment::updateOrCreate(
+            ['facebook_id' => $commentId],
+            [
+                'facebook_user_id' => $from['id'],
+                'commenter' => $from['name'],
+                'post_id' => $postId,
+                'post_type' => $field,
+                'post_link' => $change['value']['post']['permalink_url'],
+                'message' => $change['value']['message'],
+                'facebook_created_at' => $change['value']['created_time'],
+            ]);
+        event(new CommentPosted($comment));
+        $pageId = (int) explode('_', $postId)[0];
+        if ($comment->facebook_user_id == $pageId) {
+            \logger()->info('Comment is from the page itself.', ['comment_id' => $commentId, 'post_id' => $postId]);
+
+            return;
+        }
+        $referencesProduct = Product::query()->whereHas('tags', fn ($query) => $query->whereRaw("'$comment->message' REGEXP name"))->limit(1)->get();
+        if ($referencesProduct->isEmpty()) {
+            \logger()->info('Comment does not contain any products reference.', ['comment_id' => $commentId, 'post_id' => $postId]);
+
+            return;
+        }
+        $this->sendMessage->execute($pageId, $comment);
+    }
+}

@@ -2,23 +2,47 @@
 
 namespace App\Clients;
 
-use Iterator;
+use App\Models\User;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Http\Client\PendingRequest;
 
 class Facebook
 {
-    private string $version = "2024-04";
-    private PendingRequest $http;
+    protected $http;
 
-
-    public function __construct()
+    public function __construct(User $user)
     {
-        $storeConfig = \config('services.shopify_store');
-        $baseUrl = 'https://' . $storeConfig['name'] . "/admin/api/{$this->version}";
-
         $this->http = Http::withHeaders([
-            'X-Shopify-Access-Token' => $storeConfig['access_token']
-        ])->acceptJson()->connectTimeout(60)->timeout(60)->retry(3, 30)->throw()->baseUrl($baseUrl);
+            'Authorization' => "Bearer {$user->facebook_user_token}",
+        ])->baseUrl('https://graph.facebook.com/v20.0');
+    }
+
+    public function getUserFromToken($accessToken)
+    {
+        return $this->http->get('/me', ['fields' => 'id,name,email,picture', 'access_token' => $accessToken])->json();
+    }
+
+    public function getAuthorizedPages($accessToken)
+    {
+        return $this->http->get('/me/accounts', ['access_token' => $accessToken])->json();
+    }
+
+    public function subscribeWebhooks($pageId, $pageToken)
+    {
+        return $this->http->post("/{$pageId}/subscribed_apps", ['subscribed_fields' => 'feed,group_feed', 'access_token' => $pageToken])->json();
+    }
+
+    public function getLiveStreams($pageId, $accessToken)
+    {
+        return $this->http->get("/{$pageId}/live_videos", ['access_token' => $accessToken])->json();
+    }
+
+    public function getComments($liveVideoId, $accessToken)
+    {
+        return $this->http->get("/{$liveVideoId}/comments", ['access_token' => $accessToken, 'order' => 'chronological', 'filter' => 'stream'])->json();
+    }
+
+    public function getPagePosts($pageId, $limit, $accessToken)
+    {
+        return $this->http->get("/{$pageId}/published_posts", ['access_token' => $accessToken, 'limit' => $limit])->json();
     }
 }
