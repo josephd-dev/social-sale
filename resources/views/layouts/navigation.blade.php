@@ -16,7 +16,7 @@
                         {{ __('Dashboard') }}
                     </x-nav-link>
 
-                    <x-nav-link :href="route('live-streams')" :active="request()->routeIs('live-streams')">
+                    <x-nav-link :href="route('current-live-streams')" :active="request()->routeIs('current-live-streams')">
                         {{ __('Live Streams') }}
                     </x-nav-link>
 

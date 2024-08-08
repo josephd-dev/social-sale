@@ -12,7 +12,7 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.jsx'])
         {{-- check if route /dashboard --}}
-        @if (request()->routeIs('dashboard'))
+        @if (request()->routeIs('dashboard') || request()->routeIs('current-live-streams') || request()->routeIs('past-streams'))
             @inertiaHead
         @endif
     </head>
@@ -20,7 +20,7 @@
         <div class="min-h-screen bg-gray-100">
             @include('layouts.navigation')
 
-            @if (request()->routeIs('dashboard'))
+            @if (request()->routeIs('dashboard') || request()->routeIs('current-live-streams') || request()->routeIs('past-streams'))
 
             <main>
                 @inertia
@@ -37,7 +37,9 @@
 
             <!-- Page Content -->
             <main>
+                @isset($slot)
                 {{ $slot }}
+            @endisset
             </main>
         @endif
     </div>

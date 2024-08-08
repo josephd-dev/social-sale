@@ -10,6 +10,7 @@ window.Alpine = Alpine;
 
 Alpine.start();
 try {
+    console.log("Initializing Inertia App");
     createInertiaApp({
         id: "app",
         resolve: (name) => {
