@@ -37,7 +37,10 @@ class HandleCommentsWebhook
 
             return;
         }
-        $referencesProduct = Product::query()->whereHas('tags', fn ($query) => $query->whereRaw("'$comment->message' REGEXP name"))->limit(1)->get();
+        $referencesProduct = Product::query()->whereHas('tags', function ($query) use ($comment) {
+            $query->whereRaw('? LIKE CONCAT("%", name, "%")', [$comment->message]);
+        })->limit(1)->get();
+
         if ($referencesProduct->isEmpty()) {
             \logger()->info('Comment does not contain any products reference.', ['comment_id' => $commentId, 'post_id' => $postId]);
 

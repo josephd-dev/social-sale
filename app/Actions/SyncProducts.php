@@ -11,13 +11,10 @@ class SyncProducts
 
     public function execute(?ProgressBar $progressBar = null): void
     {
-        $products = $this->shopify->getAllProducts(['fields' => 'id,title,handle,tags,images']);
+        logger()->info('Start syncing shopify products...');
+        $products = $this->shopify->getAllProducts(['fields' => 'id,title,handle,tags,images,variants']);
         foreach ($products as $product) {
             $progressBar?->advance();
-            $productContainTriggerTag = \is_int(\strpos($product['tags'], 'trigger-'));
-            if (! $productContainTriggerTag) {
-                continue;
-            }
             $this->addProduct->execute($product);
         }
         $progressBar?->finish();

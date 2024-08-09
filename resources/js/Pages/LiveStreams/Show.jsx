@@ -24,105 +24,105 @@ const Show = () => {
     const commentsEndRef = useRef(null);
     const { props } = usePage();
     const currentLiveStreams = props.current_live_streams;
+    console.log(currentLiveStreams);
+    
 
-    //     useEffect(() => {
-    //         const liveStream = currentLiveStreams.find(
-    //             (stream) => stream.is_live === 1
-    //         );
-    //         // console.log(
-    //         //     "🚀 ~ intervalId ~ liveStream:",
-    //         //     `live-comments${liveStream.facebook_id}`
-    //         // );
+        useEffect(() => {
+            // const liveStream = currentLiveStreams.find(
+            //     (stream) => stream.is_live === 1
+            // );
+            // console.log(
+            //     "🚀 ~ intervalId ~ liveStream:",
+            //     `live-comments${liveStream.facebook_id}`
+            // );
 
-    //         // if (liveStream) {
-    //         echo.channel(`live-comments`).listen(".comment.posted", (event) => {
-    //             console.log("Event received:", event);
-    //             // setComments((prevComments) => [
-    //             //     ...prevComments,
-    //             //     event.comment,
-    //             // ]);
-    //         });
-    //     }, [currentLiveStreams]);
+            // if (liveStream) {
+            echo.channel(`my-channel`).listen(".comment.posted", (event) => {
+                console.log("Event received:", event);
+                // setComments((prevComments) => [
+                //     ...prevComments,
+                //     event.comment,
+                // ]);
+            });
+        }, [currentLiveStreams]);
 
     useEffect(() => {
-        const liveStream = currentLiveStreams.find(
-            (stream) => stream.is_live === 1
-        );
+        const liveStream = currentLiveStreams
         if (liveStream) {
             setComments(liveStream.comments);
         }
-    }, [currentLiveStreams]);
+    }, []);
 
-    useEffect(() => {
-        if (comments.length > 0) {
-            commentsEndRef.current.scrollIntoView({ behavior: "auto" });
-        }
-    }, [comments]);
+    // useEffect(() => {
+    //     if (comments.length > 0) {
+    //         commentsEndRef.current.scrollIntoView({ behavior: "auto" });
+    //     }
+    // }, [comments]);
 
     const loadMoreComments = async () => {
-        if (isFetching || !hasMore) return;
-        setIsFetching(true);
+        // if (isFetching || !hasMore) return;
+        // setIsFetching(true);
 
-        const olderComments = Array.from({ length: 5 }, (_, i) => ({
-            id: comments.length + i,
-            commenter: "Tribler Hudson",
-            message: `This is an older comment ${comments.length + i}`,
-            created_at: new Date(
-                new Date().setSeconds(
-                    new Date().getSeconds() - (comments.length + i + 10)
-                )
-            ).toISOString(),
-        }));
+        // const olderComments = Array.from({ length: 5 }, (_, i) => ({
+        //     id: comments.length + i,
+        //     commenter: "Tribler Hudson",
+        //     message: `This is an older comment ${comments.length + i}`,
+        //     created_at: new Date(
+        //         new Date().setSeconds(
+        //             new Date().getSeconds() - (comments.length + i + 10)
+        //         )
+        //     ).toISOString(),
+        // }));
 
-        if (olderComments.length === 0) {
-            setHasMore(false);
-        } else {
-            setComments((prevComments) => [...olderComments, ...prevComments]);
-        }
-        setIsFetching(false);
+        // if (olderComments.length === 0) {
+        //     setHasMore(false);
+        // } else {
+        //     setComments((prevComments) => [...olderComments, ...prevComments]);
+        // }
+        // setIsFetching(false);
     };
 
     const handleScroll = (e) => {
-        const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
-        if (scrollHeight - scrollTop === clientHeight) {
-            loadMoreComments();
-        }
+        // const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
+        // if (scrollHeight - scrollTop === clientHeight) {
+        //     loadMoreComments();
+        // }
     };
 
     const handleAddComment = () => {
-        if (newComment.trim()) {
-            setComments((prevComments) => [
-                ...prevComments,
-                {
-                    id: comments.length,
-                    commenter: "You",
-                    message: newComment,
-                    created_at: new Date().toISOString(),
-                },
-            ]);
-            setNewComment("");
-            commentsEndRef.current.scrollIntoView({ behavior: "smooth" });
-        }
+        // if (newComment.trim()) {
+        //     setComments((prevComments) => [
+        //         ...prevComments,
+        //         {
+        //             id: comments.length,
+        //             commenter: "You",
+        //             message: newComment,
+        //             created_at: new Date().toISOString(),
+        //         },
+        //     ]);
+        //     setNewComment("");
+        //     commentsEndRef.current.scrollIntoView({ behavior: "smooth" });
+        // }
     };
 
-    useEffect(() => {
-        const intervalId = setInterval(() => {
-            setComments((prevComments) => [
-                ...prevComments,
-                {
-                    id: prevComments.length + 1,
-                    commenter: `Live User ${prevComments.length + 1}`,
-                    message: `This is a live comment number ${
-                        prevComments.length + 1
-                    }`,
-                    created_at: new Date().toISOString(),
-                },
-            ]);
-            commentsEndRef.current.scrollIntoView({ behavior: "smooth" });
-        }, 5000);
+    // useEffect(() => {
+    //     // const intervalId = setInterval(() => {
+    //         setComments((prevComments) => [
+    //             ...prevComments,
+    //             {
+    //                 id: prevComments.length + 1,
+    //                 commenter: `Live User ${prevComments.length + 1}`,
+    //                 message: `This is a live comment number ${
+    //                     prevComments.length + 1
+    //                 }`,
+    //                 created_at: new Date().toISOString(),
+    //             },
+    //         ]);
+    //         commentsEndRef.current.scrollIntoView({ behavior: "smooth" });
+    //     // }, 5000);
 
-        return () => clearInterval(intervalId);
-    }, []);
+    //     return () => clearInterval(intervalId);
+    // }, []);
 
     const filteredComments = comments.filter(
         (comment) =>
@@ -131,6 +131,8 @@ const Show = () => {
                 .includes(searchQuery.toLowerCase()) ||
             comment.message.toLowerCase().includes(searchQuery.toLowerCase())
     );
+
+    // const filteredComments = []
 
     return (
         <div className="py-12 flex w-full justify-center items-center">

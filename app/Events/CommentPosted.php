@@ -3,8 +3,8 @@
 namespace App\Events;
 
 use App\Models\Comment;
-use Illuminate\Queue\SerializesModels;
 use Illuminate\Broadcasting\Channel;
+use Illuminate\Queue\SerializesModels;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
@@ -29,8 +29,9 @@ class CommentPosted implements ShouldBroadcast
     public function broadcastOn(): array
     {
         \logger()->info('Broadcasting comment is posted', ['post_id' => $this->comment->post_id]);
+
         return [
-            new Channel('live-comments'),
+            new Channel(name: 'my-channel'),
         ];
     }
 
@@ -40,20 +41,5 @@ class CommentPosted implements ShouldBroadcast
     public function broadcastAs(): string
     {
         return 'comment.posted';
-    }
-
-    /**
-     * Get the data to broadcast.
-     */
-    public function broadcastWith(): array
-    {
-        return [
-            'id' => $this->comment->id,
-            'commenter' => $this->comment->commenter,
-            'post_type' => $this->comment->post_type,
-            'post_link' => $this->comment->post_link,
-            'message' => $this->comment->message,
-            'created_at' => $this->comment->created_at,
-        ];
     }
 }

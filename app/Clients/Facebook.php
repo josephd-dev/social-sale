@@ -68,4 +68,9 @@ class Facebook
     {
         return $this->http->post("/{$this->user->facebook_page_id}/messages", $message)->json();
     }
+
+    public function postComment(string $postId, array $data): array
+    {
+        return $this->http->post("/{$postId}/comments", $data)->json();
+    }
 }

@@ -5,10 +5,10 @@ window.Pusher = Pusher;
 
 const echo = new Echo({
     broadcaster: "pusher",
-    key: "14f69baa71df50d21aaa",
-    secret: "f8f150941659c6041112",
-    app_id: "1846421",
-    cluster: "ap2",
+    key: "9c8d7181320cf0270043",
+    secret: "07a98d1371bd377cc14e",
+    app_id: "1847220",
+    cluster: "mt1",
     forceTLS: true,
     encrypted: true,
 });
