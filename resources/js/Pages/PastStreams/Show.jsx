@@ -1,4 +1,4 @@
-import { usePage } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import React, { useState } from "react";
 import "@mantine/core/styles.css";
 import {
@@ -32,40 +32,34 @@ const Show = () => {
     const rows = pastStreams.map((stream) => (
         <React.Fragment key={stream.id}>
             <Table.Tr>
-                <Table.Td>
+                <Table.Td
+                    onClick={() => openDrawer(stream.comments)}
+                    className="cursor-pointer"
+                >
+                    {/* <Link href={`/comments/${stream.id}`}> */}
                     <Text fw={500}>{stream.id}</Text>
+                    {/* </Link> */}
                 </Table.Td>
-                <Table.Td>{stream.message}</Table.Td>
-                <Table.Td>{stream.post_type}</Table.Td>
-                <Table.Td>
-                    {stream.status === "live" ? (
-                        <Badge color="green">Live</Badge>
-                    ) : (
-                        <Badge color="red">Offline</Badge>
-                    )}
+                <Table.Td
+                    onClick={() => openDrawer(stream.comments)}
+                    className="cursor-pointer"
+                >
+                    {stream.message}
                 </Table.Td>
-                <Table.Td>
-                    <Button
-                        onClick={() => toggleCollapse(stream.id)}
-                        variant="light"
-                    >
-                        {opened === stream.id
-                            ? "Hide Comments"
-                            : "Show Comments"}
-                    </Button>
-                    <Button
-                        onClick={() => openDrawer(stream.comments)}
-                        variant="outline"
-                        color="blue"
-                        className="ml-2"
-                    >
-                        View Comments
-                    </Button>
+                <Table.Td
+                    onClick={() => openDrawer(stream.comments)}
+                    className="cursor-pointer"
+                >
+                    {stream.post_type}
                 </Table.Td>
-                <Table.Td>
+                <Table.Td
+                    onClick={() => openDrawer(stream.comments)}
+                    className="cursor-pointer"
+                >
                     {new Date(stream.created_at).toLocaleString()}
                 </Table.Td>
             </Table.Tr>
+
             <Table.Tr>
                 <Table.Td colSpan={6}>
                     <Collapse in={opened === stream.id}>
@@ -156,16 +150,16 @@ const Show = () => {
                                                 Post Type
                                             </p>
                                         </Table.Th>
-                                        <Table.Th>
+                                        {/* <Table.Th>
                                             <p className="font-bolder uppercase">
                                                 Status
                                             </p>
-                                        </Table.Th>
-                                        <Table.Th>
+                                        </Table.Th> */}
+                                        {/* <Table.Th>
                                             <p className="font-bolder uppercase">
                                                 Actions
                                             </p>
-                                        </Table.Th>
+                                        </Table.Th> */}
                                         <Table.Th>
                                             <p className="font-bolder uppercase">
                                                 Date
@@ -240,3 +234,11 @@ const Show = () => {
 };
 
 export default Show;
+
+{
+    /* <Table.Tr
+key={stream.id}
+component={Link}
+href={`/comments/${stream.id}`}
+> */
+}

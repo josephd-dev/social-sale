@@ -4,7 +4,7 @@ namespace App\Events;
 
 use App\Models\Comment;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Broadcasting\PrivateChannel;
+use Illuminate\Broadcasting\Channel;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
@@ -28,8 +28,9 @@ class CommentPosted implements ShouldBroadcast
      */
     public function broadcastOn(): array
     {
+        \logger()->info('Broadcasting comment is posted', ['post_id' => $this->comment->post_id]);
         return [
-            new PrivateChannel('live-comments.'.$this->comment->post_id),
+            new Channel('live-comments'),
         ];
     }
 

@@ -1,5 +1,5 @@
 import { usePage } from "@inertiajs/react";
-import React, { useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import "@mantine/core/styles.css";
 import {
     Anchor,
@@ -11,264 +11,185 @@ import {
     Collapse,
     Button,
     Drawer,
+    TextInput,
 } from "@mantine/core";
+import echo from "../../echo";
 
 const Show = () => {
+    const [comments, setComments] = useState([]);
+    const [newComment, setNewComment] = useState("");
+    const [isFetching, setIsFetching] = useState(false);
+    const [hasMore, setHasMore] = useState(true);
+    const [searchQuery, setSearchQuery] = useState("");
+    const commentsEndRef = useRef(null);
     const { props } = usePage();
     const currentLiveStreams = props.current_live_streams;
-    console.log(currentLiveStreams);
-    
-    const [opened, setOpened] = useState(null);
-    const [drawerOpened, setDrawerOpened] = useState(false);
-    const [selectedComments, setSelectedComments] = useState([]);
 
-    const toggleCollapse = (id) => {
-        setOpened(opened === id ? null : id);
+    //     useEffect(() => {
+    //         const liveStream = currentLiveStreams.find(
+    //             (stream) => stream.is_live === 1
+    //         );
+    //         // console.log(
+    //         //     "🚀 ~ intervalId ~ liveStream:",
+    //         //     `live-comments${liveStream.facebook_id}`
+    //         // );
+
+    //         // if (liveStream) {
+    //         echo.channel(`live-comments`).listen(".comment.posted", (event) => {
+    //             console.log("Event received:", event);
+    //             // setComments((prevComments) => [
+    //             //     ...prevComments,
+    //             //     event.comment,
+    //             // ]);
+    //         });
+    //     }, [currentLiveStreams]);
+
+    useEffect(() => {
+        const liveStream = currentLiveStreams.find(
+            (stream) => stream.is_live === 1
+        );
+        if (liveStream) {
+            setComments(liveStream.comments);
+        }
+    }, [currentLiveStreams]);
+
+    useEffect(() => {
+        if (comments.length > 0) {
+            commentsEndRef.current.scrollIntoView({ behavior: "auto" });
+        }
+    }, [comments]);
+
+    const loadMoreComments = async () => {
+        if (isFetching || !hasMore) return;
+        setIsFetching(true);
+
+        const olderComments = Array.from({ length: 5 }, (_, i) => ({
+            id: comments.length + i,
+            commenter: "Tribler Hudson",
+            message: `This is an older comment ${comments.length + i}`,
+            created_at: new Date(
+                new Date().setSeconds(
+                    new Date().getSeconds() - (comments.length + i + 10)
+                )
+            ).toISOString(),
+        }));
+
+        if (olderComments.length === 0) {
+            setHasMore(false);
+        } else {
+            setComments((prevComments) => [...olderComments, ...prevComments]);
+        }
+        setIsFetching(false);
     };
 
-    const openDrawer = (comments) => {
-        setSelectedComments(comments);
-        setDrawerOpened(true);
+    const handleScroll = (e) => {
+        const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
+        if (scrollHeight - scrollTop === clientHeight) {
+            loadMoreComments();
+        }
     };
 
-    const rows = currentLiveStreams.map((stream) => (
-        <React.Fragment key={stream.id}>
-            <Table.Tr>
-                <Table.Td>
-                    <Text fw={500}>{stream.id}</Text>
-                </Table.Td>
-                <Table.Td>{stream.message}</Table.Td>
-                <Table.Td>{stream.post_type}</Table.Td>
-                <Table.Td>
-                    {stream.status === "live" ? (
-                        <Badge color="green">Live</Badge>
-                    ) : (
-                        <Badge color="red">Offline</Badge>
-                    )}
-                </Table.Td>
-                <Table.Td>
-                    <Button
-                        onClick={() => toggleCollapse(stream.id)}
-                        variant="light"
-                    >
-                        {opened === stream.id
-                            ? "Hide Comments"
-                            : "Show Comments"}
-                    </Button>
-                    <Button
-                        onClick={() => openDrawer(stream.comments)}
-                        variant="outline"
-                        color="blue"
-                        className="ml-2"
-                    >
-                        View Comments
-                    </Button>
-                </Table.Td>
-                <Table.Td>
-                    {new Date(stream.created_at).toLocaleString()}
-                </Table.Td>
-            </Table.Tr>
-            <Table.Tr>
-                <Table.Td colSpan={12}>
-                    <Collapse in={opened === stream.id}>
-                        <Card withBorder shadow="sm" radius="md">
-                            <Card.Section withBorder py="md" px="lg">
-                                <Text fw={600}>Comments</Text>
-                            </Card.Section>
-                            <Card.Section inheritPadding mt="sm" pb="md">
-                                {stream.comments &&
-                                stream.comments.length > 0 ? (
-                                    <div>
-                                        <div className="flex">
-                                            <Text fw={600} style={{ flex: 1 }}>
-                                                Username
-                                            </Text>
-                                            <Text fw={600} style={{ flex: 2 }}>
-                                                Comment
-                                            </Text>
-                                            <Text fw={600} style={{ flex: 1 }}>
-                                                Date
-                                            </Text>
-                                            <Text fw={600} style={{ flex: 1 }}>
-                                                Post Link
-                                            </Text>
-                                        </div>
-                                        {stream.comments.map((comment) => (
-                                            <div
-                                                key={comment.id}
-                                                className="flex mt-2"
-                                            >
-                                                <Text style={{ flex: 1 }}>
-                                                    {comment.commenter}
-                                                </Text>
-                                                <Text style={{ flex: 2 }}>
-                                                    {comment.message}
-                                                </Text>
-                                                <Text
-                                                    size="sm"
-                                                    color="dimmed"
-                                                    style={{ flex: 1 }}
-                                                >
-                                                    {new Date(
-                                                        comment.created_at
-                                                    ).toLocaleString()}
-                                                </Text>
-                                                <Anchor
-                                                    href={comment.post_link}
-                                                    target="_blank"
-                                                    style={{ flex: 1 }}
-                                                >
-                                                    View Post
-                                                </Anchor>
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <Text size="sm" color="dimmed">
-                                        No comments available
-                                    </Text>
-                                )}
-                            </Card.Section>
-                        </Card>
-                    </Collapse>
-                </Table.Td>
-            </Table.Tr>
-        </React.Fragment>
-    ));
+    const handleAddComment = () => {
+        if (newComment.trim()) {
+            setComments((prevComments) => [
+                ...prevComments,
+                {
+                    id: comments.length,
+                    commenter: "You",
+                    message: newComment,
+                    created_at: new Date().toISOString(),
+                },
+            ]);
+            setNewComment("");
+            commentsEndRef.current.scrollIntoView({ behavior: "smooth" });
+        }
+    };
+
+    useEffect(() => {
+        const intervalId = setInterval(() => {
+            setComments((prevComments) => [
+                ...prevComments,
+                {
+                    id: prevComments.length + 1,
+                    commenter: `Live User ${prevComments.length + 1}`,
+                    message: `This is a live comment number ${
+                        prevComments.length + 1
+                    }`,
+                    created_at: new Date().toISOString(),
+                },
+            ]);
+            commentsEndRef.current.scrollIntoView({ behavior: "smooth" });
+        }, 5000);
+
+        return () => clearInterval(intervalId);
+    }, []);
+
+    const filteredComments = comments.filter(
+        (comment) =>
+            comment.commenter
+                .toLowerCase()
+                .includes(searchQuery.toLowerCase()) ||
+            comment.message.toLowerCase().includes(searchQuery.toLowerCase())
+    );
 
     return (
-        <div className="py-12">
-            <div className="max-w-7xl mx-auto">
-                <Card withBorder shadow="sm" radius="md">
-                    <Card.Section withBorder py="md" px="lg">
-                        <Group justify="space-between">
-                            <Text fw={600}>Current Live Streams</Text>
-                            {currentLiveStreams.length > 0 && (
-                                <Badge
-                                    className="animate-pulse"
-                                    color="#15cf4a"
-                                >
-                                    <span>Live</span>
-                                </Badge>
-                            )}
-                        </Group>
-                    </Card.Section>
-                    <Card.Section
-                        inheritPadding
-                        mt="sm"
-                        pb="md"
-                        className="overflow-x-auto"
-                    >
-                        {currentLiveStreams.length > 0 ? (
-                            <Table striped highlightOnHover>
-                                <Table.Thead>
-                                    <Table.Tr>
-                                        <Table.Th>
-                                            <p className="font-bolder uppercase">
-                                                ID
-                                            </p>
-                                        </Table.Th>
-                                        <Table.Th>
-                                            <p className="font-bolder uppercase">
-                                                Message
-                                            </p>
-                                        </Table.Th>
-                                        <Table.Th>
-                                            <p className="font-bolder uppercase">
-                                                Post Type
-                                            </p>
-                                        </Table.Th>
-                                        <Table.Th>
-                                            <p className="font-bolder uppercase">
-                                                Status
-                                            </p>
-                                        </Table.Th>
-                                        <Table.Th>
-                                            <p className="font-bolder uppercase">
-                                                Actions
-                                            </p>
-                                        </Table.Th>
-                                        <Table.Th>
-                                            <p className="font-bolder uppercase">
-                                                Date
-                                            </p>
-                                        </Table.Th>
-                                    </Table.Tr>
-                                </Table.Thead>
-                                <Table.Tbody>{rows}</Table.Tbody>
-                            </Table>
-                        ) : (
-                            <Text
-                                size="lg"
-                                align="center"
-                                mt="xl"
-                                color="dimmed"
-                            >
-                                No live streams are currently available.
-                            </Text>
-                        )}
-                    </Card.Section>
-                </Card>
-            </div>
-
-            {/* Drawer for comments */}
-            <Drawer
-                opened={drawerOpened}
-                onClose={() => setDrawerOpened(false)}
-                position="right"
-                title="Comments"
-                padding="md"
-                size="lg"
+        <div className="py-12 flex w-full justify-center items-center">
+            <Card
+                withBorder
+                shadow="sm"
+                radius="md"
+                maw={600}
+                className="w-full"
             >
-                {selectedComments.length > 0 ? (
-                    <div>
-                        <div className="flex">
-                            <Text fw={600} style={{ flex: 1 }}>
-                                Username
-                            </Text>
-                            <Text fw={600} style={{ flex: 2 }}>
-                                Comment
-                            </Text>
-                            <Text fw={600} style={{ flex: 1 }}>
-                                Date
-                            </Text>
-                            <Text fw={600} style={{ flex: 1 }}>
-                                Post Link
-                            </Text>
+                <Card.Section withBorder py="md" px="lg" mb={16}>
+                    <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-4">
+                            <h2 className="text-xl font-bold">Live Stream</h2>{" "}
+                            <Badge color="green">Live</Badge>
                         </div>
-                        {selectedComments.map((comment) => (
-                            <div key={comment.id} className="flex mt-2">
-                                <Text style={{ flex: 1 }}>
-                                    {comment.commenter}
-                                </Text>
-                                <Text style={{ flex: 2 }}>
-                                    {comment.message}
-                                </Text>
-                                <Text
-                                    size="sm"
-                                    color="dimmed"
-                                    style={{ flex: 1 }}
-                                >
-                                    {new Date(
-                                        comment.created_at
-                                    ).toLocaleString()}
-                                </Text>
-                                <Anchor
-                                    href={comment.post_link}
-                                    target="_blank"
-                                    style={{ flex: 1 }}
-                                >
-                                    View Post
-                                </Anchor>
-                            </div>
-                        ))}
+                        <TextInput
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            placeholder="Search comments..."
+                            className="w-[90%]"
+                            size="sm"
+                        />
                     </div>
-                ) : (
-                    <Text size="sm" color="dimmed">
-                        No comments available
-                    </Text>
-                )}
-            </Drawer>
+                </Card.Section>
+                <div
+                    onScroll={handleScroll}
+                    className="flex-1 overflow-y-auto mb-4 space-y-2"
+                    style={{ maxHeight: "400px" }}
+                >
+                    {filteredComments.map((comment) => (
+                        <div
+                            key={comment.id}
+                            className="p-2 border rounded bg-gray-100"
+                        >
+                            <div className="text-sm font-bold">
+                                {comment.commenter}
+                            </div>
+                            <div className="text-sm">{comment.message}</div>
+                            <div className="text-xs text-gray-500">
+                                {new Date(comment.created_at).toLocaleString()}
+                            </div>
+                        </div>
+                    ))}
+                    <div ref={commentsEndRef} />
+                </div>
+                <div className="flex items-center">
+                    <TextInput
+                        value={newComment}
+                        onChange={(e) => setNewComment(e.target.value)}
+                        placeholder="Type a comment..."
+                        className="flex-1 mr-2"
+                        size="sm"
+                    />
+                    <Button onClick={handleAddComment} size="sm">
+                        Send
+                    </Button>
+                </div>
+            </Card>
         </div>
     );
 };
