@@ -14,6 +14,7 @@ import {
     TextInput,
 } from "@mantine/core";
 import echo from "../../echo";
+import axios from "axios";
 
 const Show = () => {
     const [comments, setComments] = useState([]);
@@ -89,7 +90,7 @@ const Show = () => {
         // }
     };
 
-    const handleAddComment = () => {
+    const handleAddComment = async() => {
         // if (newComment.trim()) {
         //     setComments((prevComments) => [
         //         ...prevComments,
@@ -103,6 +104,18 @@ const Show = () => {
         //     setNewComment("");
         //     commentsEndRef.current.scrollIntoView({ behavior: "smooth" });
         // }
+
+        try {
+            const res = await axios.post(`/post-comment/${currentLiveStreams?.id}`, {
+                message: newComment,
+            });
+            console.log(res);
+            
+
+        } catch (error) {
+            console.log(error);
+            
+        }
     };
 
     // useEffect(() => {
@@ -132,7 +145,7 @@ const Show = () => {
             comment.message.toLowerCase().includes(searchQuery.toLowerCase())
     );
 
-    // const filteredComments = []
+    
 
     return (
         <div className="py-12 flex w-full justify-center items-center">

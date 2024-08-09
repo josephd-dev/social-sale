@@ -19,4 +19,12 @@ class Product extends Model
     {
         return $this->hasMany(Tag::class);
     }
+
+    /**
+     * @return HasMany<Variant>
+     */
+    public function variants(): HasMany
+    {
+        return $this->hasMany(Variant::class);
+    }
 }

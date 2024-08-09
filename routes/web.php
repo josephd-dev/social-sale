@@ -41,7 +41,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/past-streams', [FacebookStreamController::class, 'getPastStreams'])->name('past-streams');
     Route::get('/search-comments/{post}', [FacebookStreamController::class, 'searchComments']);
-    Route::post('/search-product', [FacebookStreamController::class, 'searchProducts']);
+    Route::get('/search-product', [FacebookStreamController::class, 'searchProducts']);
 });
 
 // Route::get('/facebook/subscribe-webhooks', function () {
