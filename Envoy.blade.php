@@ -1,9 +1,9 @@
-@servers(['staging' => 'dev@social-sale.rubic.chat']);
+@servers(['production' => 'dev@social-salerubic.chat', 'staging' => 'dev@144.126.254.193']);
 
 @setup
-    $repository = "git@github.com:RobustAgency/social-sale.git";
-    $releases_dir = '/var/www/app/releases';
-    $app_dir = '/var/www/app';
+    $repository = "git@github.com-repo-4:RobustAgency/social-sale.git";
+    $app_dir = '/var/www/socialsale';
+    $releases_dir = $app_dir . '/releases';
     $release = date('Y_m_d_H_i_s');
     $new_release_dir = $releases_dir .'/'. $release;
 @endsetup
@@ -20,7 +20,7 @@
 @task('clone_repository')
     echo 'Cloning repository'
     [ -d {{ $releases_dir }} ] || mkdir {{ $releases_dir }}
-    git clone --depth 1 --branch main {{ $repository }} {{ $new_release_dir }}
+    git clone --depth 1 --branch staging {{ $repository }} {{ $new_release_dir }}
     cd {{ $new_release_dir }}
     git reset --hard {{ $commit }}
 @endtask
