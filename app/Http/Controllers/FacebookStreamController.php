@@ -24,13 +24,12 @@ class FacebookStreamController extends Controller
 
     public function showPostWithComments(Post $post)
     {
-        $comments = $post->load(['comments' => function ($query) {
-            $query->select('id', 'commenter', 'post_type', 'post_link', 'facebook_id', 'message', 'created_at')->latest();
+        $post->load(['comments' => function ($query) {
+            $query->select('id', 'commenter', 'post_id', 'post_link', 'facebook_id', 'message', 'facebook_created_at');
         }]);
 
         return response()->json([
             'post' => $post,
-            'comments' => $comments,
         ]);
     }
 

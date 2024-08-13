@@ -30,7 +30,7 @@ class HandleCommentsWebhook
                 'message' => $change['value']['message'],
                 'facebook_created_at' => $change['value']['created_time'],
             ]);
-        event(new CommentPosted($comment));
+        CommentPosted::dispatch($comment);
         $pageId = (int) explode('_', $postId)[0];
         if ($comment->facebook_user_id == $pageId) {
             \logger()->info('Comment is from the page itself.', ['comment_id' => $commentId, 'post_id' => $postId]);
