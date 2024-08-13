@@ -11,7 +11,7 @@ const ShowComments = () => {
 
     return (
         <div className="py-12">
-            <div className="max-w-4xl mx-auto">
+            <div className="max-w-7xl mx-auto">
                 <Card withBorder shadow="sm" radius="md" padding="lg">
                     <Card.Section withBorder py="md" px="lg">
                         <Text fw={600} size="lg">
