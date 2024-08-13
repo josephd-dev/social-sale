@@ -1,151 +1,125 @@
 import { usePage } from "@inertiajs/react";
 import React, { useEffect, useState, useRef } from "react";
 import "@mantine/core/styles.css";
-import {
-    Anchor,
-    Badge,
-    Card,
-    Group,
-    Table,
-    Text,
-    Collapse,
-    Button,
-    Drawer,
-    TextInput,
-} from "@mantine/core";
+import { Badge, Card, Button, TextInput, ActionIcon } from "@mantine/core";
 import echo from "../../echo";
 import axios from "axios";
+import { notifications } from "@mantine/notifications";
+import { IconSearch } from "@tabler/icons-react";
 
 const Show = () => {
     const [comments, setComments] = useState([]);
     const [newComment, setNewComment] = useState("");
-    const [isFetching, setIsFetching] = useState(false);
     const [hasMore, setHasMore] = useState(true);
     const [searchQuery, setSearchQuery] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [sendMessageLoading, setSendMessageLoading] = useState(false);
     const commentsEndRef = useRef(null);
     const { props } = usePage();
     const currentLiveStreams = props.current_live_streams;
-    console.log(currentLiveStreams);
-    
-
-        useEffect(() => {
-            // const liveStream = currentLiveStreams.find(
-            //     (stream) => stream.is_live === 1
-            // );
-            // console.log(
-            //     "🚀 ~ intervalId ~ liveStream:",
-            //     `live-comments${liveStream.facebook_id}`
-            // );
-
-            // if (liveStream) {
-            echo.channel(`my-channel`).listen(".comment.posted", (event) => {
-                console.log("Event received:", event);
-                // setComments((prevComments) => [
-                //     ...prevComments,
-                //     event.comment,
-                // ]);
-            });
-        }, [currentLiveStreams]);
 
     useEffect(() => {
-        const liveStream = currentLiveStreams
-        if (liveStream) {
-            setComments(liveStream.comments);
+        if (currentLiveStreams && currentLiveStreams.comments) {
+            setComments(currentLiveStreams.comments);
         }
+    }, [currentLiveStreams]);
+
+    useEffect(() => {
+        echo.channel(`my-channel`).listen(".comment.posted", (event) => {
+            setComments((prevComments) => [...prevComments, event.comment]);
+        });
     }, []);
 
-    // useEffect(() => {
-    //     if (comments.length > 0) {
-    //         commentsEndRef.current.scrollIntoView({ behavior: "auto" });
-    //     }
-    // }, [comments]);
+    useEffect(() => {
+        if (commentsEndRef.current) {
+            commentsEndRef.current.scrollIntoView({ behavior: "smooth" });
+        }
+    }, [comments]);
 
-    const loadMoreComments = async () => {
-        // if (isFetching || !hasMore) return;
-        // setIsFetching(true);
-
-        // const olderComments = Array.from({ length: 5 }, (_, i) => ({
-        //     id: comments.length + i,
-        //     commenter: "Tribler Hudson",
-        //     message: `This is an older comment ${comments.length + i}`,
-        //     created_at: new Date(
-        //         new Date().setSeconds(
-        //             new Date().getSeconds() - (comments.length + i + 10)
-        //         )
-        //     ).toISOString(),
-        // }));
-
-        // if (olderComments.length === 0) {
-        //     setHasMore(false);
-        // } else {
-        //     setComments((prevComments) => [...olderComments, ...prevComments]);
-        // }
-        // setIsFetching(false);
-    };
+    const loadMoreComments = async () => {};
 
     const handleScroll = (e) => {
-        // const { scrollTop, scrollHeight, clientHeight } = e.currentTarget;
-        // if (scrollHeight - scrollTop === clientHeight) {
-        //     loadMoreComments();
-        // }
-    };
-
-    const handleAddComment = async() => {
-        // if (newComment.trim()) {
-        //     setComments((prevComments) => [
-        //         ...prevComments,
-        //         {
-        //             id: comments.length,
-        //             commenter: "You",
-        //             message: newComment,
-        //             created_at: new Date().toISOString(),
-        //         },
-        //     ]);
-        //     setNewComment("");
-        //     commentsEndRef.current.scrollIntoView({ behavior: "smooth" });
-        // }
-
-        try {
-            const res = await axios.post(`/post-comment/${currentLiveStreams?.id}`, {
-                message: newComment,
-            });
-            console.log(res);
-            
-
-        } catch (error) {
-            console.log(error);
-            
+        if (e.target.scrollTop === 0 && hasMore) {
+            loadMoreComments();
         }
     };
 
-    // useEffect(() => {
-    //     // const intervalId = setInterval(() => {
-    //         setComments((prevComments) => [
-    //             ...prevComments,
-    //             {
-    //                 id: prevComments.length + 1,
-    //                 commenter: `Live User ${prevComments.length + 1}`,
-    //                 message: `This is a live comment number ${
-    //                     prevComments.length + 1
-    //                 }`,
-    //                 created_at: new Date().toISOString(),
-    //             },
-    //         ]);
-    //         commentsEndRef.current.scrollIntoView({ behavior: "smooth" });
-    //     // }, 5000);
+    const handleAddComment = async (e) => {
+        e.preventDefault();
+        setSendMessageLoading(true);
+        try {
+            const res = await axios.post(
+                `/post-comment/${currentLiveStreams?.id}`,
+                {
+                    message: newComment,
+                }
+            );
+            if (!res.data.error) {
+                setNewComment("");
+            } else {
+                notifications.show({
+                    title: "Error",
+                    message: res.data.message,
+                    color: "red",
+                });
+            }
+        } catch (error) {
+            console.log(error);
+            notifications.show({
+                title: "Error",
+                message: "An error occurred while posting the comment.",
+                color: "red",
+            });
+        } finally {
+            setSendMessageLoading(false);
+        }
+    };
 
-    //     return () => clearInterval(intervalId);
-    // }, []);
+    const handleSearch = async (e) => {
+        e.preventDefault();
+        setLoading(true);
+        try {
+            const res = await axios.get("/search-product", {
+                params: { sku: searchQuery },
+            });
 
-    const filteredComments = comments.filter(
-        (comment) =>
-            comment.commenter
-                .toLowerCase()
-                .includes(searchQuery.toLowerCase()) ||
-            comment.message.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+            const { message } = res.data;
 
-    
+            if (message.includes("Comment")) {
+                notifications.show({
+                    title: "Product Found",
+                    message: message,
+                    color: "green",
+                });
+                setNewComment(message);
+                // handleAddComment(message);
+            } else {
+                notifications.show({
+                    title: "No Tags",
+                    message: "This product does not have any tags.",
+                    color: "yellow",
+                });
+            }
+        } catch (error) {
+            if (error.response && error.response.status === 404) {
+                notifications.show({
+                    title: "Product Not Found",
+                    message: "No product found with this SKU.",
+                    color: "red",
+                });
+            } else {
+                notifications.show({
+                    title: "Error",
+                    message:
+                        "An error occurred while searching for the product.",
+                    color: "red",
+                });
+                setSearchQuery("");
+            }
+        } finally {
+            setLoading(false);
+        }
+    };
 
     return (
         <div className="py-12 flex w-full justify-center items-center">
@@ -162,29 +136,43 @@ const Show = () => {
                             <h2 className="text-xl font-bold">Live Stream</h2>{" "}
                             <Badge color="green">Live</Badge>
                         </div>
-                        <TextInput
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search comments..."
-                            className="w-[90%]"
-                            size="sm"
-                        />
+                        <form
+                            onSubmit={handleSearch}
+                            className="flex items-center gap-2"
+                        >
+                            <TextInput
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Search product by SKU...."
+                                className="w-[90%]"
+                                size="sm"
+                            />
+                            <ActionIcon
+                                type="submit"
+                                size="lg"
+                                loading={loading}
+                            >
+                                <IconSearch stroke={2} />
+                            </ActionIcon>
+                        </form>
                     </div>
                 </Card.Section>
                 <div
                     onScroll={handleScroll}
-                    className="flex-1 overflow-y-auto mb-4 space-y-2"
-                    style={{ maxHeight: "400px" }}
+                    className="flex-1 justify-end overflow-y-auto mb-4 space-y-2"
+                    style={{ minHeight: "400px", maxHeight: "500px" }}
                 >
-                    {filteredComments.map((comment) => (
+                    {comments.map((comment) => (
                         <div
                             key={comment.id}
-                            className="p-2 border rounded bg-gray-100"
+                            className="p-2 border rounded bg-gray-100 flex justify-between items-end"
                         >
-                            <div className="text-sm font-bold">
-                                {comment.commenter}
+                            <div>
+                                <div className="text-sm font-bold">
+                                    {comment.commenter}
+                                </div>
+                                <div className="text-sm">{comment.message}</div>
                             </div>
-                            <div className="text-sm">{comment.message}</div>
                             <div className="text-xs text-gray-500">
                                 {new Date(comment.created_at).toLocaleString()}
                             </div>
@@ -192,7 +180,7 @@ const Show = () => {
                     ))}
                     <div ref={commentsEndRef} />
                 </div>
-                <div className="flex items-center">
+                <form onSubmit={handleAddComment} className="flex items-center">
                     <TextInput
                         value={newComment}
                         onChange={(e) => setNewComment(e.target.value)}
@@ -200,10 +188,15 @@ const Show = () => {
                         className="flex-1 mr-2"
                         size="sm"
                     />
-                    <Button onClick={handleAddComment} size="sm">
+                    <Button
+                        // onClick={handleAddComment}
+                        type="submit"
+                        size="sm"
+                        loading={sendMessageLoading}
+                    >
                         Send
                     </Button>
-                </div>
+                </form>
             </Card>
         </div>
     );

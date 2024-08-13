@@ -5,6 +5,8 @@ import React from "react";
 import { createInertiaApp } from "@inertiajs/react";
 import { createRoot } from "react-dom/client";
 import { MantineProvider } from "@mantine/core";
+import { Notifications } from "@mantine/notifications";
+import "@mantine/notifications/styles.css";
 
 window.Alpine = Alpine;
 
@@ -21,6 +23,8 @@ try {
         setup({ el, App, props }) {
             createRoot(el).render(
                 <MantineProvider theme={{ colorScheme: "dark" }}>
+                    <Notifications position="bottom-center" />
+
                     <App {...props} />
                 </MantineProvider>
             );

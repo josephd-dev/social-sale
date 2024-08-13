@@ -28,7 +28,10 @@ class FacebookStreamController extends Controller
             $query->select('id', 'commenter', 'post_id', 'post_link', 'facebook_id', 'message', 'facebook_created_at');
         }]);
 
-        return response()->json([
+        // return response()->json([
+        //     'post' => $post,
+        // ]);
+        return Inertia::render('Post/Show', [
             'post' => $post,
         ]);
     }

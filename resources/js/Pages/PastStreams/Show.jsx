@@ -1,4 +1,4 @@
-import { Link, usePage } from "@inertiajs/react";
+import { Link, router, usePage } from "@inertiajs/react";
 import React, { useState } from "react";
 import "@mantine/core/styles.css";
 import {
@@ -29,33 +29,31 @@ const Show = () => {
         setDrawerOpened(true);
     };
 
+    const handleRowClick = (postId) => {
+        router.get(
+            `/show-post/comment/${postId}`,
+            {},
+            {
+                onSuccess: (page) => {
+                    const { post } = page.props;
+                    // console.log("🚀 ~ handleRowClick ~ comments:", post);
+                    // openDrawer(comments);
+                },
+            }
+        );
+    };
+
     const rows = pastStreams.map((stream) => (
         <React.Fragment key={stream.id}>
-            <Table.Tr>
-                <Table.Td
-                    onClick={() => openDrawer(stream.comments)}
-                    className="cursor-pointer"
-                >
-                    {/* <Link href={`/comments/${stream.id}`}> */}
+            <Table.Tr onClick={() => handleRowClick(stream.id)}>
+                <Table.Td className="cursor-pointer">
                     <Text fw={500}>{stream.id}</Text>
-                    {/* </Link> */}
                 </Table.Td>
-                <Table.Td
-                    onClick={() => openDrawer(stream.comments)}
-                    className="cursor-pointer"
-                >
-                    {stream.message}
-                </Table.Td>
-                <Table.Td
-                    onClick={() => openDrawer(stream.comments)}
-                    className="cursor-pointer"
-                >
+                <Table.Td className="cursor-pointer">{stream.message}</Table.Td>
+                <Table.Td className="cursor-pointer">
                     {stream.post_type}
                 </Table.Td>
-                <Table.Td
-                    onClick={() => openDrawer(stream.comments)}
-                    className="cursor-pointer"
-                >
+                <Table.Td className="cursor-pointer">
                     {new Date(stream.created_at).toLocaleString()}
                 </Table.Td>
             </Table.Tr>
@@ -234,11 +232,3 @@ const Show = () => {
 };
 
 export default Show;
-
-{
-    /* <Table.Tr
-key={stream.id}
-component={Link}
-href={`/comments/${stream.id}`}
-> */
-}

@@ -21,6 +21,7 @@
         "@inertiajs/react": "^1.2.0",
         "@mantine/core": "^7.10.1",
         "@mantine/hooks": "^7.10.1",
+        "@mantine/notifications": "^7.12.1",
         "@tabler/icons-react": "^3.5.0",
         "laravel-echo": "^1.16.1",
         "pusher-js": "^8.4.0-rc2",
