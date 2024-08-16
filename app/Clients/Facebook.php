@@ -4,45 +4,73 @@ namespace App\Clients;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\PendingRequest;
+use JoelButcher\Facebook\Facades\Facebook as FacebookFacade;
 
 class Facebook
 {
-    protected $http;
+    private string $version = 'v20.0';
 
-    public function __construct(User $user)
+    private PendingRequest $http;
+
+    private ?string $accessToken;
+
+    public function __construct(private User $user)
     {
+        $baseUrl = "https://graph.facebook.com/$this->version";
+        $this->accessToken = $this->user->facebook_page_token;
         $this->http = Http::withHeaders([
-            'Authorization' => "Bearer {$user->facebook_user_token}",
-        ])->baseUrl('https://graph.facebook.com/v20.0');
+            'Authorization' => "Bearer {$this->accessToken}",
+        ])->connectTimeout(60)->timeout(60)->retry(3, 30)->throw()->baseUrl($baseUrl);
     }
 
-    public function getUserFromToken($accessToken)
+    public function getAccessToken(): string
     {
-        return $this->http->get('/me', ['fields' => 'id,name,email,picture', 'access_token' => $accessToken])->json();
+        return FacebookFacade::getToken();
     }
 
-    public function getAuthorizedPages($accessToken)
+    public function getUserFromToken(): array
     {
-        return $this->http->get('/me/accounts', ['access_token' => $accessToken])->json();
+        return $this->http->get('/me', ['fields' => 'id,name,email,picture', 'access_token' => $this->user->facebook_user_token])->json();
     }
 
-    public function subscribeWebhooks($pageId, $pageToken)
+    public function getAuthorizedPages(): array
     {
-        return $this->http->post("/{$pageId}/subscribed_apps", ['subscribed_fields' => 'feed,group_feed', 'access_token' => $pageToken])->json();
+        return $this->http->get('/me/accounts', ['access_token' => $this->user->facebook_user_token])->json();
     }
 
-    public function getLiveStreams($pageId, $accessToken)
+    public function subscribeWebhooks(): array
     {
-        return $this->http->get("/{$pageId}/live_videos", ['access_token' => $accessToken])->json();
+        return $this->http->post("/{$this->user->facebook_page_id}/subscribed_apps", ['subscribed_fields' => 'feed,group_feed'])->json();
     }
 
-    public function getComments($liveVideoId, $accessToken)
+    public function getLiveStreams(): array
     {
-        return $this->http->get("/{$liveVideoId}/comments", ['access_token' => $accessToken, 'order' => 'chronological', 'filter' => 'stream'])->json();
+        return $this->http->get("/{$this->user->facebook_page_id}/live_videos")->json();
     }
 
-    public function getPagePosts($pageId, $limit, $accessToken)
+    public function getComments(int $liveVideoId): array
     {
-        return $this->http->get("/{$pageId}/published_posts", ['access_token' => $accessToken, 'limit' => $limit])->json();
+        return $this->http->get("/{$liveVideoId}/comments", ['order' => 'chronological', 'filter' => 'stream'])->json();
+    }
+
+    public function getPagePublishedPosts(int $limit): array
+    {
+        return $this->http->get("/{$this->user->facebook_page_id}/published_posts", ['limit' => $limit])->json();
+    }
+
+    public function getPostData(string $postId): array
+    {
+        return $this->http->get("/{$postId}")->json();
+    }
+
+    public function sendMessage(array $message): array
+    {
+        return $this->http->post("/{$this->user->facebook_page_id}/messages", $message)->json();
+    }
+
+    public function postComment(string $postId, array $data): array
+    {
+        return $this->http->post("/{$postId}/comments", $data)->json();
     }
 }

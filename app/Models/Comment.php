@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Comment extends Model
@@ -17,12 +18,18 @@ class Comment extends Model
         'facebook_created_at' => 'datetime',
     ];
 
+    /**
+     * @return HasOne<PrivateMessage>
+     */
     public function privateMessage(): HasOne
     {
-        return $this->hasOne(\App\Models\PrivateMessage::class);
+        return $this->hasOne(PrivateMessage::class);
     }
 
-    public function post()
+    /**
+     * @return BelongsTo<Post, Comment>
+     */
+    public function post(): BelongsTo
     {
         return $this->belongsTo(Post::class);
     }

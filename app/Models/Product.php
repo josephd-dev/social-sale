@@ -12,8 +12,19 @@ class Product extends Model
 
     protected $fillable = ['shopify_id', 'name', 'handle', 'image_url', 'short_description'];
 
+    /**
+     * @return HasMany<Tag>
+     */
     public function tags(): HasMany
     {
         return $this->hasMany(Tag::class);
+    }
+
+    /**
+     * @return HasMany<Variant>
+     */
+    public function variants(): HasMany
+    {
+        return $this->hasMany(Variant::class);
     }
 }

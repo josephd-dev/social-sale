@@ -7,7 +7,7 @@ use App\Models\Product;
 
 class AddTags
 {
-    public function execute(Product $product, string $tags)
+    public function execute(Product $product, string $tags): void
     {
         $tags = \explode(',', $tags);
         $tags = array_map('trim', $tags);
@@ -23,6 +23,7 @@ class AddTags
                 'name' => \substr($tag, 8),
                 'product_id' => $product->id,
             ];
+            logger()->info('Creating product tags.', ['product_id' => $product->id]);
             Tag::where($tagAttrs)->firstOr(fn () => Tag::create($tagAttrs));
         }
     }

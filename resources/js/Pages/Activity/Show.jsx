@@ -18,7 +18,6 @@ export default function Show() {
     const {
         props: { comments },
     } = usePage();
-    console.log("comments: ", comments);
 
     useEffect(() => {
         if (comments?.data.length > 0) {

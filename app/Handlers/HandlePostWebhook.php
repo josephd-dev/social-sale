@@ -17,7 +17,6 @@ class HandlePostWebhook
             'facebook_id' => $postId,
             'message' => $change['value']['message'] ?? null,
             'link' => $change['value']['link'] ?? null,
-            'status' => null,
             'post_type' => $itemType,
         ];
 
@@ -25,12 +24,13 @@ class HandlePostWebhook
         $facebookClient = new Facebook($user);
         if ($itemType === 'status') {
             $limit = 5;
-            $publishedPosts = $facebookClient->getPagePosts($pageId, $limit, $user->facebook_page_token);
+            $publishedPosts = $facebookClient->getPagePublishedPosts($limit);
             foreach ($publishedPosts['data'] as $postData) {
                 if ($postData['id'] == $postId) {
                     logger()->info($postData['story'] ?? 'There is no story');
-                    $data['status'] = isset($postData['story']) && str_contains($postData['story'], 'is live now') ? 'live' : (isset($postData['story']) ? 'not_live' : null);
-                    Post::updateOrCreate(['facebook_id' => $postId], $data);
+                    $data['is_live'] = isset($postData['story']) && str_contains($postData['story'], 'is live now') ? true : false;
+                    $data['post_type'] = $data['is_live'] == true ? 'live' : $itemType;
+                    Post::updateOrCreate(['facebook_id' => $postId, 'user_id' => $user->id], $data);
                 }
             }
         }

@@ -16,8 +16,11 @@ class PrivateMessage extends Model
         'message' => 'array',
     ];
 
+    /**
+     * @return BelongsTo<Comment, PrivateMessage>
+     */
     public function comment(): BelongsTo
     {
-        return $this->belongsTo(\App\Models\Comment::class);
+        return $this->belongsTo(Comment::class);
     }
 }

@@ -2,28 +2,73 @@
 
 namespace App\Http\Controllers;
 
-use Inertia\Inertia;
 use App\Models\Post;
+use Inertia\Inertia;
 use App\Models\Comment;
+use App\Models\Variant;
+use App\Clients\Facebook;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 
 class FacebookStreamController extends Controller
 {
-    public function getCurrentLiveStreams()
+    public function getLiveStream()
     {
-        $currentLiveStreams = Post::where('status', 'live')->where('post_type', 'status')->with('comments')->get();
+        $latestLiveStream = Post::where('is_live', true)->where('post_type', 'live')->with('comments')->latest('created_at')->first();
+
         return Inertia::render('LiveStreams/Show', [
-            'current_live_streams' => $currentLiveStreams,
+            'current_live_streams' => $latestLiveStream,
         ]);
+    }
+
+    public function showPostWithComments(Post $post)
+    {
+        $post->load(['comments' => function ($query) {
+            $query->select('id', 'commenter', 'post_id', 'post_link', 'facebook_id', 'message', 'facebook_created_at');
+        }]);
+
+        // return response()->json([
+        //     'post' => $post,
+        // ]);
+        return Inertia::render('Post/Show', [
+            'post' => $post,
+        ]);
+    }
+
+    public function postComment(Request $request, Post $post)
+    {
+        $validator = Validator::make($request->all(), [
+            'message' => 'nullable|string',
+            'attachment_id' => 'nullable|string',
+            'attachment_share_url' => 'nullable|url',
+            'attachment_url' => 'nullable|url',
+            'source' => 'nullable|file|mimes:jpg,jpeg,png,gif',
+        ]);
+
+        $validator->after(function ($validator) use ($request) {
+            if (! $request->hasAny(['message', 'attachment_id', 'attachment_share_url', 'attachment_url', 'source'])) {
+                $validator->errors()->add('message', 'At least one of message or attachment fields is required.');
+            }
+        })->validate();
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        $post_id = $post->facebook_id;
+        $data = $request->only(['message', 'attachment_id', 'attachment_share_url', 'attachment_url']);
+        if ($request->hasFile('source')) {
+            $data['source'] = $request->file('source');
+        }
+
+        $facebookClient = new Facebook($user);
+        $response = $facebookClient->postComment($post_id, $data);
+
+        return response()->json($response);
     }
 
     public function getPastStreams()
     {
-        $pastStreams = Post::where('status', 'not_live')->where('post_type', 'status')->with('comments')->get();
+        $pastStreams = Post::where('is_live', false)->where('post_type', 'live')->with('comments')->get();
 
-        // return response()->json([
-        //     'past_streams' => $pastStreams,
-        // ]);
         return Inertia::render('PastStreams/Show', [
             'past-streams' => $pastStreams,
         ]);
@@ -42,5 +87,27 @@ class FacebookStreamController extends Controller
         return response()->json([
             'comments' => $comments,
         ]);
+    }
+
+    public function searchProducts(Request $request)
+    {
+        $request->validate([
+            'sku' => 'required|string',
+        ]);
+        $sku = $request->input('sku');
+
+        $variant = Variant::where('sku', $sku)->first();
+        if (! $variant) {
+            return response()->json(['message' => 'No product found with this SKU.'], 404);
+        }
+        $product = $variant->product;
+        if ($product->tags()->exists()) {
+            $tag = $product->tags()->first()->name;
+            $productName = $product->name;
+
+            return response()->json(['message' => "Comment [$tag] to get [$productName]."]);
+        } else {
+            return response()->json(['message' => 'This product does not have any tags.']);
+        }
     }
 }

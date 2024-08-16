@@ -30,14 +30,17 @@ class HandleCommentsWebhook
                 'message' => $change['value']['message'],
                 'facebook_created_at' => $change['value']['created_time'],
             ]);
-        event(new CommentPosted($comment));
+        CommentPosted::dispatch($comment);
         $pageId = (int) explode('_', $postId)[0];
         if ($comment->facebook_user_id == $pageId) {
             \logger()->info('Comment is from the page itself.', ['comment_id' => $commentId, 'post_id' => $postId]);
 
             return;
         }
-        $referencesProduct = Product::query()->whereHas('tags', fn ($query) => $query->whereRaw("'$comment->message' REGEXP name"))->limit(1)->get();
+        $referencesProduct = Product::query()->whereHas('tags', function ($query) use ($comment) {
+            $query->whereRaw('? LIKE CONCAT("%", name, "%")', [$comment->message]);
+        })->limit(1)->get();
+
         if ($referencesProduct->isEmpty()) {
             \logger()->info('Comment does not contain any products reference.', ['comment_id' => $commentId, 'post_id' => $postId]);
 

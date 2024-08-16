@@ -8,13 +8,17 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ProductsInComment
 {
+    /**
+     * @return Builder<Product>
+     */
     public function __invoke(Comment $comment): Builder
     {
         $message = $comment->getCleanMessageContent();
 
         return Product::query()
             ->whereHas('tags', function ($query) use ($message) {
-                $query->whereRaw("'$message' REGEXP name");
+                $query->whereRaw('? LIKE CONCAT("%", name, "%")', [$message]);
             });
+
     }
 }

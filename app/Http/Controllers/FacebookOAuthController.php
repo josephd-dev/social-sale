@@ -36,16 +36,14 @@ class FacebookOAuthController extends Controller
     {
         /** @var User $user */
         $user = Session::get('auth_user');
-        $accessToken = Facebook::getToken();
-
-        if (! $accessToken) {
-            return redirect('/dashboard')->with('warning', 'Facebook authorization failed.');
-        }
 
         $facebookClient = new ClientsFacebook($user);
-        $facebookUser = $facebookClient->getUserFromToken($accessToken);
-        $authorizedPages = $facebookClient->getAuthorizedPages($accessToken);
-
+        $accessToken = $facebookClient->getAccessToken();
+        $user->update([
+            'facebook_user_token' => $accessToken,
+        ]);
+        $facebookUser = $facebookClient->getUserFromToken();
+        $authorizedPages = $facebookClient->getAuthorizedPages();
         // $existingUser = User::where('facebook_user_id', $facebookUser['id'])->first();
         // if ($existingUser) {
         //     return redirect('/dashboard')->with('warning', 'Facebook account is already linked.');
@@ -53,7 +51,6 @@ class FacebookOAuthController extends Controller
 
         $user->update([
             'facebook_user_id' => $facebookUser['id'],
-            'facebook_user_token' => $accessToken,
             'facebook_page_token' => data_get($authorizedPages, 'data.0.access_token'),
             'facebook_page_id' => data_get($authorizedPages, 'data.0.id'),
         ]);
@@ -67,7 +64,7 @@ class FacebookOAuthController extends Controller
         /** @var User $user */
         $user = Auth::user();
         $facebookClient = new ClientsFacebook($user);
-        $facebookClient->subscribeWebhooks($user->facebook_page_id, $user->facebook_page_token);
+        $facebookClient->subscribeWebhooks();
 
         return redirect('/');
     }
