@@ -49,12 +49,14 @@ const Show = () => {
                 <Table.Td className="cursor-pointer">
                     <Text fw={500}>{stream.id}</Text>
                 </Table.Td>
-                <Table.Td className="cursor-pointer">{stream.message}</Table.Td>
+                <Table.Td className="cursor-pointer">
+                    {new Date(stream.created_at).toLocaleString()}
+                </Table.Td>
                 <Table.Td className="cursor-pointer">
                     {stream.post_type}
                 </Table.Td>
                 <Table.Td className="cursor-pointer">
-                    {new Date(stream.created_at).toLocaleString()}
+                    {stream.message ? stream.message : "N/A"}
                 </Table.Td>
             </Table.Tr>
         </React.Fragment>
@@ -86,7 +88,7 @@ const Show = () => {
                                         </Table.Th>
                                         <Table.Th>
                                             <p className="font-bolder uppercase">
-                                                Message
+                                                Date
                                             </p>
                                         </Table.Th>
                                         <Table.Th>
@@ -94,9 +96,10 @@ const Show = () => {
                                                 Post Type
                                             </p>
                                         </Table.Th>
+
                                         <Table.Th>
                                             <p className="font-bolder uppercase">
-                                                Date
+                                                Message
                                             </p>
                                         </Table.Th>
                                     </Table.Tr>

@@ -1,4 +1,4 @@
-import { usePage } from "@inertiajs/react";
+import { router, usePage } from "@inertiajs/react";
 import React, { useEffect, useState, useRef } from "react";
 import "@mantine/core/styles.css";
 import { Badge, Card, Button, TextInput, ActionIcon } from "@mantine/core";
@@ -8,6 +8,7 @@ import { notifications } from "@mantine/notifications";
 import { IconSearch } from "@tabler/icons-react";
 import debounce from "lodash.debounce";
 
+let checker = false;
 const Show = () => {
     const [comments, setComments] = useState([]);
     const [newComment, setNewComment] = useState("");
@@ -18,6 +19,7 @@ const Show = () => {
     const commentsEndRef = useRef(null);
     const { props } = usePage();
     const currentLiveStreams = props.current_live_streams;
+    console.log("🚀 ~ Show ~ currentLiveStreams:", currentLiveStreams);
 
     const abortControllerRef = useRef(null);
 
@@ -26,6 +28,16 @@ const Show = () => {
             setComments(currentLiveStreams.comments);
         }
     }, [currentLiveStreams]);
+
+    useEffect(() => {
+        if (!checker) {
+            console.log(currentLiveStreams);
+
+            setInterval(() => {
+                router.reload({ only: ["current_live_streams"] });
+            }, 3000);
+        }
+    }, []);
 
     useEffect(() => {
         console.log(echo);
@@ -143,78 +155,98 @@ const Show = () => {
     };
 
     return (
-        <div className="py-12 flex w-full justify-center items-center">
-            <Card
-                withBorder
-                shadow="sm"
-                radius="md"
-                maw={600}
-                className="w-full"
-            >
-                <Card.Section withBorder py="md" px="lg" mb={16}>
-                    <div className="flex justify-between items-center ">
-                        <div className="flex flex-row items-center gap-4">
-                            <h2 className="text-xl font-bold">Live Stream</h2>{" "}
-                            <Badge color="green">Live</Badge>
+        <>
+            {currentLiveStreams ? (
+                <div className="py-12 flex w-full justify-center items-center">
+                    <Card
+                        withBorder
+                        shadow="sm"
+                        radius="md"
+                        maw={600}
+                        className="w-full"
+                    >
+                        <Card.Section withBorder py="md" px="lg" mb={16}>
+                            <div className="flex justify-between items-center ">
+                                <div className="flex flex-row items-center gap-4">
+                                    <h2 className="text-xl font-bold">
+                                        Live Stream
+                                    </h2>{" "}
+                                    <Badge color="green">Live</Badge>
+                                </div>
+                                <form
+                                    onSubmit={(e) => e.preventDefault()}
+                                    className="flex items-center gap-2 "
+                                >
+                                    <TextInput
+                                        value={searchQuery}
+                                        onChange={handleSearchChange}
+                                        placeholder="Search product by SKU...."
+                                        className="w-[90%]"
+                                        size="sm"
+                                    />
+                                    <ActionIcon size="lg" loading={loading}>
+                                        <IconSearch stroke={2} />
+                                    </ActionIcon>
+                                </form>
+                            </div>
+                        </Card.Section>
+                        <div
+                            onScroll={handleScroll}
+                            className="flex-1 justify-end overflow-y-auto mb-4 space-y-2"
+                            style={{ minHeight: "400px", maxHeight: "500px" }}
+                        >
+                            {comments.map((comment) => (
+                                <div
+                                    key={comment.id}
+                                    className="p-2 border rounded bg-gray-100 flex justify-between items-end"
+                                >
+                                    <div>
+                                        <div className="text-sm font-bold">
+                                            {comment.commenter}
+                                        </div>
+                                        <div className="text-sm">
+                                            {comment.message}
+                                        </div>
+                                    </div>
+                                    <div className="text-xs text-gray-500">
+                                        {new Date(
+                                            comment.created_at
+                                        ).toLocaleString()}
+                                    </div>
+                                </div>
+                            ))}
+                            <div ref={commentsEndRef} />
                         </div>
                         <form
-                            onSubmit={(e) => e.preventDefault()}
-                            className="flex items-center gap-2 "
+                            onSubmit={handleAddComment}
+                            className="flex items-center"
                         >
                             <TextInput
-                                value={searchQuery}
-                                onChange={handleSearchChange}
-                                placeholder="Search product by SKU...."
-                                className="w-[90%]"
+                                value={newComment}
+                                onChange={(e) => setNewComment(e.target.value)}
+                                placeholder="Type a comment..."
+                                className="flex-1 mr-2"
                                 size="sm"
                             />
-                            <ActionIcon size="lg" loading={loading}>
-                                <IconSearch stroke={2} />
-                            </ActionIcon>
+                            <Button
+                                type="submit"
+                                size="sm"
+                                loading={sendMessageLoading}
+                            >
+                                Send
+                            </Button>
                         </form>
-                    </div>
-                </Card.Section>
-                <div
-                    onScroll={handleScroll}
-                    className="flex-1 justify-end overflow-y-auto mb-4 space-y-2"
-                    style={{ minHeight: "400px", maxHeight: "500px" }}
-                >
-                    {comments.map((comment) => (
-                        <div
-                            key={comment.id}
-                            className="p-2 border rounded bg-gray-100 flex justify-between items-end"
-                        >
-                            <div>
-                                <div className="text-sm font-bold">
-                                    {comment.commenter}
-                                </div>
-                                <div className="text-sm">{comment.message}</div>
-                            </div>
-                            <div className="text-xs text-gray-500">
-                                {new Date(comment.created_at).toLocaleString()}
-                            </div>
-                        </div>
-                    ))}
-                    <div ref={commentsEndRef} />
+                    </Card>
                 </div>
-                <form onSubmit={handleAddComment} className="flex items-center">
-                    <TextInput
-                        value={newComment}
-                        onChange={(e) => setNewComment(e.target.value)}
-                        placeholder="Type a comment..."
-                        className="flex-1 mr-2"
-                        size="sm"
-                    />
-                    <Button
-                        type="submit"
-                        size="sm"
-                        loading={sendMessageLoading}
-                    >
-                        Send
-                    </Button>
-                </form>
-            </Card>
-        </div>
+            ) : (
+                <div
+                    className="text-center text-xl font-bold flex justify-center items-center italic"
+                    style={{ height: "80vh", textDecoration: "italic" }}
+                >
+                    No Live Stream Found
+                </div>
+            )}
+        </>
     );
 };
 
