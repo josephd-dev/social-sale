@@ -5,10 +5,10 @@ window.Pusher = Pusher;
 
 const echo = new Echo({
     broadcaster: "pusher",
-    key: "b314d4f3393bc52b66b5",
-    secret: "5fa9800b0831bb40bacf",
-    app_id: "1848821",
-    cluster: "mt1",
+    key: import.meta.env.VITE_PUSHER_APP_KEY,
+    secret: import.meta.env.VITE_PUSHER_APP_SECRET,
+    app_id: import.meta.env.VITE_PUSHER_APP_ID,
+    cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER,
     forceTLS: true,
     // encrypted: true,
 });
