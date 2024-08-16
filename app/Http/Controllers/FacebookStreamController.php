@@ -25,12 +25,9 @@ class FacebookStreamController extends Controller
     public function showPostWithComments(Post $post)
     {
         $post->load(['comments' => function ($query) {
-            $query->select('id', 'commenter', 'post_id', 'post_link', 'facebook_id', 'message', 'facebook_created_at');
+            $query->select('id', 'commenter', 'post_id', 'post_link', 'facebook_id', 'message', 'facebook_created_at')->paginate(10);
         }]);
 
-        // return response()->json([
-        //     'post' => $post,
-        // ]);
         return Inertia::render('Post/Show', [
             'post' => $post,
         ]);
@@ -67,7 +64,7 @@ class FacebookStreamController extends Controller
 
     public function getPastStreams()
     {
-        $pastStreams = Post::where('is_live', false)->where('post_type', 'live')->with('comments')->latest('created_at')->get();
+        $pastStreams = Post::where('is_live', false)->where('post_type', 'live')->with('comments')->latest('created_at')->paginate(10);
 
         return Inertia::render('PastStreams/Show', [
             'past-streams' => $pastStreams,
