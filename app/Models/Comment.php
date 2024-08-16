@@ -12,7 +12,7 @@ class Comment extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['facebook_user_id', 'commenter', 'facebook_id', 'post_id', 'post_link', 'post_type', 'message', 'facebook_created_at'];
+    protected $fillable = ['facebook_user_id', 'commenter', 'facebook_id', 'post_id', 'parent_id', 'post_link', 'post_type', 'message', 'facebook_created_at'];
 
     protected $casts = [
         'facebook_created_at' => 'datetime',

@@ -67,7 +67,7 @@ class FacebookStreamController extends Controller
 
     public function getPastStreams()
     {
-        $pastStreams = Post::where('is_live', false)->where('post_type', 'live')->with('comments')->get();
+        $pastStreams = Post::where('is_live', false)->where('post_type', 'live')->with('comments')->latest('created_at')->get();
 
         return Inertia::render('PastStreams/Show', [
             'past-streams' => $pastStreams,

@@ -14,6 +14,7 @@ class HandleCommentsWebhook
     public function execute(array $change): void
     {
         $postId = $change['value']['post_id'] ?? null;
+        $parentId = $change['value']['parent_id'] ?? null;
         $commentId = $change['value']['comment_id'];
         $from = $change['value']['from'];
         $field = $change['field'];
@@ -25,6 +26,7 @@ class HandleCommentsWebhook
                 'facebook_user_id' => $from['id'],
                 'commenter' => $from['name'],
                 'post_id' => $postId,
+                'parent_id' => $parentId,
                 'post_type' => $field,
                 'post_link' => $change['value']['post']['permalink_url'],
                 'message' => $change['value']['message'],

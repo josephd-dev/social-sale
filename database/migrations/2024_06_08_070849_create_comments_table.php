@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('commenter');
             $table->string('facebook_id');
             $table->string('post_id');
+            $table->string('parent_id');
             $table->string('post_link');
             $table->string('post_type');
             $table->mediumText('message');
