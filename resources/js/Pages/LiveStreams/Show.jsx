@@ -354,14 +354,14 @@ const Show = () => {
                 className="w-full"
             >
                 <Card.Section withBorder py="md" px="lg" mb={16}>
-                    <div className="flex justify-between items-center flex-col md:flex-row">
+                    <div className="flex justify-between items-center ">
                         <div className="flex flex-row items-center gap-4">
                             <h2 className="text-xl font-bold">Live Stream</h2>{" "}
                             <Badge color="green">Live</Badge>
                         </div>
                         <form
                             onSubmit={(e) => e.preventDefault()}
-                            className="flex items-center gap-2 mt-4 md:mt-0"
+                            className="flex items-center gap-2 "
                         >
                             <TextInput
                                 value={searchQuery}
