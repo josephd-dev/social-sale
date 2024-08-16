@@ -22,7 +22,6 @@ jobs:
 
             - name: Compiling assets
               run: npm run build
-              run: echo 
               env:
                 VITE_APP_ID: ${{ env.APP_ID }}
                 VITE_APP_NAME: ${{ env.APP_NAME }}
