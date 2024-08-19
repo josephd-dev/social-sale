@@ -11,11 +11,13 @@ import {
     Collapse,
     Button,
     Drawer,
+    Pagination,
 } from "@mantine/core";
 
 const Show = () => {
     const { props } = usePage();
     const pastStreams = props["past-streams"];
+    console.log("🚀 ~ Show ~ pastStreams:", pastStreams);
     const [opened, setOpened] = useState(null);
     const [drawerOpened, setDrawerOpened] = useState(false);
     const [selectedComments, setSelectedComments] = useState([]);
@@ -43,7 +45,7 @@ const Show = () => {
         );
     };
 
-    const rows = pastStreams.map((stream) => (
+    const rows = pastStreams?.data.map((stream) => (
         <React.Fragment key={stream.id}>
             <Table.Tr onClick={() => handleRowClick(stream.id)}>
                 <Table.Td className="cursor-pointer">
@@ -77,7 +79,7 @@ const Show = () => {
                         pb="md"
                         className="overflow-x-auto"
                     >
-                        {pastStreams.length > 0 ? (
+                        {pastStreams?.data.length > 0 ? (
                             <Table striped highlightOnHover>
                                 <Table.Thead>
                                     <Table.Tr>
@@ -105,6 +107,50 @@ const Show = () => {
                                     </Table.Tr>
                                 </Table.Thead>
                                 <Table.Tbody>{rows}</Table.Tbody>
+                                {pastStreams?.data.length > 0 && (
+                                    <Table.Tfoot>
+                                        <div className="flex justify-center">
+                                            <Pagination.Root
+                                                total={100}
+                                                value={
+                                                    pastStreams?.current_page
+                                                }
+                                                getItemProps={(page) => ({
+                                                    component: "a",
+                                                    href: `/past-streams?page=${page}`,
+                                                })}
+                                            >
+                                                <Group gap={7} mt="xl">
+                                                    <Pagination.First
+                                                        component="a"
+                                                        href={
+                                                            pastStreams?.first_page_url
+                                                        }
+                                                    />
+                                                    <Pagination.Previous
+                                                        component="a"
+                                                        href={
+                                                            pastStreams?.prev_page_url
+                                                        }
+                                                    />
+                                                    <Pagination.Items />
+                                                    <Pagination.Next
+                                                        component="a"
+                                                        href={
+                                                            pastStreams?.next_page_url
+                                                        }
+                                                    />
+                                                    <Pagination.Last
+                                                        component="a"
+                                                        href={
+                                                            pastStreams?.last_page_url
+                                                        }
+                                                    />
+                                                </Group>
+                                            </Pagination.Root>
+                                        </div>
+                                    </Table.Tfoot>
+                                )}
                             </Table>
                         ) : (
                             <Text

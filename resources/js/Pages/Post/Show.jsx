@@ -1,9 +1,10 @@
 import { usePage } from "@inertiajs/react";
 import React from "react";
-import { Anchor, Card, Text } from "@mantine/core";
+import { Anchor, Card, Pagination, Text } from "@mantine/core";
 
 const ShowComments = () => {
     const { post } = usePage().props;
+    console.log("🚀 ~ ShowComments ~ post:", post);
 
     if (!post) {
         return <div>Error loading data</div>;
@@ -34,9 +35,9 @@ const ShowComments = () => {
                                     <div>Comment</div>
                                     <div>Date</div>
                                 </div>
-                                {post.comments.map((comment) => (
+                                {post?.comments?.data.map((comment) => (
                                     <div
-                                        key={comment.id}
+                                        key={comment?.id}
                                         className="grid grid-cols-3 gap-4 border-t pt-2"
                                     >
                                         <Text>{comment.commenter}</Text>
@@ -64,6 +65,38 @@ const ShowComments = () => {
                             </Text>
                         )}
                     </Card.Section>
+                    {post.comments && post?.comments?.data.length > 0 && (
+                        <div className="flex justify-center">
+                            <Pagination.Root
+                                total={post?.comments?.last_page}
+                                value={post?.comments?.current_page}
+                                getItemProps={(page) => ({
+                                    component: "a",
+                                    href: `/show-post/comment/${post?.comments?.id}?page=${page}`,
+                                })}
+                            >
+                                <Group gap={7} mt="xl">
+                                    <Pagination.First
+                                        component="a"
+                                        href={post?.comments?.first_page_url}
+                                    />
+                                    <Pagination.Previous
+                                        component="a"
+                                        href={post?.comments?.prev_page_url}
+                                    />
+                                    <Pagination.Items />
+                                    <Pagination.Next
+                                        component="a"
+                                        href={post?.comments?.next_page_url}
+                                    />
+                                    <Pagination.Last
+                                        component="a"
+                                        href={post?.comments?.last_page_url}
+                                    />
+                                </Group>
+                            </Pagination.Root>
+                        </div>
+                    )}
                 </Card>
             </div>
         </div>
