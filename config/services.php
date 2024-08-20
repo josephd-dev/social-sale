@@ -40,7 +40,8 @@ return [
         'app' => [
             'api_key' => env('SHOPIFY_APP_API_KEY'),
             'api_secret' => env('SHOPIFY_APP_API_SECRET'),
-        ]
-    ]
+        ],
+    ],
+    'url' => env('SERVICE_URL', 'http://localhost'),
 
 ];

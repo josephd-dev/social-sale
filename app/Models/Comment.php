@@ -52,7 +52,7 @@ class Comment extends Model
         if ($this->parent_id) {
             $parentComment = self::where('facebook_id', $this->parent_id)->first();
 
-            return $parentComment && $parentComment->is_from_page && Str::contains($parentComment->message, 'Reply to this comment');
+            return $parentComment && $parentComment->is_from_page && Str::contains(Str::lower($parentComment->message), Str::lower('Comment'));
         }
 
         return false;

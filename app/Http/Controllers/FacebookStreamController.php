@@ -24,8 +24,8 @@ class FacebookStreamController extends Controller
 
     public function showPostWithComments(Post $post)
     {
-        $comments = $post->comments()
-            ->select('id', 'commenter', 'post_id', 'post_link', 'facebook_id', 'message', 'facebook_created_at')
+        $comments = $post->comments()->with('privateMessage:comment_id')
+            ->select('id', 'commenter', 'post_id', 'post_link', 'facebook_id', 'message', 'facebook_created_at')->latest()
             ->paginate(10);
 
         return Inertia::render('Post/Show', [
@@ -80,7 +80,7 @@ class FacebookStreamController extends Controller
             $query->where('message', 'like', '%'.$request->input('search').'%');
         }
 
-        $comments = $query->with('privateMessage:comment_id')->select('id', 'commenter', 'post_type', 'post_link', 'facebook_id', 'message', 'created_at')->latest()->paginate();
+        $comments = $query->select('id', 'commenter', 'facebook_created_at', 'post_type', 'post_link', 'facebook_id', 'message', 'created_at')->latest()->paginate();
 
         return response()->json([
             'comments' => $comments,

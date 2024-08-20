@@ -6,6 +6,7 @@ use App\Models\Comment;
 use App\Models\Product;
 use App\Actions\SendMessage;
 use App\Events\CommentPosted;
+use App\Events\ReservedCommentDetected;
 
 class HandleCommentsWebhook
 {
@@ -58,6 +59,10 @@ class HandleCommentsWebhook
             \logger()->info('Comment does not contain any products reference.', ['comment_id' => $commentId, 'post_id' => $postId]);
 
             return;
+        }
+        if (str_contains(strtolower($comment->message), 'reserve')) {
+            $product = $referencesProduct->first();
+            event(new ReservedCommentDetected($comment, $product));
         }
         $this->sendMessage->execute($pageId, $comment);
     }

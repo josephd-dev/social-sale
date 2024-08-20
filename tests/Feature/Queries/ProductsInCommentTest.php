@@ -30,7 +30,7 @@ class ProductsInCommentTest extends TestCase
     public function testGetProductsNotMentionedInComment(): void
     {
         $products = Product::factory()->has(Tag::factory()->count(3))->count(2)->create();
-        $comment = Comment::factory()->create(['message' => "I like posting comments"]);
+        $comment = Comment::factory()->create(['message' => 'I like posting comments']);
 
         $productsInComment = (new \App\Queries\ProductsInComment)($comment)->get();
 
@@ -39,7 +39,7 @@ class ProductsInCommentTest extends TestCase
 
     public function testGetUniqueProductsMentionedInComment(): void
     {
-        Product::factory()->has(Tag::factory()->count(3))->count(2)->create();
+        Product::factory()->has(Tag::factory()->count(3))->create();
         $referencedProduct = Product::factory()->has(Tag::factory(['name' => 'uniquetag']))->create();
         $comment = Comment::factory()->create(['message' => "I like {$referencedProduct->tags->first()->name} and {$referencedProduct->tags->first()->name}"]);
 

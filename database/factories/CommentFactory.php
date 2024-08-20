@@ -21,10 +21,12 @@ class CommentFactory extends Factory
             'commenter' => $this->faker->name(),
             'facebook_id' => $this->faker->randomNumber(),
             'post_id' => $this->faker->randomNumber(),
+            'parent_id' => $this->faker->randomNumber(),
             'post_type' => $this->faker->word(),
             'message' => $this->faker->text(),
             'post_link' => $this->faker->url(),
             'facebook_created_at' => $this->faker->dateTime(),
+            'is_from_page' => $this->faker->boolean(),
         ];
     }
 }

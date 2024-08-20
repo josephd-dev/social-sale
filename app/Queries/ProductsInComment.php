@@ -19,13 +19,11 @@ class ProductsInComment
             $parentComment = Comment::where('facebook_id', $comment->parent_id)->first();
             if ($parentComment && $parentComment->is_from_page) {
                 $matches = [];
-                preg_match('/Reply to this comment to purchase "(.*)" (.*)/', $parentComment->message, $matches);
-                if (count($matches) === 3) {
-                    $productName = $matches[1];
-                    $triggerWord = $matches[2];
+                preg_match('/(?:Reply to this comment(?: with "([^"]*)")? to purchase(?:\/get)? this|Comment "(.*)" to purchase(?:\/get)? this) (.*)/i', $parentComment->message, $matches);
+                if (count($matches) === 4) {
+                    $triggerWord = $matches[3];
 
                     return Product::query()
-                        ->where('name', 'LIKE', "%{$productName}%")
                         ->whereHas('tags', function ($query) use ($triggerWord) {
                             $query->whereRaw('? LIKE CONCAT("%", name, "%")', [$triggerWord]);
                         });

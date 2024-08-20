@@ -28,8 +28,15 @@ class SyncProductsTest extends TestCase
                         'handle' => 'product-handle-1',
                         'tags' => 'tag1, tag2, tag3, trigger-dagger',
                         'images' => [
-                            ['src' => 'image-url']
-                        ]
+                            ['src' => 'image-url'],
+                        ],
+                        'variants' => [
+                            [
+                                'id' => 111,
+                                'title' => 'Product 1',
+                                'sku' => 'sku1',
+                            ],
+                        ],
                     ],
                     [
                         'id' => 222,
@@ -37,8 +44,15 @@ class SyncProductsTest extends TestCase
                         'handle' => 'product-handle-2',
                         'tags' => 'tag2, tag3, tag4, tag2',
                         'images' => [
-                            ['src' => 'image-url']
-                        ]
+                            ['src' => 'image-url'],
+                        ],
+                        'variants' => [
+                            [
+                                'id' => 222,
+                                'title' => 'Product 2',
+                                'sku' => 'sku2',
+                            ],
+                        ],
                     ],
                     [
                         'id' => 333,
@@ -46,11 +60,13 @@ class SyncProductsTest extends TestCase
                         'handle' => 'product-handle-3',
                         'tags' => 'tag3, tag4, tag5',
                         'images' => [
-                            ['src' => 'image-url']
-                        ]
+                            ['src' => 'image-url'],
+                        ],
+                        'variants' => [],
                     ],
                 ]));
         });
+
         /** @var SyncProducts */
         $action = \app(SyncProducts::class);
 
@@ -67,7 +83,7 @@ class SyncProductsTest extends TestCase
             'name' => 'dagger',
         ]);
         $this->assertEquals(1, Tag::count());
-        $this->assertEquals(1, Product::count());
+        $this->assertEquals(2, Product::count());
     }
 
     public function testSyncProductWithoutImagesOrShortDescription(): void
@@ -83,7 +99,14 @@ class SyncProductsTest extends TestCase
                         'title' => 'Product 1',
                         'handle' => 'product-handle-1',
                         'tags' => 'tag1, tag2, tag3, trigger-dagger',
-                        'images' => []
+                        'images' => [],
+                        'variants' => [
+                            [
+                                'id' => 111,
+                                'title' => 'Product 1',
+                                'sku' => 'sku1',
+                            ],
+                        ],
                     ],
                 ]));
         });
