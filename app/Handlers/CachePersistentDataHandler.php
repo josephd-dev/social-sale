@@ -2,13 +2,12 @@
 
 namespace App\Handlers;
 
-use Facebook\PersistentData\PersistentDataInterface;
 use Illuminate\Cache\CacheManager;
+use Facebook\PersistentData\PersistentDataInterface;
 
 class CachePersistentDataHandler implements PersistentDataInterface
 {
-    protected $cache;
-    public function __construct(CacheManager $cache)
+    public function __construct(protected CacheManager $cache)
     {
         $this->cache = $cache;
     }
@@ -22,7 +21,7 @@ class CachePersistentDataHandler implements PersistentDataInterface
         return $value;
     }
 
-    public function set($key, $value)
+    public function set($key, $value): void
     {
         $this->cache->put($key, $value);
     }

@@ -16,25 +16,25 @@ class HandlePageWebhookTest extends TestCase
     {
         User::factory()->create();
         $change = [
-            "value" => [
-                "from" => ["id" => $this->faker()->randomNumber(5), "name" => $this->faker()->name()],
-                "post" => [
-                    "status_type" => $this->faker()->word(),
-                    "is_published" => $this->faker()->boolean(),
-                    "updated_time" => $this->faker()->dateTime(),
-                    "permalink_url" => $this->faker()->url(),
-                    "promotion_status" => $this->faker()->word(),
-                    "id" => $this->faker()->uuid(),
+            'value' => [
+                'from' => ['id' => $this->faker()->randomNumber(5), 'name' => $this->faker()->name()],
+                'post' => [
+                    'status_type' => $this->faker()->word(),
+                    'is_published' => $this->faker()->boolean(),
+                    'updated_time' => $this->faker()->dateTime(),
+                    'permalink_url' => $this->faker()->url(),
+                    'promotion_status' => $this->faker()->word(),
+                    'id' => $this->faker()->uuid(),
                 ],
-                "message" => $this->faker()->text(),
-                "post_id" => $this->faker()->uuid(),
-                "comment_id" => $this->faker()->uuid(),
-                "created_time" => $this->faker()->dateTimeBetween()->getTimestamp(),
-                "item" => 'comment',
-                "parent_id" => $this->faker()->uuid(),
-                "verb" => 'add',
+                'message' => $this->faker()->text(),
+                'post_id' => $this->faker()->uuid(),
+                'comment_id' => $this->faker()->uuid(),
+                'created_time' => $this->faker()->dateTimeBetween()->getTimestamp(),
+                'item' => 'comment',
+                'parent_id' => $this->faker()->uuid(),
+                'verb' => 'add',
             ],
-            "field" => 'feed',
+            'field' => 'feed',
         ];
 
         /** @var HandlePageWebhook */
@@ -44,7 +44,7 @@ class HandlePageWebhookTest extends TestCase
 
         $this->assertDatabaseHas('comments', [
             'facebook_user_id' => $change['value']['from']['id'],
-            'commentor' => $change['value']['from']['name'],
+            'commenter' => $change['value']['from']['name'],
             'facebook_id' => $change['value']['comment_id'],
             'post_id' => $change['value']['post_id'],
             'post_type' => $change['field'],
@@ -55,25 +55,25 @@ class HandlePageWebhookTest extends TestCase
     public function testHandlePageUpdatedComment(): void
     {
         $change = [
-            "value" => [
-                "from" => ["id" => $this->faker()->randomNumber(5), "name" => $this->faker()->name()],
-                "post" => [
-                    "status_type" => $this->faker()->word(),
-                    "is_published" => $this->faker()->boolean(),
-                    "updated_time" => $this->faker()->dateTime(),
-                    "permalink_url" => $this->faker()->url(),
-                    "promotion_status" => $this->faker()->word(),
-                    "id" => $this->faker()->uuid(),
+            'value' => [
+                'from' => ['id' => $this->faker()->randomNumber(5), 'name' => $this->faker()->name()],
+                'post' => [
+                    'status_type' => $this->faker()->word(),
+                    'is_published' => $this->faker()->boolean(),
+                    'updated_time' => $this->faker()->dateTime(),
+                    'permalink_url' => $this->faker()->url(),
+                    'promotion_status' => $this->faker()->word(),
+                    'id' => $this->faker()->uuid(),
                 ],
-                "message" => $this->faker()->text(),
-                "post_id" => $this->faker()->uuid(),
-                "comment_id" => $this->faker()->uuid(),
-                "created_time" => $this->faker()->dateTimeBetween()->getTimestamp(),
-                "item" => 'comment',
-                "parent_id" => $this->faker()->uuid(),
-                "verb" => 'edited',
+                'message' => $this->faker()->text(),
+                'post_id' => $this->faker()->uuid(),
+                'comment_id' => $this->faker()->uuid(),
+                'created_time' => $this->faker()->dateTimeBetween()->getTimestamp(),
+                'item' => 'comment',
+                'parent_id' => $this->faker()->uuid(),
+                'verb' => 'edited',
             ],
-            "field" => 'feed',
+            'field' => 'feed',
         ];
 
         /** @var HandlePageWebhook */
@@ -83,7 +83,7 @@ class HandlePageWebhookTest extends TestCase
 
         $this->assertDatabaseMissing('comments', [
             'facebook_user_id' => $change['value']['from']['id'],
-            'commentor' => $change['value']['from']['name'],
+            'commenter' => $change['value']['from']['name'],
             'facebook_id' => $change['value']['comment_id'],
             'post_id' => $change['value']['post_id'],
             'post_type' => $change['field'],
@@ -94,25 +94,25 @@ class HandlePageWebhookTest extends TestCase
     public function testHandlePageNewReaction(): void
     {
         $change = [
-            "value" => [
-                "from" => ["id" => $this->faker()->randomNumber(5), "name" => $this->faker()->name()],
-                "post" => [
-                    "status_type" => $this->faker()->word(),
-                    "is_published" => $this->faker()->boolean(),
-                    "updated_time" => $this->faker()->dateTime(),
-                    "permalink_url" => $this->faker()->url(),
-                    "promotion_status" => $this->faker()->word(),
-                    "id" => $this->faker()->uuid(),
+            'value' => [
+                'from' => ['id' => $this->faker()->randomNumber(5), 'name' => $this->faker()->name()],
+                'post' => [
+                    'status_type' => $this->faker()->word(),
+                    'is_published' => $this->faker()->boolean(),
+                    'updated_time' => $this->faker()->dateTime(),
+                    'permalink_url' => $this->faker()->url(),
+                    'promotion_status' => $this->faker()->word(),
+                    'id' => $this->faker()->uuid(),
                 ],
-                "message" => $this->faker()->text(),
-                "post_id" => $this->faker()->uuid(),
-                "comment_id" => $this->faker()->uuid(),
-                "created_time" => $this->faker()->dateTimeBetween()->getTimestamp(),
-                "item" => 'reaction',
-                "parent_id" => $this->faker()->uuid(),
-                "verb" => 'add',
+                'message' => $this->faker()->text(),
+                'post_id' => $this->faker()->uuid(),
+                'comment_id' => $this->faker()->uuid(),
+                'created_time' => $this->faker()->dateTimeBetween()->getTimestamp(),
+                'item' => 'reaction',
+                'parent_id' => $this->faker()->uuid(),
+                'verb' => 'add',
             ],
-            "field" => 'feed',
+            'field' => 'feed',
         ];
 
         /** @var HandlePageWebhook */
@@ -122,7 +122,7 @@ class HandlePageWebhookTest extends TestCase
 
         $this->assertDatabaseMissing('comments', [
             'facebook_user_id' => $change['value']['from']['id'],
-            'commentor' => $change['value']['from']['name'],
+            'commenter' => $change['value']['from']['name'],
             'facebook_id' => $change['value']['comment_id'],
             'post_id' => $change['value']['post_id'],
             'post_type' => $change['field'],

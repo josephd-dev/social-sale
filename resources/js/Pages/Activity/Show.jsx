@@ -25,7 +25,7 @@ export default function Show() {
             comments.data.map((comment) => {
                 activity_array.push({
                     activity_id: comment.id,
-                    user: comment.commentor,
+                    user: comment.commenter,
                     comment: comment.message,
                     post_link: comment.post_link,
                     type: comment.post_type,
