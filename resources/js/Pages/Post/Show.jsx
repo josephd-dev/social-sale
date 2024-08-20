@@ -1,10 +1,12 @@
 import { usePage } from "@inertiajs/react";
 import React from "react";
-import { Anchor, Card, Pagination, Text } from "@mantine/core";
+import { Anchor, Card, Group, Pagination, Text } from "@mantine/core";
 
 const ShowComments = () => {
     const { post } = usePage().props;
-    console.log("🚀 ~ ShowComments ~ post:", post);
+    const { comments } = usePage().props;
+    console.log("🚀 ~ ShowPost ~ post:", post);
+    console.log("🚀 ~ ShowComments ~ comments:", comments);
 
     if (!post) {
         return <div>Error loading data</div>;
@@ -28,14 +30,14 @@ const ShowComments = () => {
                         <Text fw={600}>Comments</Text>
                     </Card.Section>
                     <Card.Section inheritPadding mt="sm" pb="md">
-                        {post.comments && post.comments.length > 0 ? (
+                        {comments && comments?.data.length > 0 ? (
                             <div>
                                 <div className="grid grid-cols-3 gap-4 font-bold">
                                     <div>User</div>
                                     <div>Comment</div>
                                     <div>Date</div>
                                 </div>
-                                {post?.comments?.data.map((comment) => (
+                                {comments?.data.map((comment) => (
                                     <div
                                         key={comment?.id}
                                         className="grid grid-cols-3 gap-4 border-t pt-2"
@@ -65,33 +67,33 @@ const ShowComments = () => {
                             </Text>
                         )}
                     </Card.Section>
-                    {post.comments && post?.comments?.data.length > 0 && (
+                    {comments && comments?.data.length > 0 && (
                         <div className="flex justify-center">
                             <Pagination.Root
-                                total={post?.comments?.last_page}
-                                value={post?.comments?.current_page}
+                                total={comments?.last_page}
+                                value={comments?.current_page}
                                 getItemProps={(page) => ({
                                     component: "a",
-                                    href: `/show-post/comment/${post?.comments?.id}?page=${page}`,
+                                    href: `/show-post/comment/${post?.id}?page=${page}`,
                                 })}
                             >
                                 <Group gap={7} mt="xl">
                                     <Pagination.First
                                         component="a"
-                                        href={post?.comments?.first_page_url}
+                                        href={comments?.first_page_url}
                                     />
                                     <Pagination.Previous
                                         component="a"
-                                        href={post?.comments?.prev_page_url}
+                                        href={comments?.prev_page_url}
                                     />
                                     <Pagination.Items />
                                     <Pagination.Next
                                         component="a"
-                                        href={post?.comments?.next_page_url}
+                                        href={comments?.next_page_url}
                                     />
                                     <Pagination.Last
                                         component="a"
-                                        href={post?.comments?.last_page_url}
+                                        href={comments?.last_page_url}
                                     />
                                 </Group>
                             </Pagination.Root>

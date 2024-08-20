@@ -12,10 +12,11 @@ class Comment extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['facebook_user_id', 'commenter', 'facebook_id', 'post_id', 'parent_id', 'post_link', 'post_type', 'message', 'facebook_created_at'];
+    protected $fillable = ['facebook_user_id', 'commenter', 'facebook_id', 'post_id', 'parent_id', 'post_link', 'post_type', 'message', 'facebook_created_at', 'is_from_page'];
 
     protected $casts = [
         'facebook_created_at' => 'datetime',
+        'is_from_page' => 'boolean',
     ];
 
     /**
@@ -41,5 +42,19 @@ class Comment extends Model
         $message = Str::squish($message);
 
         return $message;
+    }
+
+    /**
+     * Check if the comment is a reply to a page's comment that contains a specific phrase.
+     */
+    public function isReplyToPage(): bool
+    {
+        if ($this->parent_id) {
+            $parentComment = self::where('facebook_id', $this->parent_id)->first();
+
+            return $parentComment && $parentComment->is_from_page && Str::contains($parentComment->message, 'Reply to this comment');
+        }
+
+        return false;
     }
 }

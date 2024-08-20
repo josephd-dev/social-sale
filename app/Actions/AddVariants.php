@@ -16,7 +16,6 @@ class AddVariants
                 'sku' => $variant['sku'] ?? null,
                 'product_id' => $product->id,
             ];
-            logger()->info('Creating product variants.', ['product_id' => $product->id]);
             Variant::updateOrCreate(['shopify_id' => $variant['id']], $variantAttrs);
         }
     }

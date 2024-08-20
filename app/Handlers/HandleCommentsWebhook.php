@@ -20,6 +20,9 @@ class HandleCommentsWebhook
         $field = $change['field'];
         \logger()->info('Handling new comment ', ['comment_id' => $commentId, 'post_id' => $postId, 'post_type' => $field]);
 
+        $pageId = (int) explode('_', $postId)[0];
+        $isFromPage = $from['id'] == $pageId;
+
         $comment = Comment::updateOrCreate(
             ['facebook_id' => $commentId],
             [
@@ -31,14 +34,22 @@ class HandleCommentsWebhook
                 'post_link' => $change['value']['post']['permalink_url'],
                 'message' => $change['value']['message'],
                 'facebook_created_at' => $change['value']['created_time'],
+                'is_from_page' => $isFromPage,
             ]);
         CommentPosted::dispatch($comment);
-        $pageId = (int) explode('_', $postId)[0];
-        if ($comment->facebook_user_id == $pageId) {
+        if ($isFromPage) {
             \logger()->info('Comment is from the page itself.', ['comment_id' => $commentId, 'post_id' => $postId]);
 
             return;
         }
+
+        if ($comment->isReplyToPage() && str_contains(strtolower($comment->message), 'sold')) {
+            $this->sendMessage->execute($pageId, $comment);
+
+            return;
+        }
+
+        // Check if the comment references any product
         $referencesProduct = Product::query()->whereHas('tags', function ($query) use ($comment) {
             $query->whereRaw('? LIKE CONCAT("%", name, "%")', [$comment->message]);
         })->limit(1)->get();

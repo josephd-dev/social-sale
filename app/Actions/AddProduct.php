@@ -22,7 +22,6 @@ class AddProduct
             return;
         }
 
-        logger()->info('Storing shopify products...');
         $localProduct = Product::updateOrCreate(
             ['shopify_id' => $productId],
             [

@@ -108,10 +108,10 @@ const Show = () => {
                                 </Table.Thead>
                                 <Table.Tbody>{rows}</Table.Tbody>
                                 {pastStreams?.data.length > 0 && (
-                                    <Table.Tfoot>
-                                        <div className="flex justify-center">
+                                    <Table.Tfoot className="w-full">
+                                        <div className="flex justify-center w-full">
                                             <Pagination.Root
-                                                total={100}
+                                                total={pastStreams?.last_page}
                                                 value={
                                                     pastStreams?.current_page
                                                 }

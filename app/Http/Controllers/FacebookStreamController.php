@@ -24,12 +24,13 @@ class FacebookStreamController extends Controller
 
     public function showPostWithComments(Post $post)
     {
-        $post->load(['comments' => function ($query) {
-            $query->select('id', 'commenter', 'post_id', 'post_link', 'facebook_id', 'message', 'facebook_created_at')->paginate(10);
-        }]);
+        $comments = $post->comments()
+            ->select('id', 'commenter', 'post_id', 'post_link', 'facebook_id', 'message', 'facebook_created_at')
+            ->paginate(10);
 
         return Inertia::render('Post/Show', [
             'post' => $post,
+            'comments' => $comments,
         ]);
     }
 
@@ -102,7 +103,7 @@ class FacebookStreamController extends Controller
             $tag = $product->tags()->first()->name;
             $productName = $product->name;
 
-            return response()->json(['message' => "Comment [$tag] to get [$productName]."]);
+            return response()->json(['message' => "Reply to this comment to purchase \"$productName\" \"$tag\"."]);
         } else {
             return response()->json(['message' => 'This product does not have any tags.']);
         }
