@@ -1,12 +1,68 @@
 import { usePage } from "@inertiajs/react";
-import React from "react";
-import { Anchor, Card, Group, Pagination, Text } from "@mantine/core";
+import React, { useState, useEffect, useRef } from "react";
+import axios from "axios";
+import {
+    Anchor,
+    Card,
+    Group,
+    Text,
+    TextInput,
+    Pagination,
+    ActionIcon,
+} from "@mantine/core";
+import { IconSearch } from "@tabler/icons-react";
 
 const ShowComments = () => {
     const { post } = usePage().props;
-    const { comments } = usePage().props;
-    console.log("🚀 ~ ShowPost ~ post:", post);
-    console.log("🚀 ~ ShowComments ~ comments:", comments);
+    const { comments: initialComments } = usePage().props;
+    const [searchQuery, setSearchQuery] = useState("");
+    const [comments, setComments] = useState(initialComments);
+    const [loading, setLoading] = useState(false);
+    const abortControllerRef = useRef(null);
+
+    useEffect(() => {
+        setComments(initialComments);
+    }, [initialComments]);
+
+    useEffect(() => {
+        const abortController = new AbortController();
+        abortControllerRef.current = abortController;
+
+        const fetchComments = async () => {
+            setLoading(true);
+            try {
+                if (searchQuery) {
+                    const response = await axios.get(
+                        `/search-comments/${post.id}`,
+                        {
+                            params: {
+                                search: searchQuery,
+                            },
+                            signal: abortController.signal,
+                        }
+                    );
+                    console.log(
+                        "🚀 ~ fetchComments ~ response:",
+                        response.data
+                    );
+                    setComments(response.data.comments);
+                } else {
+                    // Reset to initial comments when search query is empty
+                    setComments(initialComments);
+                }
+            } catch (error) {
+                if (error.name !== "CanceledError") {
+                    console.error("Error fetching comments:", error);
+                }
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchComments();
+
+        return () => abortController.abort();
+    }, [searchQuery, post.id, initialComments]);
 
     if (!post) {
         return <div>Error loading data</div>;
@@ -27,19 +83,38 @@ const ShowComments = () => {
                     </Card.Section>
 
                     <Card.Section withBorder py="md" px="lg">
-                        <Text fw={600}>Comments</Text>
+                        <div className="flex justify-between items-center">
+                            <Text fw={600}>Comments</Text>
+                            <div className="flex items-center gap-2">
+                                <TextInput
+                                    placeholder="Search comments..."
+                                    value={searchQuery}
+                                    onChange={(e) =>
+                                        setSearchQuery(e.target.value)
+                                    }
+                                    rightSection={
+                                        loading && (
+                                            <ActionIcon size="lg" loading>
+                                                <IconSearch stroke={2} />
+                                            </ActionIcon>
+                                        )
+                                    }
+                                />
+                            </div>
+                        </div>
                     </Card.Section>
+
                     <Card.Section inheritPadding mt="sm" pb="md">
-                        {comments && comments?.data.length > 0 ? (
+                        {comments && comments.data.length > 0 ? (
                             <div>
                                 <div className="grid grid-cols-3 gap-4 font-bold">
                                     <div>User</div>
                                     <div>Comment</div>
                                     <div>Date</div>
                                 </div>
-                                {comments?.data.map((comment) => (
+                                {comments.data.map((comment) => (
                                     <div
-                                        key={comment?.id}
+                                        key={comment.id}
                                         className="grid grid-cols-3 gap-4 border-t pt-2"
                                     >
                                         <Text>{comment.commenter}</Text>
@@ -54,7 +129,8 @@ const ShowComments = () => {
                                             <br />
                                             <Text size="sm" color="dimmed">
                                                 {new Date(
-                                                    comment.facebook_created_at
+                                                    comment.facebook_created_at ||
+                                                        comment.created_at
                                                 ).toLocaleString()}
                                             </Text>
                                         </div>
@@ -67,36 +143,37 @@ const ShowComments = () => {
                             </Text>
                         )}
                     </Card.Section>
-                    {comments && comments?.data.length > 0 && (
+
+                    {comments && comments.data.length > 0 && (
                         <div className="flex justify-center">
-                            <Pagination.Root
-                                total={comments?.last_page}
-                                value={comments?.current_page}
+                            <Pagination
+                                total={comments.last_page}
+                                value={comments.current_page}
                                 getItemProps={(page) => ({
                                     component: "a",
-                                    href: `/show-post/comment/${post?.id}?page=${page}`,
+                                    href: `/show-post/comment/${post.id}?page=${page}`,
                                 })}
                             >
                                 <Group gap={7} mt="xl">
                                     <Pagination.First
                                         component="a"
-                                        href={comments?.first_page_url}
+                                        href={comments.first_page_url}
                                     />
                                     <Pagination.Previous
                                         component="a"
-                                        href={comments?.prev_page_url}
+                                        href={comments.prev_page_url}
                                     />
                                     <Pagination.Items />
                                     <Pagination.Next
                                         component="a"
-                                        href={comments?.next_page_url}
+                                        href={comments.next_page_url}
                                     />
                                     <Pagination.Last
                                         component="a"
-                                        href={comments?.last_page_url}
+                                        href={comments.last_page_url}
                                     />
                                 </Group>
-                            </Pagination.Root>
+                            </Pagination>
                         </div>
                     )}
                 </Card>
