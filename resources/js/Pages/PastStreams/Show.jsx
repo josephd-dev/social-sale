@@ -107,50 +107,6 @@ const Show = () => {
                                     </Table.Tr>
                                 </Table.Thead>
                                 <Table.Tbody>{rows}</Table.Tbody>
-                                {pastStreams?.data.length > 0 && (
-                                    <Table.Tfoot className="w-full">
-                                        <div className="flex justify-center w-full">
-                                            <Pagination.Root
-                                                total={pastStreams?.last_page}
-                                                value={
-                                                    pastStreams?.current_page
-                                                }
-                                                getItemProps={(page) => ({
-                                                    component: "a",
-                                                    href: `/past-streams?page=${page}`,
-                                                })}
-                                            >
-                                                <Group gap={7} mt="xl">
-                                                    <Pagination.First
-                                                        component="a"
-                                                        href={
-                                                            pastStreams?.first_page_url
-                                                        }
-                                                    />
-                                                    <Pagination.Previous
-                                                        component="a"
-                                                        href={
-                                                            pastStreams?.prev_page_url
-                                                        }
-                                                    />
-                                                    <Pagination.Items />
-                                                    <Pagination.Next
-                                                        component="a"
-                                                        href={
-                                                            pastStreams?.next_page_url
-                                                        }
-                                                    />
-                                                    <Pagination.Last
-                                                        component="a"
-                                                        href={
-                                                            pastStreams?.last_page_url
-                                                        }
-                                                    />
-                                                </Group>
-                                            </Pagination.Root>
-                                        </div>
-                                    </Table.Tfoot>
-                                )}
                             </Table>
                         ) : (
                             <Text
@@ -163,6 +119,38 @@ const Show = () => {
                             </Text>
                         )}
                     </Card.Section>
+                    {pastStreams?.data.length > 0 && (
+                        <div className="flex justify-center w-full">
+                            <Pagination.Root
+                                total={pastStreams?.last_page}
+                                value={pastStreams?.current_page}
+                                getItemProps={(page) => ({
+                                    component: "a",
+                                    href: `/past-streams?page=${page}`,
+                                })}
+                            >
+                                <Group gap={7} mt="xl">
+                                    <Pagination.First
+                                        component="a"
+                                        href={pastStreams?.first_page_url}
+                                    />
+                                    <Pagination.Previous
+                                        component="a"
+                                        href={pastStreams?.prev_page_url}
+                                    />
+                                    <Pagination.Items />
+                                    <Pagination.Next
+                                        component="a"
+                                        href={pastStreams?.next_page_url}
+                                    />
+                                    <Pagination.Last
+                                        component="a"
+                                        href={pastStreams?.last_page_url}
+                                    />
+                                </Group>
+                            </Pagination.Root>
+                        </div>
+                    )}
                 </Card>
             </div>
 

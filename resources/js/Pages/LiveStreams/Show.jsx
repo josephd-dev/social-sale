@@ -19,7 +19,6 @@ const Show = () => {
     const commentsEndRef = useRef(null);
     const { props } = usePage();
     const currentLiveStreams = props.current_live_streams;
-    console.log("🚀 ~ Show ~ currentLiveStreams:", currentLiveStreams);
 
     const abortControllerRef = useRef(null);
 
@@ -35,6 +34,9 @@ const Show = () => {
 
             setInterval(() => {
                 router.reload({ only: ["current_live_streams"] });
+                if (!currentLiveStreams) {
+                    setSearchQuery("");
+                }
             }, 3000);
         }
     }, []);
@@ -111,21 +113,35 @@ const Show = () => {
 
             const { message } = res.data;
 
-            if (message.includes("Comment")) {
+            if (message === "This product does not have any tags.") {
+                notifications.show({
+                    title: "No Tags",
+                    message: message,
+                    color: "yellow",
+                });
+            } else {
                 notifications.show({
                     title: "Product Found",
                     message: message,
                     color: "green",
                 });
                 setNewComment(message);
-                // handleAddComment(message);
-            } else {
-                notifications.show({
-                    title: "No Tags",
-                    message: "This product does not have any tags.",
-                    color: "yellow",
-                });
             }
+            // if (message.includes("Comment")) {
+            //     notifications.show({
+            //         title: "Product Found",
+            //         message: message,
+            //         color: "green",
+            //     });
+            //     setNewComment(message);
+            //     // handleAddComment(message);
+            // } else {
+            //     notifications.show({
+            //         title: "No Tags",
+            //         message: "This product does not have any tags.",
+            //         color: "yellow",
+            //     });
+            // }
         } catch (error) {
             if (error.response && error.response.status === 404) {
                 notifications.show({
@@ -150,8 +166,12 @@ const Show = () => {
     const debouncedSearch = debounce((query) => searchProduct(query), 300);
 
     const handleSearchChange = (e) => {
-        setSearchQuery(e.target.value);
-        debouncedSearch(e.target.value);
+        const value = e.target.value;
+        setSearchQuery(value);
+
+        if (value.trim() !== "") {
+            debouncedSearch(value);
+        }
     };
 
     return (
@@ -197,7 +217,7 @@ const Show = () => {
                         >
                             {comments.map((comment) => (
                                 <div
-                                    key={comment.id}
+                                    key={comment.created_at}
                                     className="p-2 border rounded bg-gray-100 flex justify-between items-end"
                                 >
                                     <div>
