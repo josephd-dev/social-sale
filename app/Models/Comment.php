@@ -42,13 +42,4 @@ class Comment extends Model
 
         return $message;
     }
-
-    public function getCleanMessageContent(): string
-    {
-        $message = $this->message;
-        $message = \str_replace("'", '', $message);
-        $message = Str::squish($message);
-        
-        return $message;
-    }
 }
