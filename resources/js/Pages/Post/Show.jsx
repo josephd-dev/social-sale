@@ -9,6 +9,9 @@ import {
     TextInput,
     Pagination,
     ActionIcon,
+    Table,
+    Badge,
+    Box,
 } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
 
@@ -41,13 +44,8 @@ const ShowComments = () => {
                             signal: abortController.signal,
                         }
                     );
-                    console.log(
-                        "🚀 ~ fetchComments ~ response:",
-                        response.data
-                    );
                     setComments(response.data.comments);
                 } else {
-                    // Reset to initial comments when search query is empty
                     setComments(initialComments);
                 }
             } catch (error) {
@@ -68,6 +66,42 @@ const ShowComments = () => {
         return <div>Error loading data</div>;
     }
 
+    const rows =
+        comments.data.length > 0 &&
+        comments.data.map((element) => (
+            <Table.Tr key={element.id}>
+                <Table.Td>
+                    <Box maw={150}>
+                        <Text fw={500} truncate="end">
+                            {element.commenter}
+                        </Text>
+                    </Box>
+                </Table.Td>
+                <Table.Td>
+                    <Box maw={384} miw={150}>
+                        <Text truncate="end">{element.message}</Text>
+                    </Box>
+                </Table.Td>
+                <Table.Td>
+                    <Anchor href={element.post_link} target="_blank">
+                        Related post
+                    </Anchor>
+                </Table.Td>
+                <Table.Td>
+                    {element?.private_message ? (
+                        <Badge color="green">Message Sent</Badge>
+                    ) : (
+                        <Badge color="gray">No Tag Found</Badge>
+                    )}
+                </Table.Td>
+                <Table.Td>
+                    {new Date(
+                        element.facebook_created_at || element.created_at
+                    ).toLocaleString()}
+                </Table.Td>
+            </Table.Tr>
+        ));
+
     return (
         <div className="py-12">
             <div className="max-w-7xl mx-auto">
@@ -76,7 +110,15 @@ const ShowComments = () => {
                         <Text fw={600} size="lg">
                             Post Details
                         </Text>
-                        <Text mt="sm">{post.message}</Text>
+                        <Anchor
+                            href={post?.link}
+                            target="_blank"
+                            mt="sm"
+                            size="lg"
+                            fw={500}
+                        >
+                            {post.message}
+                        </Anchor>
                         <Text size="sm" color="dimmed">
                             {new Date(post.created_at).toLocaleString()}
                         </Text>
@@ -106,37 +148,38 @@ const ShowComments = () => {
 
                     <Card.Section inheritPadding mt="sm" pb="md">
                         {comments && comments.data.length > 0 ? (
-                            <div>
-                                <div className="grid grid-cols-3 gap-4 font-bold">
-                                    <div>User</div>
-                                    <div>Comment</div>
-                                    <div>Date</div>
-                                </div>
-                                {comments.data.map((comment) => (
-                                    <div
-                                        key={comment.id}
-                                        className="grid grid-cols-3 gap-4 border-t pt-2"
-                                    >
-                                        <Text>{comment.commenter}</Text>
-                                        <Text>{comment.message}</Text>
-                                        <div>
-                                            <Anchor
-                                                href={comment.post_link}
-                                                target="_blank"
-                                            >
-                                                View Post
-                                            </Anchor>
-                                            <br />
-                                            <Text size="sm" color="dimmed">
-                                                {new Date(
-                                                    comment.facebook_created_at ||
-                                                        comment.created_at
-                                                ).toLocaleString()}
-                                            </Text>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
+                            <Table striped highlightOnHover>
+                                <Table.Thead>
+                                    <Table.Tr>
+                                        <Table.Th>
+                                            <p className="font-bolder uppercase">
+                                                User
+                                            </p>
+                                        </Table.Th>
+                                        <Table.Th>
+                                            <p className="font-bolder uppercase">
+                                                Comment
+                                            </p>
+                                        </Table.Th>
+                                        <Table.Th>
+                                            <p className="font-bolder uppercase">
+                                                Post
+                                            </p>
+                                        </Table.Th>
+                                        <Table.Th>
+                                            <p className="font-bolder uppercase">
+                                                Status
+                                            </p>
+                                        </Table.Th>
+                                        <Table.Th>
+                                            <p className="font-bolder uppercase">
+                                                Date
+                                            </p>
+                                        </Table.Th>
+                                    </Table.Tr>
+                                </Table.Thead>
+                                <Table.Tbody>{rows}</Table.Tbody>
+                            </Table>
                         ) : (
                             <Text size="sm" color="dimmed">
                                 No comments available

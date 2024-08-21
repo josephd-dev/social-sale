@@ -48,16 +48,16 @@ const Show = () => {
     const rows = pastStreams?.data.map((stream) => (
         <React.Fragment key={stream.id}>
             <Table.Tr onClick={() => handleRowClick(stream.id)}>
-                <Table.Td className="cursor-pointer">
+                <Table.Td style={{ cursor: "pointer" }}>
                     <Text fw={500}>{stream.id}</Text>
                 </Table.Td>
-                <Table.Td className="cursor-pointer">
+                <Table.Td style={{ cursor: "pointer" }}>
                     {new Date(stream.created_at).toLocaleString()}
                 </Table.Td>
-                <Table.Td className="cursor-pointer">
+                <Table.Td style={{ cursor: "pointer" }}>
                     {stream.post_type}
                 </Table.Td>
-                <Table.Td className="cursor-pointer">
+                <Table.Td style={{ cursor: "pointer" }}>
                     {stream.message ? stream.message : "N/A"}
                 </Table.Td>
             </Table.Tr>
