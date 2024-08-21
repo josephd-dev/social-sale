@@ -1,4 +1,4 @@
-import { router, usePage } from "@inertiajs/react";
+import { usePage } from "@inertiajs/react";
 import React, { useEffect, useState, useRef } from "react";
 import "@mantine/core/styles.css";
 import { Badge, Card, Button, TextInput, ActionIcon } from "@mantine/core";
@@ -8,7 +8,6 @@ import { notifications } from "@mantine/notifications";
 import { IconSearch } from "@tabler/icons-react";
 import debounce from "lodash.debounce";
 
-let checker = false;
 const Show = () => {
     const [comments, setComments] = useState([]);
     const [newComment, setNewComment] = useState("");
@@ -19,6 +18,7 @@ const Show = () => {
     const commentsEndRef = useRef(null);
     const { props } = usePage();
     const currentLiveStreams = props.current_live_streams;
+    const [isLive, setIsLive] = useState(false);
 
     const abortControllerRef = useRef(null);
 
@@ -29,26 +29,49 @@ const Show = () => {
     }, [currentLiveStreams]);
 
     useEffect(() => {
-        if (!checker) {
-            console.log(currentLiveStreams);
+        const handleCommentPosted = debounce((event) => {
+            console.log(event);
+            setComments((prevComments) => [...prevComments, event.comment]);
+        }, 100);
 
-            setInterval(() => {
-                router.reload({ only: ["current_live_streams"] });
-                if (!currentLiveStreams) {
-                    setSearchQuery("");
-                }
-            }, 3000);
-        }
+        echo.channel(`my-channel`).listen(
+            ".comment.posted",
+            handleCommentPosted
+        );
+
+        return () => {
+            console.log("Cleaning up comment posted listener");
+            echo.channel(`my-channel`).stopListening(
+                ".comment.posted",
+                handleCommentPosted
+            );
+        };
     }, []);
 
     useEffect(() => {
-        console.log(echo);
+        const handleStreamUpdate = (event) => {
+            console.log(event.post.is_live);
 
-        echo.channel(`my-channel`).listen(".comment.posted", (event) => {
-            console.log(event);
+            setIsLive(event.post.is_live);
+        };
 
-            setComments((prevComments) => [...prevComments, event.comment]);
-        });
+        echo.channel(`live-stream`).listen(
+            ".stream.update",
+            handleStreamUpdate
+        );
+
+        return () => {
+            echo.channel(`live-stream`).stopListening(
+                ".stream.update",
+                handleStreamUpdate
+            );
+        };
+    }, []);
+
+    useEffect(() => {
+        if (currentLiveStreams) {
+            setIsLive(currentLiveStreams?.is_live);
+        }
     }, []);
 
     useEffect(() => {
@@ -127,21 +150,6 @@ const Show = () => {
                 });
                 setNewComment(message);
             }
-            // if (message.includes("Comment")) {
-            //     notifications.show({
-            //         title: "Product Found",
-            //         message: message,
-            //         color: "green",
-            //     });
-            //     setNewComment(message);
-            //     // handleAddComment(message);
-            // } else {
-            //     notifications.show({
-            //         title: "No Tags",
-            //         message: "This product does not have any tags.",
-            //         color: "yellow",
-            //     });
-            // }
         } catch (error) {
             if (error.response && error.response.status === 404) {
                 notifications.show({
@@ -176,7 +184,7 @@ const Show = () => {
 
     return (
         <>
-            {currentLiveStreams ? (
+            {isLive ? (
                 <div className="py-12 flex w-full justify-center items-center">
                     <Card
                         withBorder

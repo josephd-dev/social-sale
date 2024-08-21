@@ -17,7 +17,6 @@ import {
 const Show = () => {
     const { props } = usePage();
     const pastStreams = props["past-streams"];
-    console.log("🚀 ~ Show ~ pastStreams:", pastStreams);
     const [opened, setOpened] = useState(null);
     const [drawerOpened, setDrawerOpened] = useState(false);
     const [selectedComments, setSelectedComments] = useState([]);

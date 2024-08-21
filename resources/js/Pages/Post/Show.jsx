@@ -110,15 +110,9 @@ const ShowComments = () => {
                         <Text fw={600} size="lg">
                             Post Details
                         </Text>
-                        <Anchor
-                            href={post?.link}
-                            target="_blank"
-                            mt="sm"
-                            size="lg"
-                            fw={500}
-                        >
+                        <Text mt="sm" size="lg" fw={500}>
                             {post.message}
-                        </Anchor>
+                        </Text>
                         <Text size="sm" color="dimmed">
                             {new Date(post.created_at).toLocaleString()}
                         </Text>
