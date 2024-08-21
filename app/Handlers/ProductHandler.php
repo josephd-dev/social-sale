@@ -21,7 +21,7 @@ class ProductHandler
         }
 
         if ($topic == 'PRODUCTS_CREATE') {
-            \logger()->info('Creating product', ['product_id' => $product['id'], 'shopify_id' => $product['shopify_id']]);
+            \logger()->info('Creating product', ['product_id' => $product['id']]);
             $this->addProduct->execute($product);
 
             return;

@@ -8,7 +8,13 @@ use App\Http\Controllers\FacebookOAuthController;
 use App\Http\Controllers\FacebookStreamController;
 
 Route::get('/', function () {
-    return view('welcome');
+    $user = \App\Models\User::first();
+    $userExists = $user !== null;
+
+    return view(
+        'welcome',
+        compact('userExists')
+    );
 });
 
 Route::get('/privacy-policy', function () {

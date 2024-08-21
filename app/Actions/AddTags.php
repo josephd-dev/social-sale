@@ -18,6 +18,10 @@ class AddTags
             if (\str_starts_with($tag, 'trigger-') == false) {
                 continue;
             }
+            $tagName = \trim(\substr($tag, 8));
+            if (empty($tagName)) {
+                continue;
+            }
 
             $tagName = \trim(\substr($tag, 8));
             if (empty($tagName)) {
