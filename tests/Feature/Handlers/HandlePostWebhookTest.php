@@ -29,7 +29,6 @@ class HandlePostWebhookTest extends TestCase
                 'post_id' => '123_12345',
                 'item' => 'status',
                 'message' => 'Sample message',
-                'link' => 'http://example.com',
             ],
         ];
 

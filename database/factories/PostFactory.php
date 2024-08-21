@@ -21,7 +21,6 @@ class PostFactory extends Factory
             'facebook_id' => $this->faker->randomNumber(),
             'user_id' => User::factory(),
             'message' => $this->faker->text(),
-            'link' => $this->faker->url(),
             'is_live' => $this->faker->boolean(),
             'post_type' => $this->faker->word(),
         ];
