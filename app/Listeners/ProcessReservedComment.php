@@ -16,11 +16,11 @@ class ProcessReservedComment implements ShouldQueue
         $comment = $event->comment;
         $product = $event->product;
 
-        $baseUrl = config('services.url'); //TODO change when actual URL will be given
-        $apiUrl = $baseUrl.'/api/reserved-comment';
+        $baseUrl = config('services.url');
+        $apiUrl = $baseUrl.'/api/reserved-products-from-facebook';
         Http::post($apiUrl, [
-            'comment' => $comment->toArray(),
-            'product' => $product->toArray(),
+            'facebook_user_id' => $comment->facebook_user_id,
+            'product_shopify_id' => $product->shopify_id,
         ]);
     }
 }
