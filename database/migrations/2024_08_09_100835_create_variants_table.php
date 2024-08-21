@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('shopify_id')->unique();
             $table->string('name');
             $table->string('sku')->nullable();
+            $table->integer('quantity');
             $table->timestamps();
         });
     }

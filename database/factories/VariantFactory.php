@@ -22,6 +22,7 @@ class VariantFactory extends Factory
             'product_id' => Product::factory(),
             'shopify_id' => $this->faker->randomNumber(8),
             'sku' => $this->faker->word(),
+            'quantity' => $this->faker->randomNumber(4),
         ];
     }
 }

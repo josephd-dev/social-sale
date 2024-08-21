@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\Post;
 use App\Clients\Facebook;
+use App\Events\LiveStreamUpdated;
 
 class UpdateLiveStreamStatus
 {
@@ -17,6 +18,7 @@ class UpdateLiveStreamStatus
             if (isset($postData['story']) && str_contains($postData['story'], 'was live')) {
                 $post->update(['is_live' => false]);
                 logger()->info("Updated post status to 'was live'", ['post_id' => $post->facebook_id]);
+                LiveStreamUpdated::dispatch($post);
             }
         }
     }

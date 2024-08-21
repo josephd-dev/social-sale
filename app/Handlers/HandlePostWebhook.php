@@ -5,6 +5,7 @@ namespace App\Handlers;
 use App\Models\Post;
 use App\Models\User;
 use App\Clients\Facebook;
+use App\Events\LiveStreamUpdated;
 
 class HandlePostWebhook
 {
@@ -30,7 +31,11 @@ class HandlePostWebhook
                     logger()->info($postData['story'] ?? 'There is no story');
                     $data['is_live'] = isset($postData['story']) && str_contains($postData['story'], 'is live now') ? true : false;
                     $data['post_type'] = $data['is_live'] == true ? 'live' : $itemType;
-                    Post::updateOrCreate(['facebook_id' => $postId, 'user_id' => $user->id], $data);
+                    $post = Post::updateOrCreate(['facebook_id' => $postId, 'user_id' => $user->id], $data);
+                    if ($data['is_live'] == true) {
+                        logger()->info("Live stream started'", ['post_id' => $postId]);
+                        LiveStreamUpdated::dispatch($post);
+                    }
                 }
             }
         }

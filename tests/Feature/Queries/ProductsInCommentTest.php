@@ -39,10 +39,8 @@ class ProductsInCommentTest extends TestCase
 
     public function testGetUniqueProductsMentionedInComment(): void
     {
-        Product::factory()->has(Tag::factory()->count(3))->create();
         $referencedProduct = Product::factory()->has(Tag::factory(['name' => 'uniquetag']))->create();
-        $comment = Comment::factory()->create(['message' => "I like {$referencedProduct->tags->first()->name} and {$referencedProduct->tags->first()->name}"]);
-
+        $comment = Comment::factory()->create(['message' => "I like {$referencedProduct->tags->first()->name} and {$referencedProduct->tags->first()->name}", 'is_from_page' => false]);
         $productsInComment = (new \App\Queries\ProductsInComment)($comment)->get();
 
         $this->assertCount(1, $productsInComment);

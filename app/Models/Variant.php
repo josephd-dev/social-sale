@@ -10,7 +10,7 @@ class Variant extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['product_id', 'shopify_id', 'name', 'sku'];
+    protected $fillable = ['product_id', 'shopify_id', 'name', 'sku', 'quantity'];
 
     /**
      * @return BelongsTo<Product, Variant>
