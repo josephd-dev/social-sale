@@ -1,14 +1,16 @@
-@servers(['production' => 'dev@social-salerubic.chat', 'staging' => 'dev@144.126.254.193']);
+@servers(['production' => 'dev@social-sale.robustapps.net', 'staging' => 'dev@social-sale-staging.robustapps.net']);
 
 @setup
-    $repository = "git@github.com-repo-4:RobustAgency/social-sale.git";
+    $env = isset($env) ? $env : 'staging';
+    $repository = ($env == 'production') ? 'git@github.com:RobustAgency/social-sale.git' : 'git@github.com-repo-4:RobustAgency/social-sale.git';
+    $branch = $env == 'production' ? 'main' : 'staging';
     $app_dir = '/var/www/socialsale';
     $releases_dir = $app_dir . '/releases';
     $release = date('Y_m_d_H_i_s');
     $new_release_dir = $releases_dir .'/'. $release;
 @endsetup
 
-@story('deploy', ['on' => 'staging'])
+@story('deploy', ['on' =>  $env])
     clone_repository
     run_composer
     update_symlinks
@@ -19,11 +21,13 @@
 
 @task('clone_repository')
     echo 'Cloning repository'
+    echo {{ $repository }}
     [ -d {{ $releases_dir }} ] || mkdir {{ $releases_dir }}
-    git clone --depth 1 --branch staging {{ $repository }} {{ $new_release_dir }}
+    git clone --depth 1 --branch {{ $branch }} {{ $repository }} {{ $new_release_dir }}
     cd {{ $new_release_dir }}
     git reset --hard {{ $commit }}
 @endtask
+
 
 @task('writeable')
     echo 'make bootstrap/cache writeable ...'
