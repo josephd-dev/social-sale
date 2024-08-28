@@ -185,7 +185,7 @@ const Show = () => {
     return (
         <>
             {isLive ? (
-                <div className="py-12 flex w-full justify-center items-center">
+                <div className="py-12 px-2 md:px-5 flex w-full justify-center items-center">
                     <Card
                         withBorder
                         shadow="sm"

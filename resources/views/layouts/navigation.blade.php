@@ -79,6 +79,13 @@
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
             </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('current-live-streams')" :active="request()->routeIs('current-live-streams')">
+                {{ __('Live Streams') }}
+            </x-responsive-nav-link>
+
+            <x-responsive-nav-link :href="route('past-streams')" :active="request()->routeIs('past-streams')">
+                {{ __('Past Streams') }}
+            </x-responsive-nav-link>
         </div>
 
         <!-- Responsive Settings Options -->

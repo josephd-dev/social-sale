@@ -70,31 +70,31 @@ const ShowComments = () => {
         comments.data.length > 0 &&
         comments.data.map((element) => (
             <Table.Tr key={element.id}>
-                <Table.Td>
+                <Table.Td className="whitespace-nowrap">
                     <Box maw={150}>
                         <Text fw={500} truncate="end">
                             {element.commenter}
                         </Text>
                     </Box>
                 </Table.Td>
-                <Table.Td>
+                <Table.Td className="whitespace-nowrap">
                     <Box maw={384} miw={150}>
                         <Text truncate="end">{element.message}</Text>
                     </Box>
                 </Table.Td>
-                <Table.Td>
+                <Table.Td className="whitespace-nowrap">
                     <Anchor href={element.post_link} target="_blank">
                         Related post
                     </Anchor>
                 </Table.Td>
-                <Table.Td>
+                <Table.Td className="whitespace-nowrap">
                     {element?.private_message ? (
                         <Badge color="green">Message Sent</Badge>
                     ) : (
                         <Badge color="gray">No Tag Found</Badge>
                     )}
                 </Table.Td>
-                <Table.Td>
+                <Table.Td className="whitespace-nowrap">
                     {new Date(
                         element.facebook_created_at || element.created_at
                     ).toLocaleString()}
@@ -103,7 +103,7 @@ const ShowComments = () => {
         ));
 
     return (
-        <div className="py-12">
+        <div className="py-12 px-2 md:px-5">
             <div className="max-w-7xl mx-auto">
                 <Card withBorder shadow="sm" radius="md" padding="lg">
                     <Card.Section withBorder py="md" px="lg">
@@ -146,27 +146,27 @@ const ShowComments = () => {
                                 <Table.Thead>
                                     <Table.Tr>
                                         <Table.Th>
-                                            <p className="font-bolder uppercase">
+                                            <p className="font-bolder uppercase whitespace-nowrap">
                                                 User
                                             </p>
                                         </Table.Th>
                                         <Table.Th>
-                                            <p className="font-bolder uppercase">
+                                            <p className="font-bolder uppercase whitespace-nowrap">
                                                 Comment
                                             </p>
                                         </Table.Th>
                                         <Table.Th>
-                                            <p className="font-bolder uppercase">
+                                            <p className="font-bolder uppercase whitespace-nowrap">
                                                 Post
                                             </p>
                                         </Table.Th>
                                         <Table.Th>
-                                            <p className="font-bolder uppercase">
+                                            <p className="font-bolder uppercase whitespace-nowrap">
                                                 Status
                                             </p>
                                         </Table.Th>
                                         <Table.Th>
-                                            <p className="font-bolder uppercase">
+                                            <p className="font-bolder uppercase whitespace-nowrap">
                                                 Date
                                             </p>
                                         </Table.Th>
