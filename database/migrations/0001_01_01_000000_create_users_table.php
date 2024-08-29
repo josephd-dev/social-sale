@@ -15,10 +15,10 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
-            $table->mediumText('facebook_user_token');
-            $table->mediumText('facebook_page_token');
-            $table->bigInteger('facebook_page_id')->unsigned();
-            $table->bigInteger('facebook_user_id')->unsigned();
+            $table->mediumText('facebook_user_token')->nullable();
+            $table->mediumText('facebook_page_token')->nullable();
+            $table->bigInteger('facebook_page_id')->unsigned()->nullable();
+            $table->bigInteger('facebook_user_id')->unsigned()->nullable();
             $table->timestamp('email_verified_at');
             $table->string('password');
             $table->rememberToken();

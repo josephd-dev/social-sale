@@ -76,7 +76,11 @@ const Show = () => {
 
     useEffect(() => {
         if (commentsEndRef.current) {
-            commentsEndRef.current.scrollIntoView({ behavior: "smooth" });
+            commentsEndRef.current.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest",
+                inline: "start",
+            });
         }
     }, [comments]);
 
@@ -171,7 +175,7 @@ const Show = () => {
         }
     };
 
-    const debouncedSearch = debounce((query) => searchProduct(query), 300);
+    const debouncedSearch = debounce((query) => searchProduct(query), 1500);
 
     const handleSearchChange = (e) => {
         const value = e.target.value;
