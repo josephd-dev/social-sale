@@ -25,6 +25,9 @@ const ShowComments = () => {
 
     useEffect(() => {
         setComments(initialComments);
+        const searchParams = new URLSearchParams(window.location.search);
+        const query = searchParams.get("search") || "";
+        setSearchQuery(query);
     }, [initialComments]);
 
     useEffect(() => {
@@ -45,8 +48,16 @@ const ShowComments = () => {
                         }
                     );
                     setComments(response.data.comments);
+
+                    const newUrl = new URL(window.location.href);
+                    newUrl.searchParams.set("search", searchQuery);
+                    window.history.replaceState(null, "", newUrl);
                 } else {
                     setComments(initialComments);
+
+                    const newUrl = new URL(window.location.href);
+                    newUrl.searchParams.delete("search");
+                    window.history.replaceState(null, "", newUrl);
                 }
             } catch (error) {
                 if (error.name !== "CanceledError") {
@@ -188,26 +199,48 @@ const ShowComments = () => {
                                 value={comments.current_page}
                                 getItemProps={(page) => ({
                                     component: "a",
-                                    href: `/show-post/comment/${post.id}?page=${page}`,
+                                    href: `/show-post/comment/${
+                                        post.id
+                                    }?page=${page}${
+                                        searchQuery
+                                            ? `&search=${searchQuery}`
+                                            : ""
+                                    }`,
                                 })}
                             >
                                 <Group gap={7} mt="xl">
                                     <Pagination.First
                                         component="a"
-                                        href={comments.first_page_url}
+                                        href={`${comments.first_page_url}${
+                                            searchQuery
+                                                ? `&search=${searchQuery}`
+                                                : ""
+                                        }`}
                                     />
                                     <Pagination.Previous
                                         component="a"
-                                        href={comments.prev_page_url}
+                                        href={`${comments.prev_page_url}${
+                                            searchQuery
+                                                ? `&search=${searchQuery}`
+                                                : ""
+                                        }`}
                                     />
                                     <Pagination.Items />
                                     <Pagination.Next
                                         component="a"
-                                        href={comments.next_page_url}
+                                        href={`${comments.next_page_url}${
+                                            searchQuery
+                                                ? `&search=${searchQuery}`
+                                                : ""
+                                        }`}
                                     />
                                     <Pagination.Last
                                         component="a"
-                                        href={comments.last_page_url}
+                                        href={`${comments.last_page_url}${
+                                            searchQuery
+                                                ? `&search=${searchQuery}`
+                                                : ""
+                                        }`}
                                     />
                                 </Group>
                             </Pagination>
