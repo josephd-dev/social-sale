@@ -1,11 +1,10 @@
 import { usePage } from "@inertiajs/react";
 import React, { useEffect, useState, useRef } from "react";
 import "@mantine/core/styles.css";
-import { Badge, Card, Button, TextInput, ActionIcon } from "@mantine/core";
+import { Badge, Card, Button, TextInput } from "@mantine/core";
 import echo from "../../echo";
 import axios from "axios";
 import { notifications } from "@mantine/notifications";
-import { IconSearch } from "@tabler/icons-react";
 import debounce from "lodash.debounce";
 
 const Show = () => {
@@ -21,6 +20,22 @@ const Show = () => {
     const [isLive, setIsLive] = useState(false);
 
     const abortControllerRef = useRef(null);
+
+    useEffect(() => {
+        const handleSearchProduct = (event) => {
+            const query = event.detail.query;
+            setSearchQuery(query);
+            if (query.trim() !== "") {
+                debouncedSearch(query);
+            }
+        };
+
+        window.addEventListener("searchProduct", handleSearchProduct);
+
+        return () => {
+            window.removeEventListener("searchProduct", handleSearchProduct);
+        };
+    }, []);
 
     useEffect(() => {
         if (currentLiveStreams && currentLiveStreams.comments) {
@@ -171,6 +186,8 @@ const Show = () => {
                 setSearchQuery("");
             }
         } finally {
+            const resetEvent = new CustomEvent("resetSearchField");
+            window.dispatchEvent(resetEvent);
             setLoading(false);
         }
     };
@@ -205,9 +222,9 @@ const Show = () => {
                                     </h2>{" "}
                                     <Badge color="green">Live</Badge>
                                 </div>
-                                <form
+                                {/* <form
                                     onSubmit={(e) => e.preventDefault()}
-                                    className="flex items-center gap-2 "
+                                    className="flex items-center gap-2"
                                 >
                                     <TextInput
                                         value={searchQuery}
@@ -219,7 +236,7 @@ const Show = () => {
                                     <ActionIcon size="lg" loading={loading}>
                                         <IconSearch stroke={2} />
                                     </ActionIcon>
-                                </form>
+                                </form> */}
                             </div>
                         </Card.Section>
                         <div

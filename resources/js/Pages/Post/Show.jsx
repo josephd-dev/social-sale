@@ -13,7 +13,7 @@ import {
     Badge,
     Box,
 } from "@mantine/core";
-import { IconSearch } from "@tabler/icons-react";
+import { IconSearch, IconX } from "@tabler/icons-react";
 
 const ShowComments = () => {
     const { post } = usePage().props;
@@ -21,7 +21,9 @@ const ShowComments = () => {
     const [searchQuery, setSearchQuery] = useState("");
     const [comments, setComments] = useState(initialComments);
     const [loading, setLoading] = useState(false);
+    const [page, setPage] = useState(1);
     const abortControllerRef = useRef(null);
+    const [isSearch, setIsSearch] = useState(false);
 
     useEffect(() => {
         setComments(initialComments);
@@ -38,8 +40,9 @@ const ShowComments = () => {
             setLoading(true);
             try {
                 if (searchQuery) {
+                    setIsSearch(true);
                     const response = await axios.get(
-                        `/search-comments/${post.id}`,
+                        `/search-comments/${post.id}?page=${page}`,
                         {
                             params: {
                                 search: searchQuery,
@@ -53,6 +56,7 @@ const ShowComments = () => {
                     newUrl.searchParams.set("search", searchQuery);
                     window.history.replaceState(null, "", newUrl);
                 } else {
+                    setIsSearch(false);
                     setComments(initialComments);
 
                     const newUrl = new URL(window.location.href);
@@ -71,7 +75,7 @@ const ShowComments = () => {
         fetchComments();
 
         return () => abortController.abort();
-    }, [searchQuery, post.id, initialComments]);
+    }, [searchQuery, page, post.id, initialComments]);
 
     if (!post) {
         return <div>Error loading data</div>;
@@ -141,8 +145,26 @@ const ShowComments = () => {
                                     }
                                     rightSection={
                                         loading && (
-                                            <ActionIcon size="lg" loading>
+                                            <ActionIcon
+                                                size="lg"
+                                                loading={loading}
+                                                variant="transparent"
+                                            >
                                                 <IconSearch stroke={2} />
+                                            </ActionIcon>
+                                        )
+                                    }
+                                    leftSection={
+                                        searchQuery && (
+                                            <ActionIcon
+                                                size="xs"
+                                                variant="transparent"
+                                                color="gray"
+                                                onClick={() =>
+                                                    setSearchQuery("")
+                                                }
+                                            >
+                                                <IconX stroke={1} />
                                             </ActionIcon>
                                         )
                                     }
@@ -197,50 +219,47 @@ const ShowComments = () => {
                             <Pagination
                                 total={comments.last_page}
                                 value={comments.current_page}
+                                onChange={(p) => setPage(p)}
                                 getItemProps={(page) => ({
                                     component: "a",
-                                    href: `/show-post/comment/${
-                                        post.id
-                                    }?page=${page}${
-                                        searchQuery
-                                            ? `&search=${searchQuery}`
-                                            : ""
-                                    }`,
+                                    href: !isSearch
+                                        ? `/show-post/comment/${post.id}?page=${page}`
+                                        : undefined,
                                 })}
                             >
                                 <Group gap={7} mt="xl">
                                     <Pagination.First
                                         component="a"
-                                        href={`${comments.first_page_url}${
-                                            searchQuery
-                                                ? `&search=${searchQuery}`
-                                                : ""
-                                        }`}
+                                        href={
+                                            !isSearch
+                                                ? `${comments.first_page_url}`
+                                                : undefined
+                                        }
                                     />
                                     <Pagination.Previous
                                         component="a"
-                                        href={`${comments.prev_page_url}${
-                                            searchQuery
-                                                ? `&search=${searchQuery}`
-                                                : ""
-                                        }`}
+                                        href={
+                                            !isSearch
+                                                ? `${comments.prev_page_url}`
+                                                : undefined
+                                        }
                                     />
                                     <Pagination.Items />
                                     <Pagination.Next
                                         component="a"
-                                        href={`${comments.next_page_url}${
-                                            searchQuery
-                                                ? `&search=${searchQuery}`
-                                                : ""
-                                        }`}
+                                        href={
+                                            !isSearch
+                                                ? `${comments.next_page_url}`
+                                                : undefined
+                                        }
                                     />
                                     <Pagination.Last
                                         component="a"
-                                        href={`${comments.last_page_url}${
-                                            searchQuery
-                                                ? `&search=${searchQuery}`
-                                                : ""
-                                        }`}
+                                        href={
+                                            !isSearch
+                                                ? `${comments.last_page_url}`
+                                                : undefined
+                                        }
                                     />
                                 </Group>
                             </Pagination>

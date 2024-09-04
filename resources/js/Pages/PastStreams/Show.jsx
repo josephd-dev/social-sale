@@ -37,8 +37,6 @@ const Show = () => {
             {
                 onSuccess: (page) => {
                     const { post } = page.props;
-                    // console.log("🚀 ~ handleRowClick ~ comments:", post);
-                    // openDrawer(comments);
                 },
             }
         );
