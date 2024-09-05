@@ -3,7 +3,7 @@
 namespace App\Listeners;
 
 use Illuminate\Support\Facades\Http;
-use App\Events\ReservedCommentDetected;
+use App\Events\ReserveProductComment;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 class ProcessReservedComment implements ShouldQueue
@@ -11,16 +11,22 @@ class ProcessReservedComment implements ShouldQueue
     /**
      * Create the event listener.
      */
-    public function handle(ReservedCommentDetected $event): void
+    public function handle(ReserveProductComment $event): void
     {
         $comment = $event->comment;
         $product = $event->product;
 
-        $baseUrl = config('services.url'); //TODO change when actual URL will be given
-        $apiUrl = $baseUrl.'/api/reserved-comment';
-        Http::post($apiUrl, [
-            'comment' => $comment->toArray(),
-            'product' => $product->toArray(),
+        $baseUrl = config('services.smart_cart.base_url');
+
+        $res = Http::timeout(120)->connectTimeout(120)->retry(3)->post($baseUrl.'/api/reserved-comment', [
+            'user_id' => $comment->facebook_user_id,
+            'product_id' => $product->shopify_id,
         ]);
+
+        if ($res->successful()) {
+            \logger()->info('Reserved comment processed.', ['comment_id' => $comment->id, 'product_id' => $product->shopify_id]);
+        } else {
+            \logger()->error('Failed to process reserved comment.', ['comment_id' => $comment->id, 'product_id' => $product->shopify_id]);
+        }
     }
 }

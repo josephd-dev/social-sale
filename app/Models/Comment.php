@@ -44,17 +44,26 @@ class Comment extends Model
         return $message;
     }
 
+    public function getPageId(): int
+    {
+        return (int) explode('_', $this->post_id)[0];
+    }
+
+    public function parent(): self
+    {
+        return self::where('facebook_id', $this->parent_id)->first();
+    }
+
     /**
-     * Check if the comment is a reply to a page's comment that contains a specific phrase.
+     * Check if the comment is a reply to a page's comment.
      */
     public function isReplyToPage(): bool
     {
-        if ($this->parent_id) {
-            $parentComment = self::where('facebook_id', $this->parent_id)->first();
+        return self::where('facebook_id', $this->parent_id)->where('is_from_page', true)->exists();
+    }
 
-            return $parentComment && $parentComment->is_from_page && Str::contains(Str::lower($parentComment->message), Str::lower('Comment'));
-        }
-
-        return false;
+    public function messageContains(string $str): bool
+    {
+        return Str::contains(Str::lower($this->message), $str);
     }
 }

@@ -51,6 +51,7 @@ Route::middleware('auth')->group(function () {
 
 Route::get('/shopify/subscribe-webhooks', function (Shopify $shopify) {
     $registeredWebhooks = $shopify->webhookSubscriptions();
+    dd($registeredWebhooks);
     foreach (\App\Http\Controllers\ShopifyWebhookController::getWebhooks() as $webhook) {
         if (\array_search($webhook['name'], \array_column($registeredWebhooks, 'topic')) === false) {
             $shopify->createWebhookSubscription($webhook['name'], $webhook['callback']);

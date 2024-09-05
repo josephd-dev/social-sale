@@ -42,6 +42,8 @@ return [
             'api_secret' => env('SHOPIFY_APP_API_SECRET'),
         ],
     ],
-    'url' => env('SERVICE_URL', 'http://localhost'),
+    'smart_cart' => [
+        'base_url' => env('SMART_CART_URL'),
+    ],
 
 ];
