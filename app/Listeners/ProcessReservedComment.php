@@ -2,31 +2,34 @@
 
 namespace App\Listeners;
 
-use Illuminate\Support\Facades\Http;
+use App\Clients\SmartCart;
 use App\Events\ReserveProductComment;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Http\Client\RequestException;
 
 class ProcessReservedComment implements ShouldQueue
 {
-    /**
-     * Create the event listener.
-     */
+    public function __construct(private SmartCart $smartCart) {}
+
     public function handle(ReserveProductComment $event): void
     {
         $comment = $event->comment;
         $product = $event->product;
 
-        $baseUrl = config('services.smart_cart.base_url');
+        for ($i = 0; $i < 2; $i++) {
+            try {
+                $res = $this->smartCart->reserveProduct($comment->facebook_user_id, $product->shopify_id);
+                \logger()->info('Product reserved', ['comment' => $comment->id, 'product' => $product->id, 'response' => $res]);
 
-        $res = Http::timeout(120)->connectTimeout(120)->retry(3)->post($baseUrl.'/api/reserved-comment', [
-            'user_id' => $comment->facebook_user_id,
-            'product_id' => $product->shopify_id,
-        ]);
-
-        if ($res->successful()) {
-            \logger()->info('Reserved comment processed.', ['comment_id' => $comment->id, 'product_id' => $product->shopify_id]);
-        } else {
-            \logger()->error('Failed to process reserved comment.', ['comment_id' => $comment->id, 'product_id' => $product->shopify_id]);
+                return;
+            } catch (RequestException $e) {
+                if ($e->response->json('errors.facebook_user_id', null)) {
+                    continue;
+                }
+            }
         }
+
+        \logger()->info('Failed to reserve product, user not found', ['comment' => $comment->id, 'product' => $product->id]);
+
     }
 }
