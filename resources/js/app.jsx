@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client";
 import { MantineProvider } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
 import "@mantine/notifications/styles.css";
+import { AppProvider } from "./AppContext";
 
 window.Alpine = Alpine;
 
@@ -22,11 +23,16 @@ try {
         },
         setup({ el, App, props }) {
             createRoot(el).render(
-                <MantineProvider theme={{ colorScheme: "dark" }}>
-                    <Notifications position="bottom-center" autoClose={2000} />
+                <AppProvider>
+                    <MantineProvider theme={{ colorScheme: "dark" }}>
+                        <Notifications
+                            position="bottom-center"
+                            autoClose={2000}
+                        />
 
-                    <App {...props} />
-                </MantineProvider>
+                        <App {...props} />
+                    </MantineProvider>
+                </AppProvider>
             );
         },
     });

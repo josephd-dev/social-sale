@@ -29,7 +29,7 @@
             
             <div class="flex items-center gap-3">
              
-@if (str_contains(request()->url(), 'current-live-stream'))
+{{-- @if (str_contains(request()->url(), 'current-live-stream')) --}}
 <div>
     <input
         type="text"
@@ -38,7 +38,7 @@
         class="p-2 border rounded placeholder:text-sm bg-transparent text-gray-200"
     />
 </div>
-@endif
+{{-- @endif --}}
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
                 <x-dropdown align="right" width="48">
@@ -140,8 +140,6 @@
 
 
 <script>
-    if(window.location.pathname.includes("/current-live-stream")){
-
         document.getElementById('searchQuery').addEventListener('input', function(event) {
             const searchQuery = event.target.value;
             const searchEvent = new CustomEvent('searchProduct', { detail: { query: searchQuery } });
@@ -151,5 +149,4 @@
         window.addEventListener('resetSearchField', function() {
             document.getElementById('searchQuery').value = '';
         });
-    }
 </script>

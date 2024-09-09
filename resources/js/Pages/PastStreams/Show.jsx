@@ -64,7 +64,7 @@ const Show = () => {
                     {stream.post_type}
                 </Table.Td>
                 <Table.Td style={{ cursor: "pointer" }}>
-                    <div className="whitespace-nowrap max-w-[200px]">
+                    <div className="whitespace-nowrap max-w-[250px] overflow-hidden text-ellipsis">
                         {stream.message ? stream.message : "N/A"}
                     </div>
                 </Table.Td>

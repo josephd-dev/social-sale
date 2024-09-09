@@ -6,42 +6,30 @@ import echo from "../../echo";
 import axios from "axios";
 import { notifications } from "@mantine/notifications";
 import debounce from "lodash.debounce";
+import { useAppContext } from "../../AppContext";
 
 const Show = () => {
+    const { message } = useAppContext();
     const [comments, setComments] = useState([]);
     const [newComment, setNewComment] = useState("");
     const [hasMore, setHasMore] = useState(true);
-    const [searchQuery, setSearchQuery] = useState("");
-    const [loading, setLoading] = useState(false);
     const [sendMessageLoading, setSendMessageLoading] = useState(false);
     const commentsEndRef = useRef(null);
     const { props } = usePage();
     const currentLiveStreams = props.current_live_streams;
     const [isLive, setIsLive] = useState(false);
 
-    const abortControllerRef = useRef(null);
-
-    useEffect(() => {
-        const handleSearchProduct = (event) => {
-            const query = event.detail.query;
-            setSearchQuery(query);
-            if (query.trim() !== "") {
-                debouncedSearch(query);
-            }
-        };
-
-        window.addEventListener("searchProduct", handleSearchProduct);
-
-        return () => {
-            window.removeEventListener("searchProduct", handleSearchProduct);
-        };
-    }, []);
-
     useEffect(() => {
         if (currentLiveStreams && currentLiveStreams.comments) {
             setComments(currentLiveStreams.comments);
         }
     }, [currentLiveStreams]);
+
+    useEffect(() => {
+        if (message) {
+            setNewComment(message);
+        }
+    }, [message]);
 
     useEffect(() => {
         const handleCommentPosted = debounce((event) => {
@@ -138,71 +126,6 @@ const Show = () => {
         }
     };
 
-    const searchProduct = async (query) => {
-        if (abortControllerRef.current) {
-            abortControllerRef.current.abort();
-        }
-
-        const controller = new AbortController();
-        abortControllerRef.current = controller;
-
-        setLoading(true);
-        try {
-            const res = await axios.get("/search-product", {
-                params: { sku: query },
-                signal: controller.signal,
-            });
-
-            const { message } = res.data;
-
-            if (message === "This product does not have any tags.") {
-                notifications.show({
-                    title: "No Tags",
-                    message: message,
-                    color: "yellow",
-                });
-            } else {
-                notifications.show({
-                    title: "Product Found",
-                    message: message,
-                    color: "green",
-                });
-                setNewComment(message);
-            }
-        } catch (error) {
-            if (error.response && error.response.status === 404) {
-                notifications.show({
-                    title: "Product Not Found",
-                    message: "No product found with this SKU.",
-                    color: "red",
-                });
-            } else if (error.name !== "CanceledError") {
-                notifications.show({
-                    title: "Error",
-                    message:
-                        "An error occurred while searching for the product.",
-                    color: "red",
-                });
-                setSearchQuery("");
-            }
-        } finally {
-            const resetEvent = new CustomEvent("resetSearchField");
-            window.dispatchEvent(resetEvent);
-            setLoading(false);
-        }
-    };
-
-    const debouncedSearch = debounce((query) => searchProduct(query), 1500);
-
-    const handleSearchChange = (e) => {
-        const value = e.target.value;
-        setSearchQuery(value);
-
-        if (value.trim() !== "") {
-            debouncedSearch(value);
-        }
-    };
-
     return (
         <>
             {isLive ? (
@@ -222,21 +145,6 @@ const Show = () => {
                                     </h2>{" "}
                                     <Badge color="green">Live</Badge>
                                 </div>
-                                {/* <form
-                                    onSubmit={(e) => e.preventDefault()}
-                                    className="flex items-center gap-2"
-                                >
-                                    <TextInput
-                                        value={searchQuery}
-                                        onChange={handleSearchChange}
-                                        placeholder="Search product by SKU...."
-                                        className="w-[90%]"
-                                        size="sm"
-                                    />
-                                    <ActionIcon size="lg" loading={loading}>
-                                        <IconSearch stroke={2} />
-                                    </ActionIcon>
-                                </form> */}
                             </div>
                         </Card.Section>
                         <div

@@ -1,0 +1,118 @@
+import React, {
+    createContext,
+    useContext,
+    useEffect,
+    useRef,
+    useState,
+} from "react";
+import axios from "axios";
+import { notifications } from "@mantine/notifications";
+import debounce from "lodash.debounce";
+
+const AppContext = createContext();
+export const AppProvider = ({ children }) => {
+    const [searchQuery, setSearchQuery] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [message, setMessage] = useState("");
+    const abortControllerRef = useRef(null);
+
+    useEffect(() => {
+        const handleSearchProduct = (event) => {
+            const query = event.detail.query;
+            setSearchQuery(query);
+            if (query.trim() !== "") {
+                debouncedSearch(query);
+            }
+        };
+
+        window.addEventListener("searchProduct", handleSearchProduct);
+
+        return () => {
+            window.removeEventListener("searchProduct", handleSearchProduct);
+        };
+    }, []);
+
+    const searchProduct = async (query) => {
+        if (abortControllerRef.current) {
+            abortControllerRef.current.abort();
+        }
+
+        const controller = new AbortController();
+        abortControllerRef.current = controller;
+
+        setLoading(true);
+        try {
+            const res = await axios.get("/search-product", {
+                params: { sku: query },
+                signal: controller.signal,
+            });
+
+            const { message } = res.data;
+
+            if (message === "This product does not have any tags.") {
+                notifications.show({
+                    title: "No Tags",
+                    message: message,
+                    color: "yellow",
+                });
+            } else {
+                notifications.show({
+                    title: "Product Found",
+                    message: message,
+                    color: "green",
+                });
+                setMessage(message);
+
+                try {
+                    await navigator.clipboard.writeText(message);
+                    notifications.show({
+                        title: "Copied to Clipboard",
+                        message:
+                            "Product message has been copied to the clipboard.",
+                        color: "blue",
+                    });
+                } catch (err) {
+                    notifications.show({
+                        title: "Clipboard Copy Failed",
+                        message:
+                            "Failed to copy to clipboard. Please copy manually.",
+                        color: "orange",
+                    });
+                    prompt("Copy this product message manually:", message);
+                }
+            }
+        } catch (error) {
+            if (error.response && error.response.status === 404) {
+                notifications.show({
+                    title: "Product Not Found",
+                    message: "No product found with this SKU.",
+                    color: "red",
+                });
+            } else if (error.name !== "CanceledError") {
+                notifications.show({
+                    title: "Error",
+                    message:
+                        "An error occurred while searching for the product.",
+                    color: "red",
+                });
+                setSearchQuery("");
+            }
+        } finally {
+            const resetEvent = new CustomEvent("resetSearchField");
+            window.dispatchEvent(resetEvent);
+            setLoading(false);
+        }
+    };
+
+    const debouncedSearch = debounce((query) => searchProduct(query), 1500);
+
+    return (
+        <AppContext.Provider value={{ message }}>
+            {children}
+        </AppContext.Provider>
+    );
+};
+
+export const useAppContext = () => {
+    return useContext(AppContext);
+};
