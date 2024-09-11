@@ -15,8 +15,8 @@ class SmartCart
         $this->http = Http::connectTimeout(120)->acceptJson()->timeout(120)->retry(3, 30)->throw()->baseUrl($baseUrl.'/api');
     }
 
-    public function reserveProduct(int $userId, int $productId): array
+    public function reserveProduct(string $userName, int $productId): array
     {
-        return $this->http->post('/reserve-product', ['facebook_user_id' => $userId, 'product_shopify_id' => $productId])->json();
+        return $this->http->post('/reserve-product', ['facebook_user_name' => $userName, 'product_shopify_id' => $productId])->json();
     }
 }
