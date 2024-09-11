@@ -11,7 +11,7 @@ class Post extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['facebook_id', 'user_id', 'message', 'link', 'is_live', 'post_type'];
+    protected $fillable = ['facebook_id', 'user_id', 'message', 'is_live', 'post_type'];
 
     /**
      * @return HasMany<Comment>

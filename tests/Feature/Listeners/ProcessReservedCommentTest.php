@@ -29,9 +29,9 @@ class ProcessReservedCommentTest extends TestCase
         $processReserveComment->handle($event);
 
         Http::assertSent(function ($request) use ($comment, $product) {
-            return $request->url() === config('services.url').'/api/reserved-comment'
-                && $request['comment']['id'] === $comment->id
-                && $request['product']['id'] === $product->id;
+            return $request->url() === config('services.url').'/api/reserved-products-from-facebook'
+                && $request['facebook_user_id'] === $comment->facebook_user_id
+                && $request['product_shopify_id'] === $product->shopify_id;
         });
     }
 }

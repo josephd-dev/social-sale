@@ -100,13 +100,14 @@ class FacebookStreamController extends Controller
         }
         $product = $variant->product;
         if ($product->tags()->exists()) {
-            $tag = $product->tags()->first()->name;
+            $tags = $product->tags()->pluck('name');
+            $shortestTag = $tags->sortBy('strlen')->first();
             $productName = $product->name;
             $quantity = $variant->quantity;
 
             $quantityMessage = $quantity > 10 ? '10+ left' : "$quantity left";
 
-            return response()->json(['message' => "Reply to this comment to purchase \"$productName\" \"$tag\". Only $quantityMessage!"]);
+            return response()->json(['message' => "Reply to this comment to purchase \"$productName\" \"$shortestTag\". Only $quantityMessage!"]);
         } else {
             return response()->json(['message' => 'This product does not have any tags.']);
         }

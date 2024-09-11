@@ -1,26 +1,23 @@
-import { router, usePage } from "@inertiajs/react";
+import { usePage } from "@inertiajs/react";
 import React, { useEffect, useState, useRef } from "react";
 import "@mantine/core/styles.css";
-import { Badge, Card, Button, TextInput, ActionIcon } from "@mantine/core";
+import { Badge, Card, Button, TextInput } from "@mantine/core";
 import echo from "../../echo";
 import axios from "axios";
 import { notifications } from "@mantine/notifications";
-import { IconSearch } from "@tabler/icons-react";
 import debounce from "lodash.debounce";
+import { useAppContext } from "../../AppContext";
 
-let checker = false;
 const Show = () => {
+    const { message } = useAppContext();
     const [comments, setComments] = useState([]);
     const [newComment, setNewComment] = useState("");
     const [hasMore, setHasMore] = useState(true);
-    const [searchQuery, setSearchQuery] = useState("");
-    const [loading, setLoading] = useState(false);
     const [sendMessageLoading, setSendMessageLoading] = useState(false);
     const commentsEndRef = useRef(null);
     const { props } = usePage();
     const currentLiveStreams = props.current_live_streams;
-
-    const abortControllerRef = useRef(null);
+    const [isLive, setIsLive] = useState(false);
 
     useEffect(() => {
         if (currentLiveStreams && currentLiveStreams.comments) {
@@ -29,31 +26,64 @@ const Show = () => {
     }, [currentLiveStreams]);
 
     useEffect(() => {
-        if (!checker) {
-            console.log(currentLiveStreams);
+        if (message) {
+            setNewComment(message);
+        }
+    }, [message]);
 
-            setInterval(() => {
-                router.reload({ only: ["current_live_streams"] });
-                if (!currentLiveStreams) {
-                    setSearchQuery("");
-                }
-            }, 3000);
+    useEffect(() => {
+        const handleCommentPosted = debounce((event) => {
+            console.log(event);
+            setComments((prevComments) => [...prevComments, event.comment]);
+        }, 100);
+
+        echo.channel(`my-channel`).listen(
+            ".comment.posted",
+            handleCommentPosted
+        );
+
+        return () => {
+            console.log("Cleaning up comment posted listener");
+            echo.channel(`my-channel`).stopListening(
+                ".comment.posted",
+                handleCommentPosted
+            );
+        };
+    }, []);
+
+    useEffect(() => {
+        const handleStreamUpdate = (event) => {
+            console.log(event.post.is_live);
+
+            setIsLive(event.post.is_live);
+        };
+
+        echo.channel(`live-stream`).listen(
+            ".stream.update",
+            handleStreamUpdate
+        );
+
+        return () => {
+            echo.channel(`live-stream`).stopListening(
+                ".stream.update",
+                handleStreamUpdate
+            );
+        };
+    }, []);
+
+    useEffect(() => {
+        if (currentLiveStreams) {
+            setIsLive(currentLiveStreams?.is_live);
         }
     }, []);
 
     useEffect(() => {
-        console.log(echo);
-
-        echo.channel(`my-channel`).listen(".comment.posted", (event) => {
-            console.log(event);
-
-            setComments((prevComments) => [...prevComments, event.comment]);
-        });
-    }, []);
-
-    useEffect(() => {
         if (commentsEndRef.current) {
-            commentsEndRef.current.scrollIntoView({ behavior: "smooth" });
+            commentsEndRef.current.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest",
+                inline: "start",
+            });
         }
     }, [comments]);
 
@@ -96,88 +126,10 @@ const Show = () => {
         }
     };
 
-    const searchProduct = async (query) => {
-        if (abortControllerRef.current) {
-            abortControllerRef.current.abort();
-        }
-
-        const controller = new AbortController();
-        abortControllerRef.current = controller;
-
-        setLoading(true);
-        try {
-            const res = await axios.get("/search-product", {
-                params: { sku: query },
-                signal: controller.signal,
-            });
-
-            const { message } = res.data;
-
-            if (message === "This product does not have any tags.") {
-                notifications.show({
-                    title: "No Tags",
-                    message: message,
-                    color: "yellow",
-                });
-            } else {
-                notifications.show({
-                    title: "Product Found",
-                    message: message,
-                    color: "green",
-                });
-                setNewComment(message);
-            }
-            // if (message.includes("Comment")) {
-            //     notifications.show({
-            //         title: "Product Found",
-            //         message: message,
-            //         color: "green",
-            //     });
-            //     setNewComment(message);
-            //     // handleAddComment(message);
-            // } else {
-            //     notifications.show({
-            //         title: "No Tags",
-            //         message: "This product does not have any tags.",
-            //         color: "yellow",
-            //     });
-            // }
-        } catch (error) {
-            if (error.response && error.response.status === 404) {
-                notifications.show({
-                    title: "Product Not Found",
-                    message: "No product found with this SKU.",
-                    color: "red",
-                });
-            } else if (error.name !== "CanceledError") {
-                notifications.show({
-                    title: "Error",
-                    message:
-                        "An error occurred while searching for the product.",
-                    color: "red",
-                });
-                setSearchQuery("");
-            }
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const debouncedSearch = debounce((query) => searchProduct(query), 300);
-
-    const handleSearchChange = (e) => {
-        const value = e.target.value;
-        setSearchQuery(value);
-
-        if (value.trim() !== "") {
-            debouncedSearch(value);
-        }
-    };
-
     return (
         <>
-            {currentLiveStreams ? (
-                <div className="py-12 flex w-full justify-center items-center">
+            {isLive ? (
+                <div className="py-12 px-2 md:px-5 flex w-full justify-center items-center">
                     <Card
                         withBorder
                         shadow="sm"
@@ -193,21 +145,6 @@ const Show = () => {
                                     </h2>{" "}
                                     <Badge color="green">Live</Badge>
                                 </div>
-                                <form
-                                    onSubmit={(e) => e.preventDefault()}
-                                    className="flex items-center gap-2 "
-                                >
-                                    <TextInput
-                                        value={searchQuery}
-                                        onChange={handleSearchChange}
-                                        placeholder="Search product by SKU...."
-                                        className="w-[90%]"
-                                        size="sm"
-                                    />
-                                    <ActionIcon size="lg" loading={loading}>
-                                        <IconSearch stroke={2} />
-                                    </ActionIcon>
-                                </form>
                             </div>
                         </Card.Section>
                         <div

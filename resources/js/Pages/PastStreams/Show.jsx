@@ -17,7 +17,6 @@ import {
 const Show = () => {
     const { props } = usePage();
     const pastStreams = props["past-streams"];
-    console.log("🚀 ~ Show ~ pastStreams:", pastStreams);
     const [opened, setOpened] = useState(null);
     const [drawerOpened, setDrawerOpened] = useState(false);
     const [selectedComments, setSelectedComments] = useState([]);
@@ -38,8 +37,6 @@ const Show = () => {
             {
                 onSuccess: (page) => {
                     const { post } = page.props;
-                    // console.log("🚀 ~ handleRowClick ~ comments:", post);
-                    // openDrawer(comments);
                 },
             }
         );
@@ -48,24 +45,35 @@ const Show = () => {
     const rows = pastStreams?.data.map((stream) => (
         <React.Fragment key={stream.id}>
             <Table.Tr onClick={() => handleRowClick(stream.id)}>
-                <Table.Td style={{ cursor: "pointer" }}>
+                <Table.Td
+                    style={{ cursor: "pointer" }}
+                    className="whitespace-nowrap"
+                >
                     <Text fw={500}>{stream.id}</Text>
                 </Table.Td>
-                <Table.Td style={{ cursor: "pointer" }}>
+                <Table.Td
+                    style={{ cursor: "pointer" }}
+                    className="whitespace-nowrap"
+                >
                     {new Date(stream.created_at).toLocaleString()}
                 </Table.Td>
-                <Table.Td style={{ cursor: "pointer" }}>
+                <Table.Td
+                    style={{ cursor: "pointer" }}
+                    className="whitespace-nowrap"
+                >
                     {stream.post_type}
                 </Table.Td>
                 <Table.Td style={{ cursor: "pointer" }}>
-                    {stream.message ? stream.message : "N/A"}
+                    <div className="whitespace-nowrap max-w-[250px] overflow-hidden text-ellipsis">
+                        {stream.message ? stream.message : "N/A"}
+                    </div>
                 </Table.Td>
             </Table.Tr>
         </React.Fragment>
     ));
 
     return (
-        <div className="py-12">
+        <div className="py-12 px-2 md:px-5">
             <div className="max-w-7xl mx-auto">
                 <Card withBorder shadow="sm" radius="md">
                     <Card.Section withBorder py="md" px="lg">
@@ -84,23 +92,23 @@ const Show = () => {
                                 <Table.Thead>
                                     <Table.Tr>
                                         <Table.Th>
-                                            <p className="font-bolder uppercase">
+                                            <p className="font-bolder uppercase whitespace-nowrap">
                                                 ID
                                             </p>
                                         </Table.Th>
                                         <Table.Th>
-                                            <p className="font-bolder uppercase">
+                                            <p className="font-bolder uppercase whitespace-nowrap">
                                                 Date
                                             </p>
                                         </Table.Th>
                                         <Table.Th>
-                                            <p className="font-bolder uppercase">
+                                            <p className="font-bolder uppercase whitespace-nowrap">
                                                 Post Type
                                             </p>
                                         </Table.Th>
 
                                         <Table.Th>
-                                            <p className="font-bolder uppercase">
+                                            <p className="font-bolder uppercase whitespace-nowrap">
                                                 Message
                                             </p>
                                         </Table.Th>
