@@ -15,19 +15,15 @@ class ProcessReservedComment implements ShouldQueue
     {
         $comment = $event->comment;
         $product = $event->product;
-        for ($i = 0; $i < 2; $i++) {
-            try {
-                $res = $this->smartCart->reserveProduct($comment->commenter, $product->shopify_id);
-                \logger()->info('Product reserved', ['comment' => $comment->id, 'product' => $product->id, 'response' => $res]);
 
-                return;
-            } catch (RequestException $e) {
-                if ($e->response->json('errors.facebook_user_name', null)) {
-                    continue;
-                }
-            }
+        try {
+            $res = $this->smartCart->reserveProduct($comment->commenter, $product->shopify_id);
+            \logger()->info('Product reserved', ['comment' => $comment->id, 'product' => $product->id, 'response' => $res]);
+
+            return;
+        } catch (RequestException $e) {
+            \logger()->info('Failed to reserve product, user not found', ['comment' => $comment->id, 'product' => $product->id, 'res' => $e->response->body()]);
         }
 
-        \logger()->info('Failed to reserve product, user not found', ['comment' => $comment->id, 'product' => $product->id]);
     }
 }
