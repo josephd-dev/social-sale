@@ -23,7 +23,12 @@ class HandleCommentsWebhook
         if ($verb === 'remove') {
             /** @var Comment */
             $comment = Comment::where('facebook_id', $commentId)->first();
-            $comment->privateMessage->delete();
+            if (! $comment) {
+                \logger()->info('Comment not found. ', ['comment_id' => $commentId]);
+
+                return;
+            }
+            $comment->privateMessage?->delete();
             $comment->delete();
             \logger()->info('Comment deleted successfully. ', ['comment_id' => $commentId]);
 
