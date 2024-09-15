@@ -39,6 +39,9 @@ export const AppProvider = ({ children }) => {
 
         const controller = new AbortController();
         abortControllerRef.current = controller;
+        if (query.trim() === "") {
+            return;
+        }
 
         setLoading(true);
         try {
@@ -57,20 +60,13 @@ export const AppProvider = ({ children }) => {
                 });
             } else {
                 notifications.show({
-                    title: "Product Found",
-                    message: message,
+                    title: "Product SKU Found!",
                     color: "green",
                 });
                 setMessage(message);
 
                 try {
                     await navigator.clipboard.writeText(message);
-                    notifications.show({
-                        title: "Copied to Clipboard",
-                        message:
-                            "Product message has been copied to the clipboard.",
-                        color: "blue",
-                    });
                 } catch (err) {
                     notifications.show({
                         title: "Clipboard Copy Failed",
