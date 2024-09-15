@@ -14,10 +14,20 @@ class HandleCommentsWebhook
         $commentId = $change['value']['comment_id'];
         $from = $change['value']['from'];
         $field = $change['field'];
-        \logger()->info('Handling new comment ', ['comment_id' => $commentId, 'post_id' => $postId, 'post_type' => $field]);
+        $verb = $change['value']['verb'];
+        \logger()->info('Handling new comment ', ['comment_id' => $commentId, 'post_id' => $postId, 'post_type' => $field] + \compact('verb'));
 
         $pageId = (int) explode('_', $postId)[0];
         $isFromPage = $from['id'] == $pageId;
+
+        if ($verb === 'remove') {
+            /** @var Comment */
+            $comment = Comment::where('facebook_id', $commentId)->first();
+            $comment->privateMessage->delete();
+            $comment->delete();
+
+            return;
+        }
 
         /** @var Comment */
         $comment = Comment::updateOrCreate(
