@@ -25,6 +25,7 @@ class HandleCommentsWebhook
             $comment = Comment::where('facebook_id', $commentId)->first();
             $comment->privateMessage->delete();
             $comment->delete();
+            \logger()->info('Comment deleted successfully. ', ['comment_id' => $commentId]);
 
             return;
         }
