@@ -2,10 +2,7 @@
 
 namespace App\Providers;
 
-use App\Events\ReserveProductComment;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
-use App\Listeners\ProcessReservedComment;
 use App\Handlers\CachePersistentDataHandler;
 use Facebook\PersistentData\PersistentDataInterface;
 
@@ -22,11 +19,5 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Bootstrap any application services.
      */
-    public function boot(): void
-    {
-        Event::listen(
-            ReserveProductComment::class,
-            ProcessReservedComment::class,
-        );
-    }
+    public function boot(): void {}
 }
