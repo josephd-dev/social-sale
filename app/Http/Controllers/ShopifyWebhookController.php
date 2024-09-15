@@ -39,7 +39,7 @@ class ShopifyWebhookController extends Controller
         $shop = $headers->get(HttpHeaders::X_SHOPIFY_DOMAIN);
         $payload = \json_decode($request->getContent(), true);
 
-        \info('request has come', \compact('topic'));
+        \logger()->info('Shopify webhook received.', \compact('topic'));
 
         // Getting handler.
         $handler = \array_values(\array_filter($this->getWebhooks(), fn ($webhook) => $webhook['name'] == $topic))[0]['handler'] ?? null;

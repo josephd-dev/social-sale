@@ -6,36 +6,93 @@ use App\Models\Tag;
 use Tests\TestCase;
 use App\Models\User;
 use App\Models\Comment;
+use App\Models\Product;
+use App\Actions\SendMessage;
+use App\Models\PrivateMessage;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class SendMessageTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, WithFaker;
 
-    /**
-     * A basic feature test example.
-     */
-    // public function test_example(): void
-    // {
-    //     $tag1 = Tag::factory()->create();
-    //     $tag2 = Tag::factory()->create();
-    //     $tag3 = Tag::factory()->create();
-    //     $comment = "Random comment ($tag2->name) containing tag one tag name";
-    //     dd(Tag::whereRaw("'$comment' REGEXP name")->get());
-    //     // SELECT * FROM pf_admin.products WHERE 'ther are many producs ut i have The Fun Family related' REGEXP name;         // Ta     }
-    // }
-
-    public function testSendMessage(): void
+    public function testSendMessageIfAlreadySentMessage(): void
     {
-        $this->markTestIncomplete("wip");
-        $products = \App\Models\Product::factory(5)->has(Tag::factory(3))->create();
-        $randomProduct = $products->random();
+        User::factory()->create();
+        $comment = Comment::factory()->has(PrivateMessage::factory())->create();
 
-        $comment = Comment::factory(['facebook_id' => "762649006072422_1123628068918422", 'message' => "random comment containing one {$randomProduct->tags->random()->name} tag "])->create();
-        $pageId = 446587125421533;
-        $action = app(\App\Actions\SendMessage::class);
-        $action->execute($pageId, $comment);
-        $this->assertTrue(true);
+        $sendMessageAction = \app(SendMessage::class);
+        $sendMessageAction->execute($comment);
+
+        $this->assertDatabaseCount(PrivateMessage::class, 1);
+    }
+
+    public function testSendMessageIfMessageIsFromPageItself(): void
+    {
+        $user = User::factory()->create();
+        $comment = Comment::factory(['facebook_id' => "{$user->facebook_page_id}_{$this->faker()->uuid()}"])->create();
+
+        $sendMessageAction = \app(SendMessage::class);
+        $sendMessageAction->execute($comment);
+
+        $this->assertDatabaseCount(PrivateMessage::class, 0);
+    }
+
+    public function testSendMessageIfMessageIsReplyToPageMessage(): void
+    {
+        User::factory()->create();
+        $products = Product::factory()->count(5)->has(Tag::factory()->count($this->faker()->randomDigitNotZero()))->create();
+        $targetProduct = $products->random()->load('tags');
+        $pageComment = Comment::factory()->create(['message' => $this->faker()->text().$targetProduct->tags->random()->name]);
+        $comment = Comment::factory(['parent_id' => $pageComment->facebook_id, 'is_from_page' => false])->create();
+
+        $fakeFacebookSendMessageRes = ['recipient_id' => $this->faker()->randomNumber(4), 'message_id' => $this->faker()->randomNumber(4)];
+        Http::fake([
+            'graph.facebook.com/*' => Http::response($fakeFacebookSendMessageRes),
+        ]);
+
+        $sendMessageAction = \app(SendMessage::class);
+        $sendMessageAction->execute($comment);
+
+        $this->assertDatabaseCount(PrivateMessage::class, 1);
+        $this->assertDatabaseHas(PrivateMessage::class, ['message_id' => $fakeFacebookSendMessageRes['message_id']]);
+    }
+
+    public function testSendIndependentMessageWhichDoesContainTriggerWord(): void
+    {
+        User::factory()->create();
+        $products = Product::factory()->count(5)->has(Tag::factory()->count($this->faker()->randomDigitNotZero()))->create();
+        $targetProduct = $products->random()->load('tags');
+        $comment = Comment::factory()->create(['message' => $this->faker()->text().$targetProduct->tags->random()->name, 'is_from_page' => false]);
+
+        $fakeFacebookSendMessageRes = ['recipient_id' => $this->faker()->randomNumber(4), 'message_id' => $this->faker()->randomNumber(4)];
+        Http::fake([
+            'graph.facebook.com/*' => Http::response($fakeFacebookSendMessageRes),
+        ]);
+
+        $sendMessageAction = \app(SendMessage::class);
+        $sendMessageAction->execute($comment);
+
+        $this->assertDatabaseCount(PrivateMessage::class, 1);
+        $this->assertDatabaseHas(PrivateMessage::class, ['message_id' => $fakeFacebookSendMessageRes['message_id']]);
+    }
+
+    public function testSendIndependentMessageWhichDoesNotContainTriggerWord(): void
+    {
+        User::factory()->create();
+        Product::factory()->count(5)->has(Tag::factory()->count($this->faker()->randomDigitNotZero()))->create();
+        $comment = Comment::factory()->create(['is_from_page' => false]);
+
+        $fakeFacebookSendMessageRes = ['recipient_id' => $this->faker()->randomNumber(4), 'message_id' => $this->faker()->randomNumber(4)];
+        Http::fake([
+            'graph.facebook.com/*' => Http::response($fakeFacebookSendMessageRes),
+        ]);
+
+        $sendMessageAction = \app(SendMessage::class);
+        $sendMessageAction->execute($comment);
+
+        $this->assertDatabaseCount(PrivateMessage::class, 1);
+        $this->assertDatabaseHas(PrivateMessage::class, ['message_id' => $fakeFacebookSendMessageRes['message_id']]);
     }
 }

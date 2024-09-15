@@ -2,49 +2,75 @@
 
 namespace App\Actions;
 
-use App\Models\User;
 use App\Models\Comment;
 use App\Models\Product;
+use App\Clients\Facebook;
 use App\Models\PrivateMessage;
-use Illuminate\Support\Facades\Http;
+use App\Events\ReserveProductComment;
+use Illuminate\Database\Eloquent\Collection;
 
 class SendMessage
 {
-    public function execute(int $pageId, Comment $comment): void
-    {
-        $commentId = $comment->facebook_id;
-        $user = User::where('facebook_page_id', $pageId)->first();
-        $accessToken = $user->facebook_page_token;
-        \logger()->info('Sending message to comment.', ['comment_id' => $commentId]);
-        $message = $this->buildMessage($comment);
-        $res = Http::retry(3, 60)->connectTimeout(120)->timeout(60)->post("https://graph.facebook.com/v20.0/{$pageId}/messages?access_token={$accessToken}", $message);
-        if ($res->json('error')) {
-            if ($res->json('error.code') == 10900) {
-                \logger()->warning('Private message already sent for this comment.', ['comment_id' => $commentId]);
+    public function __construct(private Facebook $facebook) {}
 
-                return;
-            }
+    public function execute(Comment $comment): void
+    {
+        \logger()->info('Sending message to comment.', ['comment_id' => $comment->id]);
+
+        if ($comment->privateMessage()->exists()) {
+            \logger()->info('Private message already sent for this comment.', ['comment_id' => $comment->id]);
+
+            return;
         }
-        $message = PrivateMessage::create([
-            'comment_id' => $comment->id,
-            'page_id' => $pageId,
-            'recipient_id' => $res->json('recipient_id'),
-            'message_id' => $res->json('message_id'),
-            'message' => $message,
-        ]);
 
-        \logger()->info('Message sent successfully.', ['comment_id' => $commentId, 'message_id' => $message->id]);
-    }
+        if ($comment->is_from_page) {
+            \logger()->info('Comment is from the page itself, hence not sending DM.', ['comment_id' => $comment->id, 'post_id' => $comment->post_id]);
 
-    private function buildMessage(Comment $comment): array
-    {
-        /**
-         * @var \Illuminate\Database\Eloquent\Collection<int, \App\Models\Product> $products
-         */
-        $products = (new \App\Queries\ProductsInComment)($comment)
+            return;
+        }
+        $referencesInParent = false;
+        if ($comment->isReplyToPage() && $comment->messageContains('sold')) {
+            $referencesInParent = true;
+        }
+
+        $referencedProducts = (new \App\Queries\ProductsInComment)($referencesInParent ? $comment->parent() : $comment)
             ->limit(10)
             ->get();
 
+        if ($referencedProducts->isEmpty()) {
+            \logger()->info('Comment does not contain any products reference.', ['comment_id' => $comment->id, 'post_id' => $comment->post_id]);
+
+            return;
+        }
+        $this->sendPrivateMessage($comment, $this->buildMessage($comment, $referencedProducts));
+
+        if ($comment->messageContains('reserve')) {
+            $product = $referencedProducts->first();
+            event(new ReserveProductComment($comment, $product));
+        }
+
+    }
+
+    private function sendPrivateMessage(Comment $comment, array $message): void
+    {
+        $messageRes = $this->facebook->sendMessage($message);
+
+        $message = PrivateMessage::create([
+            'comment_id' => $comment->id,
+            'page_id' => $comment->getPageId(),
+            'recipient_id' => $messageRes['recipient_id'],
+            'message_id' => $messageRes['message_id'],
+            'message' => $message,
+        ]);
+
+        \logger()->info('Message sent successfully.', ['comment_id' => $comment->id, 'message_id' => $message->id]);
+    }
+
+    /**
+     * @param  \Illuminate\Database\Eloquent\Collection<int, \App\Models\Product>  $products
+     */
+    private function buildMessage(Comment $comment, Collection $products): array
+    {
         $websiteAddress = 'https://'.\config('services.shopify_store.name');
 
         return [

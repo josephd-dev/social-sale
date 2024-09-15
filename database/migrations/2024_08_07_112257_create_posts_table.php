@@ -17,7 +17,6 @@ return new class extends Migration
             $table->string('facebook_id')->unique();
             $table->foreignIdFor(User::class);
             $table->string('message')->nullable();
-            $table->string('link')->nullable();
             $table->boolean('is_live')->default(false);
             $table->string('post_type')->nullable();
             $table->timestamps();

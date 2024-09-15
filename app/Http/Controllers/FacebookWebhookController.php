@@ -30,7 +30,8 @@ class FacebookWebhookController extends Controller
     public function handle(Request $request)
     {
         $payload = $request->all();
-        logger()->info('Facebook webhook received', ['payload' => $payload]);
+        // logger()->info('Facebook webhook received.', ['payload' => $payload]);
+        logger()->info('Facebook webhook received.');
 
         if ($payload['object'] !== 'page') {
             return;
@@ -38,6 +39,7 @@ class FacebookWebhookController extends Controller
 
         foreach ($payload['entry'] as $entry) {
             if (isset($entry['messaging'])) {
+                // TODO > This needs explanation, about what this is.
                 foreach ($entry['messaging'] as $message) {
                     Comment::where('facebook_id', $message['comment_id'])->update(['post_type' => 'group_feed']);
                 }
@@ -48,6 +50,8 @@ class FacebookWebhookController extends Controller
                 $this->handleChange($change);
             }
         }
+
+        return 'ok';
     }
 
     protected function handleChange(array $change)
@@ -60,9 +64,9 @@ class FacebookWebhookController extends Controller
         };
 
         if ($handlerClass) {
-            logger()->info("Webhook received for $itemType");
-            $action = app($handlerClass);
-            $action->execute($change);
+            app($handlerClass)->execute($change);
+        } else {
+            \logger()->info('Unhandled webhook', ['type' => $itemType]);
         }
     }
 }

@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
+use App\Events\ReserveProductComment;
 use Illuminate\Support\Facades\Event;
-use App\Events\ReservedCommentDetected;
 use Illuminate\Support\ServiceProvider;
 use App\Listeners\ProcessReservedComment;
 use App\Handlers\CachePersistentDataHandler;
@@ -25,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Event::listen(
-            ReservedCommentDetected::class,
+            ReserveProductComment::class,
             ProcessReservedComment::class,
         );
     }

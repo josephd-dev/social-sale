@@ -55,7 +55,10 @@ export default function Show() {
                 </div>
             </Table.Td>
             <Table.Td>
-                <div className="max-w-md" title={element.comment}>
+                <div
+                    className="max-w-[200px] md:max-w-md"
+                    title={element.comment}
+                >
                     <Text truncate="end">{element.comment}</Text>
                 </div>
             </Table.Td>
@@ -78,7 +81,7 @@ export default function Show() {
 
     return (
         <div>
-            <div className="py-12">
+            <div className="py-12 px-2 md:px-5">
                 <div className="max-w-7xl mx-auto">
                     <Card withBorder shadow="sm" radius="md">
                         <Card.Section withBorder py="md" px="lg">

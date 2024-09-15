@@ -10,7 +10,7 @@ class CreateProductHandler
 
     public function handle(array $product): void
     {
-        logger()->info('Creating product', ['product' => $product]);
+        logger()->info('Creating product', ['product_id' => $product['id']]);
         $this->addProduct->execute($product);
     }
 }
