@@ -15,7 +15,7 @@ class FacebookStreamController extends Controller
 {
     public function getLiveStream()
     {
-        $latestLiveStream = Post::where('is_live', true)->where('post_type', 'live')->latest('created_at')->first();
+        $latestLiveStream = Post::where('is_live', true)->where('post_type', 'live')->with('comments')->latest('created_at')->first();
 
         return Inertia::render('LiveStreams/Show', [
             'current_live_streams' => $latestLiveStream,
