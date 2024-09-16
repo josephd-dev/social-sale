@@ -78,7 +78,12 @@ const Show = () => {
     }, []);
 
     useEffect(() => {
-        if (commentsEndRef.current) {
+        // scrollIntoView if commentsEndRef is already in the view
+        if (
+            commentsEndRef.current &&
+            commentsEndRef.current.getBoundingClientRect().top <
+                window.innerHeight
+        ) {
             commentsEndRef.current.scrollIntoView({
                 behavior: "smooth",
                 block: "nearest",
