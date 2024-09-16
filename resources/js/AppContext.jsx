@@ -65,9 +65,11 @@ export const AppProvider = ({ children }) => {
                     color: "green",
                 });
                 setMessage(message);
-                if (commentSubmitBtnRef?.current) {
-                    commentSubmitBtnRef.current.click();
-                }
+                setTimeout(() => {
+                    if (commentSubmitBtnRef?.current) {
+                        commentSubmitBtnRef.current.click();
+                    }
+                }, 400);
 
                 try {
                     await navigator.clipboard.writeText(message);
