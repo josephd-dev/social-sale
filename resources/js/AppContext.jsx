@@ -15,6 +15,7 @@ export const AppProvider = ({ children }) => {
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
     const abortControllerRef = useRef(null);
+    const commentSubmitBtnRef = useRef(null);
 
     useEffect(() => {
         const handleSearchProduct = (event) => {
@@ -64,6 +65,9 @@ export const AppProvider = ({ children }) => {
                     color: "green",
                 });
                 setMessage(message);
+                if (commentSubmitBtnRef?.current) {
+                    commentSubmitBtnRef.current.click();
+                }
 
                 try {
                     await navigator.clipboard.writeText(message);
@@ -103,7 +107,7 @@ export const AppProvider = ({ children }) => {
     const debouncedSearch = debounce((query) => searchProduct(query), 1500);
 
     return (
-        <AppContext.Provider value={{ message }}>
+        <AppContext.Provider value={{ message, commentSubmitBtnRef }}>
             {children}
         </AppContext.Provider>
     );

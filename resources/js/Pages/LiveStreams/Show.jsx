@@ -9,7 +9,7 @@ import debounce from "lodash.debounce";
 import { useAppContext } from "../../AppContext";
 
 const Show = () => {
-    const { message } = useAppContext();
+    const { message, commentSubmitBtnRef } = useAppContext();
     const [comments, setComments] = useState([]);
     const [newComment, setNewComment] = useState("");
     const [hasMore, setHasMore] = useState(true);
@@ -193,6 +193,7 @@ const Show = () => {
                             <Button
                                 type="submit"
                                 size="sm"
+                                ref={commentSubmitBtnRef}
                                 loading={sendMessageLoading}
                             >
                                 Send
