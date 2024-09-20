@@ -29,7 +29,7 @@ class SendMessage
             return;
         }
         $referencesInParent = false;
-        if ($comment->isReplyToPage() && $comment->messageContains('sold')) {
+        if ($comment->isReplyToPage() && ($comment->messageContains('sold') || $comment->messageContains('reserve'))) {
             $referencesInParent = true;
         }
 
