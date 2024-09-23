@@ -5,28 +5,22 @@ namespace App\Clients;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Client\PendingRequest;
-use JoelButcher\Facebook\Facades\Facebook as FacebookFacade;
 
 class Facebook
 {
     private string $version = 'v20.0';
 
+    private ?User $user;
+
     private PendingRequest $http;
 
-    private ?string $accessToken;
-
-    public function __construct(private User $user)
+    public function __construct()
     {
+        $this->user = User::first();
         $baseUrl = "https://graph.facebook.com/$this->version";
-        $this->accessToken = $this->user->facebook_page_token;
         $this->http = Http::withHeaders([
-            'Authorization' => "Bearer {$this->accessToken}",
+            'Authorization' => "Bearer {$this->user->facebook_page_token}",
         ])->connectTimeout(60)->timeout(60)->retry(3, 30)->throw()->baseUrl($baseUrl);
-    }
-
-    public function getAccessToken(): string
-    {
-        return FacebookFacade::getToken();
     }
 
     public function getUserFromToken(): array

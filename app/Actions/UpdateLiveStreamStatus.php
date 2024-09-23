@@ -12,8 +12,7 @@ class UpdateLiveStreamStatus
     {
         $livePosts = Post::where('is_live', true)->where('post_type', 'live')->get();
         foreach ($livePosts as $post) {
-            $user = $post->user;
-            $facebookClient = new Facebook($user);
+            $facebookClient = new Facebook;
             $postData = $facebookClient->getPostData($post->facebook_id);
             if (isset($postData['story']) && str_contains($postData['story'], 'was live')) {
                 $post->update(['is_live' => false]);

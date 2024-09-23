@@ -5,10 +5,11 @@ namespace App\Handlers;
 use App\Models\Product;
 use App\Actions\AddTags;
 use App\Clients\Shopify;
+use App\Actions\AddVariants;
 
 class UpdateProductHandler
 {
-    public function __construct(private Shopify $shopify, private AddTags $addTags) {}
+    public function __construct(private Shopify $shopify, private AddTags $addTags, private AddVariants $addVariants) {}
 
     public function handle(array $product): void
     {
@@ -44,6 +45,7 @@ class UpdateProductHandler
         ]);
         $localProduct->tags()->delete();
         $this->addTags->execute($localProduct, $product['tags']);
+        $this->addVariants->execute($localProduct, $product['variants']);
 
         logger()->info('Updated product', ['product_id' => $localProduct->id, 'shopify_id' => $productId]);
     }

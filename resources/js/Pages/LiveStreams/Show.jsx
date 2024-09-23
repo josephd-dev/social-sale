@@ -9,7 +9,7 @@ import debounce from "lodash.debounce";
 import { useAppContext } from "../../AppContext";
 
 const Show = () => {
-    const { message } = useAppContext();
+    const { message, commentSubmitBtnRef } = useAppContext();
     const [comments, setComments] = useState([]);
     const [newComment, setNewComment] = useState("");
     const [hasMore, setHasMore] = useState(true);
@@ -78,7 +78,12 @@ const Show = () => {
     }, []);
 
     useEffect(() => {
-        if (commentsEndRef.current) {
+        // scrollIntoView if commentsEndRef is already in the view
+        if (
+            commentsEndRef.current &&
+            commentsEndRef.current.getBoundingClientRect().top <
+                window.innerHeight
+        ) {
             commentsEndRef.current.scrollIntoView({
                 behavior: "smooth",
                 block: "nearest",
@@ -188,6 +193,7 @@ const Show = () => {
                             <Button
                                 type="submit"
                                 size="sm"
+                                ref={commentSubmitBtnRef}
                                 loading={sendMessageLoading}
                             >
                                 Send

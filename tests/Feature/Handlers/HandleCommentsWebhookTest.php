@@ -8,8 +8,8 @@ use App\Models\Comment;
 use App\Models\Product;
 use App\Actions\SendMessage;
 use App\Events\CommentPosted;
+use App\Events\ReserveProductComment;
 use Illuminate\Support\Facades\Event;
-use App\Events\ReservedCommentDetected;
 use App\Handlers\HandleCommentsWebhook;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -102,7 +102,7 @@ class HandleCommentsWebhookTest extends TestCase
         Event::assertDispatched(CommentPosted::class, function ($event) use ($comment) {
             return $event->comment->facebook_id === $comment->facebook_id;
         });
-        Event::assertNotDispatched(ReservedCommentDetected::class);
+        Event::assertNotDispatched(ReserveProductComment::class);
     }
 
     public function testCommentReplyToPageWithSold(): void
@@ -151,7 +151,7 @@ class HandleCommentsWebhookTest extends TestCase
         Event::assertDispatched(CommentPosted::class, function ($event) use ($comment) {
             return $event->comment->facebook_id === $comment->facebook_id;
         });
-        Event::assertNotDispatched(ReservedCommentDetected::class);
+        Event::assertNotDispatched(ReserveProductComment::class);
     }
 
     public function testCommentReferencingProductAndReserve(): void
@@ -197,7 +197,7 @@ class HandleCommentsWebhookTest extends TestCase
         $comment = Comment::where('facebook_id', 'comment123')->first();
 
         Event::assertDispatched(CommentPosted::class);
-        Event::assertDispatched(ReservedCommentDetected::class, function ($event) use ($comment, $product) {
+        Event::assertDispatched(ReserveProductComment::class, function ($event) use ($comment, $product) {
             return $event->comment->facebook_id === $comment->facebook_id &&
                    $event->product->id === $product->id;
         });
@@ -242,6 +242,6 @@ class HandleCommentsWebhookTest extends TestCase
         Event::assertDispatched(CommentPosted::class, function ($event) use ($comment) {
             return $event->comment->facebook_id === $comment->facebook_id;
         });
-        Event::assertNotDispatched(ReservedCommentDetected::class);
+        Event::assertNotDispatched(ReserveProductComment::class);
     }
 }

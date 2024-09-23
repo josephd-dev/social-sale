@@ -28,8 +28,6 @@ class CommentPosted implements ShouldBroadcast
      */
     public function broadcastOn(): array
     {
-        \logger()->info('Broadcasting comment is posted', ['post_id' => $this->comment->post_id]);
-
         return [
             new Channel(name: 'my-channel'),
         ];
