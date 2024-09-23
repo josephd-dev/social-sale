@@ -35,20 +35,27 @@ class HandleCommentsWebhook
             return;
         }
 
-        /** @var Comment */
-        $comment = Comment::updateOrCreate(
-            ['facebook_id' => $commentId],
-            [
-                'facebook_user_id' => $from['id'],
-                'commenter' => $from['name'],
-                'post_id' => $postId,
-                'parent_id' => $parentId,
-                'post_type' => $field,
-                'post_link' => $change['value']['post']['permalink_url'],
-                'message' => $change['value']['message'],
-                'facebook_created_at' => $change['value']['created_time'],
-                'is_from_page' => $isFromPage,
-            ]);
+        try {
+            /** @var Comment */
+            $comment = Comment::updateOrCreate(
+                ['facebook_id' => $commentId],
+                [
+                    'facebook_user_id' => $from['id'],
+                    'commenter' => $from['name'],
+                    'post_id' => $postId,
+                    'parent_id' => $parentId,
+                    'post_type' => $field,
+                    'post_link' => $change['value']['post']['permalink_url'],
+                    'message' => $change['value']['message'],
+                    'facebook_created_at' => $change['value']['created_time'],
+                    'is_from_page' => $isFromPage,
+                ]);
+        } catch (\Exception $e) {
+            \logger()->debug($e->getMessage());
+            \logger()->error('Error creating comment ', ['comment' => $change]);
+
+            return;
+        }
 
         CommentPosted::dispatch($comment);
     }
