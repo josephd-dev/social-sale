@@ -77,7 +77,7 @@ class FacebookStreamController extends Controller
         $query = Comment::query()->where('post_id', $post->facebook_id);
 
         if ($request->has('search')) {
-            $query->where('message', 'like', '%'.$request->input('search').'%');
+            $query->where('message', 'like', '%' . $request->input('search') . '%');
         }
 
         $comments = $query->select('id', 'commenter', 'facebook_created_at', 'post_type', 'post_link', 'facebook_id', 'message', 'created_at')->latest()->paginate();
@@ -107,7 +107,14 @@ class FacebookStreamController extends Controller
 
             $quantityMessage = $quantity > 10 ? '10+ left' : "$quantity left";
 
-            return response()->json(['message' => "Reply to this comment to purchase \"$productName\" \"$shortestTag\". Only $quantityMessage!"]);
+            return response()->json([
+                'message' => "Reply to this comment to purchase \"$productName\" \"$shortestTag\". Only $quantityMessage!",
+                'data' => [
+                    'productName' => $product,
+                    'shortestTag' => $shortestTag,
+                    'quantityMessage' => $quantityMessage,
+                ],
+            ]);
         } else {
             return response()->json(['message' => 'This product does not have any tags.']);
         }
