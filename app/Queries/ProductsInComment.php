@@ -17,8 +17,8 @@ class ProductsInComment
 
         return Product::query()
             ->whereHas('tags', function ($query) use ($message) {
-                $query->whereRaw('? LIKE CONCAT("%", name, "%")', [$message]);
+                $words = explode(' ', $message);
+                $query->whereIn('name', $words);
             });
-
     }
 }
