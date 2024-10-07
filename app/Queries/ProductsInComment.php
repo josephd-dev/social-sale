@@ -17,8 +17,8 @@ class ProductsInComment
 
         $found = Product::query()
             ->whereHas('tags', function ($query) use ($message) {
-                $words = explode(' ', $message);
-                info('words', $words);
+                $words = explode(' ', preg_quote($message));
+                info('words', [$words]);
                 $query->whereIn('name', $words);
             });
         info('found', $found);
