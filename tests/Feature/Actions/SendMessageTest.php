@@ -7,6 +7,7 @@ use Tests\TestCase;
 use App\Models\User;
 use App\Models\Comment;
 use App\Models\Product;
+use App\Clients\Facebook;
 use App\Actions\SendMessage;
 use App\Models\PrivateMessage;
 use Illuminate\Support\Facades\Http;
@@ -15,7 +16,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class SendMessageTest extends TestCase
 {
-    use RefreshDatabase, WithFaker;
+    // use RefreshDatabase, WithFaker;
 
     public function testSendMessageIfAlreadySentMessage(): void
     {
@@ -94,5 +95,25 @@ class SendMessageTest extends TestCase
 
         $this->assertDatabaseCount(PrivateMessage::class, 1);
         $this->assertDatabaseHas(PrivateMessage::class, ['message_id' => $fakeFacebookSendMessageRes['message_id']]);
+    }
+
+    public function testSendMessage()
+    {
+        $user = User::find(1);
+
+        $facebook = \app(Facebook::class);
+        $message = [
+            'recipient' => [
+                'id' => '27192479480342929',
+            ],
+            'messaging_type' => 'RESPONSE',
+            'message' => [
+                'text' => 'Third message Hello, world!',
+            ],
+        ];
+
+        $messageRes = $facebook->sendMessage($message);
+        dd($messageRes);
+        dd($user);
     }
 }

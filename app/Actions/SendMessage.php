@@ -26,7 +26,7 @@ class SendMessage
         if ($comment->is_from_page) {
             \logger()->info('Comment is from the page itself, hence not sending DM.', ['comment_id' => $comment->id, 'post_id' => $comment->post_id]);
 
-            return;
+            // return;
         }
         $referencesInParent = false;
         if ($comment->isReplyToPage() && ($comment->messageContains('sold') || $comment->messageContains('reserve'))) {
@@ -53,6 +53,7 @@ class SendMessage
 
     private function sendPrivateMessage(Comment $comment, array $message): void
     {
+        info($message);
         $messageRes = $this->facebook->sendMessage($message);
 
         $message = PrivateMessage::create([

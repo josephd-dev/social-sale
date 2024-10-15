@@ -6,6 +6,7 @@ use App\Clients\SmartCart;
 use App\Events\ReserveProductComment;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Http\Client\RequestException;
+use App\Actions\SendMessagesOfReserveProduct;
 
 class ProcessReservedComment implements ShouldQueue
 {
@@ -16,14 +17,19 @@ class ProcessReservedComment implements ShouldQueue
         $comment = $event->comment;
         $product = $event->product;
 
-        try {
-            $res = $this->smartCart->reserveProduct($comment->commenter, $product->shopify_id);
-            \logger()->info('Product reserved', ['comment' => $comment->id, 'product' => $product->id, 'response' => $res]);
+        // try {
+        $res = $this->smartCart->reserveProduct($comment->commenter, $product->shopify_id);
+        info($res);
+        $sendMessagesOfReserveProduct = app(SendMessagesOfReserveProduct::class, ['responseArray' => $res]);
+        $sendMessagesOfReserveProduct->execute($comment);
+        info('from reserve api');
 
-            return;
-        } catch (RequestException $e) {
-            \logger()->info('Failed to reserve product, user not found', ['comment' => $comment->id, 'product' => $product->id, 'res' => $e->response->body()]);
-        }
+        \logger()->info('Product reserved', ['comment' => $comment->id, 'product' => $product->id, 'response' => $res]);
+
+        //     return;
+        // } catch (RequestException $e) {
+        //     \logger()->info('Failed to reserve product, user not found', ['comment' => $comment->id, 'product' => $product->id, 'res' => $e->response->body()]);
+        // }
 
     }
 }

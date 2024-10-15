@@ -35,7 +35,7 @@ class Facebook
 
     public function subscribeWebhooks(): array
     {
-        return $this->http->post("/{$this->user->facebook_page_id}/subscribed_apps", ['subscribed_fields' => 'feed,group_feed'])->json();
+        return $this->http->post("/{$this->user->facebook_page_id}/subscribed_apps", ['subscribed_fields' => 'feed,group_feed,messages,message_reactions'])->json();
     }
 
     public function getLiveStreams(): array
