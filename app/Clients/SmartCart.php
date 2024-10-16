@@ -28,4 +28,14 @@ class SmartCart
 
         // return $this->http->post('/reserve-product', ['name' => $name, 'product_id' => $productId])->json();
     }
+
+    public function checkCustomerAuthorizeFromFacebook(string $name): array
+    {
+        return $this->http->get('https://cub-unified-namely.ngrok-free.app/api/check-user-facebook-authorize/'.$name.'')->json();
+
+        // return $result;
+        // \logger()->info('http', ['http' => $this->http]);
+
+        // return $this->http->post('/reserve-product', ['name' => $name, 'product_id' => $productId])->json();
+    }
 }

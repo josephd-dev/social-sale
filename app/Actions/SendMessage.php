@@ -44,9 +44,14 @@ class SendMessage
         }
         $this->sendPrivateMessage($comment, $this->buildMessage($comment, $referencedProducts));
 
+        $product = $referencedProducts->first();
         if ($comment->messageContains('reserve')) {
-            $product = $referencedProducts->first();
             event(new ReserveProductComment($comment, $product));
+
+        } else {
+            $sendProductReserveLinkIfUserAuthorize = app(SendProductReserveLinkIfUserAuthorize::class);
+            $sendProductReserveLinkIfUserAuthorize->execute($product, $comment);
+            info('User Not Use Reseve keywords');
         }
 
     }
