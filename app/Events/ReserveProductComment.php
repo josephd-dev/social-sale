@@ -15,5 +15,5 @@ class ReserveProductComment
     /**
      * Create a new event instance.
      */
-    public function __construct(public Comment $comment, public Product $product) {}
+    public function __construct(public Comment $comment, public Product $product, public bool $customerInteraction) {}
 }

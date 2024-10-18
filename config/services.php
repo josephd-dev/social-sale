@@ -44,6 +44,7 @@ return [
     ],
     'smart_cart' => [
         'base_url' => env('SMART_CART_URL'),
+        'facebook_authorize_url' => env('SMART_CART_AUTHORIZE_URL'),
     ],
 
 ];

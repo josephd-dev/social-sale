@@ -16,11 +16,12 @@ class ProcessReservedComment implements ShouldQueue
     {
         $comment = $event->comment;
         $product = $event->product;
+        $customerInteraction = $event->customerInteraction;
 
         // try {
         $res = $this->smartCart->reserveProduct($comment->commenter, $product->shopify_id);
         info($res);
-        $sendMessagesOfReserveProduct = app(SendMessagesOfReserveProduct::class, ['responseArray' => $res]);
+        $sendMessagesOfReserveProduct = app(SendMessagesOfReserveProduct::class, ['responseArray' => $res, 'product' => $product, 'customerInteraction' => $customerInteraction]);
         $sendMessagesOfReserveProduct->execute($comment);
         info('from reserve api');
 

@@ -42,11 +42,11 @@ class SendMessage
 
             return;
         }
-        $this->sendPrivateMessage($comment, $this->buildMessage($comment, $referencedProducts));
+        // $this->sendPrivateMessage($comment, $this->buildMessage($comment, $referencedProducts));
 
         $product = $referencedProducts->first();
         if ($comment->messageContains('reserve')) {
-            event(new ReserveProductComment($comment, $product));
+            event(new ReserveProductComment($comment, $product, false));
 
         } else {
             $sendProductReserveLinkIfUserAuthorize = app(SendProductReserveLinkIfUserAuthorize::class);
@@ -58,7 +58,6 @@ class SendMessage
 
     private function sendPrivateMessage(Comment $comment, array $message): void
     {
-        info($message);
         $messageRes = $this->facebook->sendMessage($message);
 
         $message = PrivateMessage::create([

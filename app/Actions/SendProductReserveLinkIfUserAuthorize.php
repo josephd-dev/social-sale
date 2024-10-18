@@ -22,7 +22,7 @@ class SendProductReserveLinkIfUserAuthorize
                 'message' => 'Do you want to reserve this product in your invoice',
             ];
 
-            $sendLinkInDMForReserveProduct = app(SendLinkInDMForReserveProduct::class, ['responseArray' => $responseArray]);
+            $sendLinkInDMForReserveProduct = app(SendLinkInDMForReserveProduct::class, ['responseArray' => $responseArray, 'product' => $product]);
             $sendLinkInDMForReserveProduct->execute($comment);
         }
     }

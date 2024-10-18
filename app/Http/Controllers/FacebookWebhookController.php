@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Comment;
+use App\Models\Product;
 use Illuminate\Http\Request;
 use App\Handlers\HandlePostWebhook;
+use App\Events\ReserveProductComment;
 use App\Handlers\HandleCommentsWebhook;
 
 class FacebookWebhookController extends Controller
@@ -32,8 +34,28 @@ class FacebookWebhookController extends Controller
         $payload = $request->all();
         logger()->info('Facebook webhook received.', ['payload' => $payload]);
         logger()->info('Facebook webhook received.');
+        info($payload);
 
         if ($payload['object'] !== 'page') {
+            return;
+        }
+
+        if (isset($payload['entry'][0]['messaging'][0]['postback'])) {
+            $postback = $payload['entry'][0]['messaging'][0]['postback'];
+            info($postback);
+            $buttonPayload = json_decode($postback['payload']);
+            if (! isset($buttonPayload->action)) {
+                return;
+            }
+
+            if ($buttonPayload->action === 'YES_ACTION') {
+
+                $comment = Comment::find($buttonPayload->commentId);
+                $product = Product::find($buttonPayload->productId);
+
+                event(new ReserveProductComment($comment, $product, true));
+            }
+
             return;
         }
 

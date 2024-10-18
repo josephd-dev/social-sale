@@ -3,12 +3,13 @@
 namespace App\Actions;
 
 use App\Models\Comment;
+use App\Models\Product;
 use App\Clients\Facebook;
 use App\Models\PrivateMessage;
 
 class SendMessagesOfReserveProduct
 {
-    public function __construct(private Facebook $facebook, private array $responseArray) {}
+    public function __construct(private Facebook $facebook, private array $responseArray, private Product $product, private bool $customerInteraction) {}
 
     public function execute(Comment $comment): void
     {
@@ -19,7 +20,6 @@ class SendMessagesOfReserveProduct
 
     private function sendPrivateMessage(Comment $comment, array $message): void
     {
-        info($message);
         $messageRes = $this->facebook->sendMessage($message);
         \logger()->info('Message resonse', ['response' => $messageRes]);
         $message = PrivateMessage::create([
@@ -38,7 +38,8 @@ class SendMessagesOfReserveProduct
         $websiteAddress = 'https://'.\config('services.shopify_store.name');
 
         $element = [
-            'title' => 'Product Reserve Status',
+            'title' => $this->product->name,
+            'image_url' => $this->product->image_url,
             'subtitle' => $this->responseArray['message'],
             'default_action' => [
                 'type' => 'web_url',
@@ -48,17 +49,24 @@ class SendMessagesOfReserveProduct
         ];
 
         if (isset($this->responseArray['data'])) {
+            $facebookAuthorizeUrl = config('services.smart_cart.facebook_authorize_url');
+            $variant = $this->product->variants()->first();
+            $authorizedLink = "{$facebookAuthorizeUrl}?name={$comment->commenter}&product={$this->product->shopify_id}&variant={$variant->shopify_id}";
             $element['buttons'] = [
                 [
                     'type' => 'web_url',
-                    'url' => $this->responseArray['data']['accountLink'],
+                    'url' => $authorizedLink,
                     'title' => 'Click Here',
                 ],
             ];
         }
+        $recipient = ['comment_id' => $comment->facebook_id];
+        if ($this->customerInteraction) {
+            $recipient = ['id' => $comment->facebook_user_id];
+        }
 
         return [
-            'recipient' => ['id' => $comment->facebook_user_id],
+            'recipient' => $recipient,
             'message' => [
                 'attachment' => [
                     'type' => 'template',
@@ -69,5 +77,6 @@ class SendMessagesOfReserveProduct
                 ],
             ],
         ];
+
     }
 }

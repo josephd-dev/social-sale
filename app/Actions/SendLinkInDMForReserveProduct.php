@@ -3,12 +3,13 @@
 namespace App\Actions;
 
 use App\Models\Comment;
+use App\Models\Product;
 use App\Clients\Facebook;
 use App\Models\PrivateMessage;
 
 class SendLinkInDMForReserveProduct
 {
-    public function __construct(private Facebook $facebook, private array $responseArray) {}
+    public function __construct(private Facebook $facebook, private array $responseArray, private Product $product) {}
 
     public function execute(Comment $comment): void
     {
@@ -38,7 +39,8 @@ class SendLinkInDMForReserveProduct
         $websiteAddress = 'https://'.\config('services.shopify_store.name');
 
         $element = [
-            'title' => 'Product Reserve Link',
+            'title' => $this->product->name,
+            'image_url' => $this->product->image_url,
             'subtitle' => $this->responseArray['message'],
             'default_action' => [
                 'type' => 'web_url',
@@ -47,18 +49,39 @@ class SendLinkInDMForReserveProduct
             ],
         ];
 
-        if (isset($this->responseArray['productReserveLink'])) {
-            $element['buttons'] = [
-                [
-                    'type' => 'web_url',
-                    'url' => $this->responseArray['productReserveLink'],
-                    'title' => 'Click Here',
-                ],
-            ];
-        }
+        // Add the "Yes" and "No" buttons
+        $element['buttons'] = [
+            [
+                'type' => 'postback',
+                'title' => 'Yes',
+                'payload' => json_encode([
+                    'action' => 'YES_ACTION',   // Action type
+                    'productId' => $this->product->id,  // Include productId
+                    'commentId' => $comment->id,  // Include commentId
+                ]),
+            ],
+            [
+                'type' => 'postback',
+                'title' => 'No',
+                'payload' => json_encode([
+                    'action' => 'NO_ACTION',    // Action type
+                    'productId' => $this->product->id,  // Include productId
+                    'commentId' => $comment->id,  // Include commentId
+                ]),
+            ],
+        ];
+
+        // If the product reserve link is available, add an additional "Click Here" button
+        // if (isset($this->responseArray['productReserveLink'])) {
+        //     $element['buttons'][] = [
+        //         'type' => 'web_url',
+        //         'url' => $this->responseArray['productReserveLink'],
+        //         'title' => 'Click Here',
+        //     ];
+        // }
 
         return [
-            'recipient' => ['id' => $comment->facebook_user_id],
+            'recipient' => ['comment_id' => $comment->facebook_id],
             'message' => [
                 'attachment' => [
                     'type' => 'template',
@@ -69,5 +92,6 @@ class SendLinkInDMForReserveProduct
                 ],
             ],
         ];
+
     }
 }
