@@ -2,7 +2,7 @@
 
 @setup
     $env = isset($env) ? $env : 'staging';
-    $repository = ($env == 'production') ? 'git@github.com:RobustAgency/social-sale.git' : 'git@github.com-repo-1:RobustAgency/social-sale.git';
+    $repository = ($env == 'production') ? 'git@github.com:RobustAgency/social-sale.git' : 'git@github.com-repo-4:RobustAgency/social-sale.git';
     $branch = $env == 'production' ? 'main' : 'staging';
     $app_dir = '/var/www/socialsale';
     $releases_dir = $app_dir . '/releases';
