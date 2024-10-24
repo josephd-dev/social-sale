@@ -36,7 +36,7 @@ class SendLinkInDMForReserveProduct
 
     private function buildMessage(Comment $comment): array
     {
-        $websiteAddress = 'https://'.\config('services.shopify_store.name');
+        $websiteAddress = 'https://'.\config('services.shopify_store.name').'/products/'.$this->product->handle;
 
         $element = [
             'title' => $this->product->name,
