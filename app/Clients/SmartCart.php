@@ -19,14 +19,11 @@ class SmartCart
 
     public function reserveProduct(string $name, int $productId): array
     {
-        // \info('stp[[insertProduct');
-        info($this->baseUrl);
-
         return Http::post("{$this->baseUrl}/api/reserve-product", ['name' => $name, 'product_id' => $productId])->json();
     }
 
     public function checkCustomerAuthorizeFromFacebook(string $name): array
     {
-        return $this->http->get("{$this->baseUrl}/api/check-user-facebook-authorize/".$name.'')->json();
+        return Http::get("{$this->baseUrl}/api/check-user-facebook-authorize/".$name.'')->json();
     }
 }
