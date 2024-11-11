@@ -7,7 +7,6 @@ use Tests\TestCase;
 use App\Models\User;
 use App\Models\Comment;
 use App\Models\Product;
-use App\Clients\Facebook;
 use App\Actions\SendMessage;
 use App\Models\PrivateMessage;
 use Illuminate\Support\Facades\Http;
@@ -16,7 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class SendMessageTest extends TestCase
 {
-    // use RefreshDatabase, WithFaker;
+    use RefreshDatabase, WithFaker;
 
     public function testSendMessageIfAlreadySentMessage(): void
     {
@@ -77,43 +76,5 @@ class SendMessageTest extends TestCase
 
         $this->assertDatabaseCount(PrivateMessage::class, 1);
         $this->assertDatabaseHas(PrivateMessage::class, ['message_id' => $fakeFacebookSendMessageRes['message_id']]);
-    }
-
-    public function testSendIndependentMessageWhichDoesNotContainTriggerWord(): void
-    {
-        User::factory()->create();
-        Product::factory()->count(5)->has(Tag::factory()->count($this->faker()->randomDigitNotZero()))->create();
-        $comment = Comment::factory()->create(['is_from_page' => false]);
-
-        $fakeFacebookSendMessageRes = ['recipient_id' => $this->faker()->randomNumber(4), 'message_id' => $this->faker()->randomNumber(4)];
-        Http::fake([
-            'graph.facebook.com/*' => Http::response($fakeFacebookSendMessageRes),
-        ]);
-
-        $sendMessageAction = \app(SendMessage::class);
-        $sendMessageAction->execute($comment);
-
-        $this->assertDatabaseCount(PrivateMessage::class, 1);
-        $this->assertDatabaseHas(PrivateMessage::class, ['message_id' => $fakeFacebookSendMessageRes['message_id']]);
-    }
-
-    public function testSendMessage()
-    {
-        $user = User::find(1);
-
-        $facebook = \app(Facebook::class);
-        $message = [
-            'recipient' => [
-                'id' => '27192479480342929',
-            ],
-            'messaging_type' => 'RESPONSE',
-            'message' => [
-                'text' => 'Third message Hello, world!',
-            ],
-        ];
-
-        $messageRes = $facebook->sendMessage($message);
-        dd($messageRes);
-        dd($user);
     }
 }

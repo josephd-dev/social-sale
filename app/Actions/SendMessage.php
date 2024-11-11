@@ -3,16 +3,10 @@
 namespace App\Actions;
 
 use App\Models\Comment;
-use App\Models\Product;
-use App\Clients\Facebook;
-use App\Models\PrivateMessage;
 use App\Events\ReserveProductComment;
-use Illuminate\Database\Eloquent\Collection;
 
 class SendMessage
 {
-    public function __construct(private Facebook $facebook) {}
-
     public function execute(Comment $comment): void
     {
         \logger()->info('Sending message to comment.', ['comment_id' => $comment->id]);
@@ -51,62 +45,7 @@ class SendMessage
         } else {
             $sendProductReserveLinkIfUserAuthorize = app(SendProductReserveLinkIfUserAuthorize::class);
             $sendProductReserveLinkIfUserAuthorize->execute($product, $comment);
-            info('User Not Use Reseve keywords');
         }
 
-    }
-
-    private function sendPrivateMessage(Comment $comment, array $message): void
-    {
-        $messageRes = $this->facebook->sendMessage($message);
-
-        $message = PrivateMessage::create([
-            'comment_id' => $comment->id,
-            'page_id' => $comment->getPageId(),
-            'recipient_id' => $messageRes['recipient_id'],
-            'message_id' => $messageRes['message_id'],
-            'message' => $message,
-        ]);
-
-        \logger()->info('Message sent successfully.', ['comment_id' => $comment->id, 'message_id' => $message->id]);
-    }
-
-    /**
-     * @param  \Illuminate\Database\Eloquent\Collection<int, \App\Models\Product>  $products
-     */
-    private function buildMessage(Comment $comment, Collection $products): array
-    {
-        $websiteAddress = 'https://'.\config('services.shopify_store.name');
-
-        return [
-            'recipient' => ['comment_id' => $comment->facebook_id],
-            'message' => [
-                'attachment' => [
-                    'type' => 'template',
-                    'payload' => [
-                        'template_type' => 'generic',
-                        'elements' => $products->map(function (Product $product) use ($websiteAddress) {
-                            return [
-                                'title' => $product->name,
-                                'image_url' => $product->image_url,
-                                'subtitle' => $product->short_description,
-                                'default_action' => [
-                                    'type' => 'web_url',
-                                    'url' => $websiteAddress,
-                                    'webview_height_ratio' => 'tall',
-                                ],
-                                'buttons' => [
-                                    [
-                                        'type' => 'web_url',
-                                        'url' => $websiteAddress.'/products/'.$product->handle,
-                                        'title' => 'Shop Now',
-                                    ],
-                                ],
-                            ];
-                        })->toArray(),
-                    ],
-                ],
-            ],
-        ];
     }
 }

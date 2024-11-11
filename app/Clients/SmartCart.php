@@ -3,12 +3,9 @@
 namespace App\Clients;
 
 use Illuminate\Support\Facades\Http;
-use Illuminate\Http\Client\PendingRequest;
 
 class SmartCart
 {
-    private PendingRequest $http;
-
     private string $baseUrl;
 
     public function __construct()
