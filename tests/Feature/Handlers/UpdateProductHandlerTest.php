@@ -28,6 +28,9 @@ class UpdateProductHandlerTest extends TestCase
             'title' => 'Updated Product',
             'handle' => 'updated-product',
             'tags' => 'tag1, trigger-new-tag',
+            'variants' => [
+                ['id' => 1, 'title' => 'Variant 1', 'sku' => 'V1'],
+            ],
             'images' => [
                 ['src' => 'https://example.com/new-image.jpg'],
             ],
