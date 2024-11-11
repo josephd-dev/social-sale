@@ -15,8 +15,7 @@ class SendProductReserveLinkIfUserAuthorize
 
     public function execute(Product $product, Comment $comment): void
     {
-        // $isUserAuthorized = $this->smartCart->checkCustomerAuthorizeFromFacebook($comment->commenter);
-        $isUserAuthorized = ['error' => true];
+        $isUserAuthorized = $this->smartCart->checkCustomerAuthorizeFromFacebook($comment->commenter);
         if (! $isUserAuthorized['error']) {
 
             $productReserveLink = $this->generateProductReserveLink($product->id, $comment->id, 'reserve-product');

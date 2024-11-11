@@ -36,7 +36,6 @@ class SendMessage
 
             return;
         }
-        // $this->sendPrivateMessage($comment, $this->buildMessage($comment, $referencedProducts));
 
         $product = $referencedProducts->first();
         if ($comment->messageContains('reserve')) {
