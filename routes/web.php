@@ -43,6 +43,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/facebook/subscribe-webhooks', [FacebookOAuthController::class, 'subscribeWebhooks'])->name('facebook.subscribeWebhooks');
 
     Route::get('/current-live-stream', [FacebookStreamController::class, 'getLiveStream'])->name('current-live-streams');
+    Route::get('/latest-comments', [FacebookStreamController::class, 'getLatestComments'])->name('latest-comments');
     Route::get('/show-post/comment/{post}', [FacebookStreamController::class, 'showPostWithComments']);
     Route::post('/post-comment/{post}', [FacebookStreamController::class, 'postComment']);
 

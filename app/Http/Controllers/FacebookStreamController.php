@@ -22,6 +22,17 @@ class FacebookStreamController extends Controller
         ]);
     }
 
+    public function getLatestComments()
+    {
+        $latestLiveStream = Post::where('is_live', true)->where('post_type', 'live')->with('comments')->latest('created_at')->first();
+
+        return response()->json([
+            'error' => false,
+            'message' => '',
+            'data' => $latestLiveStream,
+        ]);
+    }
+
     public function showPostWithComments(Post $post)
     {
         $comments = $post->comments()->with('privateMessage:comment_id')
