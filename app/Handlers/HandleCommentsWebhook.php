@@ -23,7 +23,7 @@ class HandleCommentsWebhook
         if ($verb === 'remove') {
             /** @var Comment */
             $comment = Comment::where('facebook_id', $commentId)->first();
-            if (! $comment) {
+            if ($comment == null) {
                 \logger()->info('Comment not found. ', ['comment_id' => $commentId]);
 
                 return;

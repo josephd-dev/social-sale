@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('post_link');
             $table->string('post_type');
             $table->mediumText('message');
-            $table->timestamp('facebook_created_at');
+            $table->timestamp('facebook_created_at', 3);
             $table->boolean('is_from_page')->default(false);
             $table->timestamps();
         });

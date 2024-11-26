@@ -20,9 +20,7 @@ class SendLinkInDMForReserveProduct
 
     private function sendPrivateMessage(Comment $comment, array $message): void
     {
-        info($message);
         $messageRes = $this->facebook->sendMessage($message);
-        \logger()->info('Message resonse', ['response' => $messageRes]);
         $message = PrivateMessage::create([
             'comment_id' => $comment->id,
             'page_id' => $comment->getPageId(),
