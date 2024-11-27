@@ -30,7 +30,7 @@ export default function Show() {
                     post_link: comment.post_link,
                     type: comment.post_type,
                     status: comment.private_message ? true : false,
-                    date: comment.created_at,
+                    date: comment.facebook_created_at,
                 });
             });
             setActivity(activity_array);
