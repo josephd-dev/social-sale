@@ -27,6 +27,83 @@ class Shopify
         return $this->http->get('/products/count.json')->json('count');
     }
 
+    public function getProduct(int $id): array
+    {
+        return $this->http->get("/products/{$id}.json")->json('product');
+    }
+
+    public function getAllProductsWithSeoDescription(): Iterator
+    {
+        $afterCursor = '';
+        $nextPage = true;
+        while ($nextPage) {
+            $query = "
+            {
+                products(first: 250 {$afterCursor}) {
+                    edges {
+                    node {
+                        id
+                        title
+                        handle
+                        tags
+                        variants(first: 5) {
+                            nodes {
+                                id
+                                title
+                                sku
+                                inventoryQuantity
+                            }
+                        }
+                        featuredMedia {
+                            preview {
+                                image {
+                                url
+                                }
+                            }
+                        }
+                        seo {
+                            description
+                        }
+                    }
+                    }
+                    pageInfo {
+                        hasNextPage
+                        endCursor
+                    }
+                }
+            }
+            ";
+
+            $response = $this->http->post('/graphql.json', [
+                'query' => $query,
+            ])->json('data.products');
+
+            $afterCursor = "after: \"{$response['pageInfo']['endCursor']}\"";
+            $nextPage = $response['pageInfo']['hasNextPage'];
+
+            foreach (\array_column($response['edges'], 'node') as $product) {
+                $cleanProduct = [
+                    'id' => (int) filter_var($product['id'], FILTER_SANITIZE_NUMBER_INT),
+                    'title' => $product['title'],
+                    'handle' => $product['handle'],
+                    'tags' => \implode(',', $product['tags']),
+                    'images' => [['src' => $product['featuredMedia']['preview']['image']['url'] ?? null]],
+                    'seoDescription' => $product['seo']['description'] ?? null,
+                    'variants' => array_map(function ($variant) {
+                        return [
+                            'id' => (int) filter_var($variant['id'], FILTER_SANITIZE_NUMBER_INT),
+                            'title' => $variant['title'],
+                            'sku' => $variant['sku'],
+                            'inventory_quantity' => $variant['inventoryQuantity'] ?? 0,
+                        ];
+                    }, $product['variants']['nodes']),
+                ];
+
+                yield $cleanProduct;
+            }
+        }
+    }
+
     public function getAllProducts(array $params = []): Iterator
     {
         $nextPage = true;

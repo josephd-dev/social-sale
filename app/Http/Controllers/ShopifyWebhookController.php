@@ -47,7 +47,6 @@ class ShopifyWebhookController extends Controller
             $action = app($handler);
             $action->handle($payload);
         }
-        \info('request handled', \compact('topic'));
 
         return \response('');
     }

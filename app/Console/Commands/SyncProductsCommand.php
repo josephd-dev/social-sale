@@ -29,7 +29,7 @@ class SyncProductsCommand extends Command
     {
         $this->output->title('Syncing products from Shopify to local database');
         $progressBar = $this->output->createProgressBar($shopify->productCount());
-
         $syncProducts->execute($progressBar);
+        $this->output->newLine();
     }
 }
