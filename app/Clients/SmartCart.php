@@ -3,25 +3,41 @@
 namespace App\Clients;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
 
 class SmartCart
 {
-    private string $baseUrl;
+    private PendingRequest $http;
 
     public function __construct()
     {
-        $this->baseUrl = config('services.smart_cart.base_url');
-
+        $this->http = Http::acceptJson()->connectTimeout(60)->timeout(60)->retry(3, 30)->throw()->baseUrl(self::baseUrl());
     }
 
-    public function reserveProduct(string $name, int $productId): array
+    protected static function baseUrl(): string
     {
-        return Http::post("{$this->baseUrl}/api/reserve-product", ['name' => $name, 'product_id' => $productId])->json();
+        return config('services.smart_cart.base_url').'/api';
     }
 
-    public function checkCustomerAuthorizeFromFacebook(string $name): array
+    public function customer(array $filter): ?array
     {
-        return Http::get("{$this->baseUrl}/api/check-user-facebook-authorize/".$name.'')->json();
+        try {
+            $response = $this->http->get('/customer', $filter);
+        } catch (RequestException $e) {
+            if ($e->response->notFound()) {
+                \logger()->debug('user not found', [\json_encode($e->response)]);
+
+                return null;
+            }
+        }
+
+        return $response->json('data');
+    }
+
+    public function reserveProduct(int $customerId, int $productId): array
+    {
+        return $this->http->post("/customer/{$customerId}/reserve-product", ['product_id' => $productId])->json();
     }
 
     public static function authorizationUrl(array $params): string

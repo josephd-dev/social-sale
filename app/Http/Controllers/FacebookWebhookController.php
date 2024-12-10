@@ -30,7 +30,7 @@ class FacebookWebhookController extends Controller
     public function handle(Request $request)
     {
         $payload = $request->all();
-        \logger()->info('Facebook webhook received');
+        \logger()->debug('Facebook webhook received');
 
         if ($payload['object'] !== 'page') {
             \logger()->debug('Object type is not page.', $payload);

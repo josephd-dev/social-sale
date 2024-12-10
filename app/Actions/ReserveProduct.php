@@ -12,8 +12,8 @@ class ReserveProduct
 
     public function execute(array $user, Product $product, Comment $comment): void
     {
-        // $this->smartCartClient->reserveProduct($user['name'], $product->shopify_id);
+        $response = $this->smartCartClient->reserveProduct($user['sc_id'], $product->shopify_id);
 
-        $this->sendReplyMessage->execute($user, 'Product reserved successfully.', $comment);
+        $this->sendReplyMessage->execute($user, $response['message'], $comment);
     }
 }

@@ -41,12 +41,12 @@ class CoordinateMessage
 
         $product = $referencedProducts->first();
         $commenter = $comment->commenter;
-        $isAuthorized = $this->smartCartClient->checkCustomerAuthorizeFromFacebook($commenter);
+        $customer = $this->smartCartClient->customer(['name' => $commenter]);
         $user = ['name' => $commenter, 'id' => $comment->facebook_id, 'type' => 'commenter'];
-        $isAuthorized = false;
-        if ($isAuthorized) {
 
+        if ($customer) {
             if ($comment->messageContains('reserve')) {
+                $user['sc_id'] = $customer['id'];
                 \app(ReserveProduct::class)->execute($user, $product, $comment);
             } else {
                 \app(PromptReserveProduct::class)->execute($user, $product, $comment);
