@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Comment;
-use App\Models\Product;
 use Illuminate\Http\Request;
 use App\Handlers\HandlePostWebhook;
-use App\Events\ReserveProductComment;
 use App\Handlers\HandleCommentsWebhook;
+use App\Handlers\Facebook\MessageHandler;
 
 class FacebookWebhookController extends Controller
 {
@@ -32,45 +30,32 @@ class FacebookWebhookController extends Controller
     public function handle(Request $request)
     {
         $payload = $request->all();
+        \logger()->info('Facebook webhook received');
 
         if ($payload['object'] !== 'page') {
-            return;
-        }
-
-        if (isset($payload['entry'][0]['messaging'][0]['postback'])) {
-            $postback = $payload['entry'][0]['messaging'][0]['postback'];
-            info($postback);
-            $buttonPayload = json_decode($postback['payload']);
-            if (! isset($buttonPayload->action)) {
-                return;
-            }
-
-            if ($buttonPayload->action === 'YES_ACTION') {
-
-                $comment = Comment::find($buttonPayload->commentId);
-                $product = Product::find($buttonPayload->productId);
-
-                event(new ReserveProductComment($comment, $product, true));
-            }
+            \logger()->debug('Object type is not page.', $payload);
 
             return;
         }
 
         foreach ($payload['entry'] as $entry) {
-            if (isset($entry['messaging'])) {
-                // TODO > This needs explanation, about what this is.
-                foreach ($entry['messaging'] as $message) {
-                    Comment::where('facebook_id', $message['comment_id'])->update(['post_type' => 'group_feed']);
-                }
-                break;
+            // FIXME: This needs explanation, about what this is.
+            // if (isset($entry['messaging'])) {
+            //     foreach ($entry['messaging'] as $message) {
+            //         Comment::where('facebook_id', $message['comment_id'])->update(['post_type' => 'group_feed']);
+            //     }
+            //     break;
+            // }
+            foreach ($entry['messaging'] ?? [] as $message) {
+                \app(MessageHandler::class)->handle($message);
             }
 
-            foreach ($entry['changes'] as $change) {
+            foreach ($entry['changes'] ?? [] as $change) {
                 $this->handleChange($change);
             }
         }
 
-        return 'ok';
+        return \response('OK');
     }
 
     protected function handleChange(array $change)

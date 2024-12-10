@@ -4,6 +4,7 @@ namespace App\Listeners;
 
 use App\Actions\SendMessage;
 use App\Events\CommentPosted;
+use App\Actions\CoordinateMessage;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 class SendMessageListener implements ShouldQueue
@@ -21,6 +22,6 @@ class SendMessageListener implements ShouldQueue
      */
     public function handle(CommentPosted $event): void
     {
-        $this->sendMessage->execute($event->comment);
+        \app(CoordinateMessage::class)->execute($event->comment);
     }
 }

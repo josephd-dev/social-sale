@@ -3,23 +3,26 @@
 namespace Tests\Feature\Clients;
 
 use Tests\TestCase;
-use App\Models\Comment;
 use App\Clients\Shopify;
-use App\Actions\SendMessage;
-use Illuminate\Support\Facades\Http;
-use JoelButcher\Facebook\Facades\Facebook;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class ShopifyTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testDryRun(): void
+    public function test_dry_run(): void
     {
-        $this->markTestSkipped("For testing only ...");
+        // $this->markTestSkipped("For testing only ...");
         /** @var Shopify */
         $client = \app(Shopify::class);
+        $product = $client->getProduct(7086038057006);
+        $hasValidVariant = \array_filter($product['variants'], fn ($variant) => ! empty($variant['sku'] ?? ''));
+        \dd(! $hasValidVariant);
+        // $products = $client->getAllProductsWithSeoDescription();
+        // // \dd($products);
+        // foreach ($products as $product) {
+        //     \dump($product);
+        // }
 
         // $registeredWebhooks = $client->webhookSubscriptions();
         // foreach (\App\Http\Controllers\ShopifyWebhookController::getWebhooks() as $webhook) {
@@ -36,6 +39,6 @@ class ShopifyTest extends TestCase
         // $descripionTag = $client->getProductMetafields(6921745268782, ['key' => 'descriptioas_tag']);
         // dd(reset($descripionTag), $descripionTag);
 
-        \dd("done");
+        \dd('done');
     }
 }

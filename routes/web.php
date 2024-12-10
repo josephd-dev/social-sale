@@ -6,7 +6,6 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CommentsController;
 use App\Http\Controllers\FacebookOAuthController;
 use App\Http\Controllers\FacebookStreamController;
-use App\Http\Controllers\ProductReserveController;
 
 Route::get('/', function () {
     $user = \App\Models\User::first();
@@ -32,7 +31,6 @@ Route::get('/authorized', function () {
 
 Route::get('/auth/facebook', [FacebookOAuthController::class, 'begin']);
 Route::get('/auth/facebook/callback', [FacebookOAuthController::class, 'callback']);
-Route::get('/reserve-product/{token}', [ProductReserveController::class, 'productReserve'])->name('reserve-product');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

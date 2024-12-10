@@ -3,10 +3,12 @@
 namespace App\Actions;
 
 use App\Models\Comment;
-use App\Events\ReserveProductComment;
+use App\Clients\SmartCart;
 
-class SendMessage
+class CoordinateMessage
 {
+    public function __construct(private SmartCart $smartCartClient) {}
+
     public function execute(Comment $comment): void
     {
         \logger()->info('Sending message to comment.', ['comment_id' => $comment->id]);
@@ -20,7 +22,7 @@ class SendMessage
         if ($comment->is_from_page) {
             \logger()->info('Comment is from the page itself, hence not sending DM.', ['comment_id' => $comment->id, 'post_id' => $comment->post_id]);
 
-            // return;
+            return;
         }
         $referencesInParent = false;
         if ($comment->isReplyToPage() && ($comment->messageContains('sold') || $comment->messageContains('reserve'))) {
@@ -38,13 +40,23 @@ class SendMessage
         }
 
         $product = $referencedProducts->first();
-        if ($comment->messageContains('reserve')) {
-            event(new ReserveProductComment($comment, $product, false));
+        $commenter = $comment->commenter;
+        $isAuthorized = $this->smartCartClient->checkCustomerAuthorizeFromFacebook($commenter);
+        $user = ['name' => $commenter, 'id' => $comment->facebook_id, 'type' => 'commenter'];
+        $isAuthorized = false;
+        if ($isAuthorized) {
 
+            if ($comment->messageContains('reserve')) {
+                \app(ReserveProduct::class)->execute($user, $product, $comment);
+            } else {
+                \app(PromptReserveProduct::class)->execute($user, $product, $comment);
+            }
         } else {
-            $sendProductReserveLinkIfUserAuthorize = app(SendProductReserveLinkIfUserAuthorize::class);
-            $sendProductReserveLinkIfUserAuthorize->execute($product, $comment);
+            if ($comment->messageContains('reserve')) {
+                \app(PromptAuthorizationAndReserveProduct::class)->execute($user, $product, $comment);
+            } else {
+                \app(ProductMessage::class)->execute($user, $product, $comment);
+            }
         }
-
     }
 }

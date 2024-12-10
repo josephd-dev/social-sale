@@ -23,4 +23,11 @@ class SmartCart
     {
         return Http::get("{$this->baseUrl}/api/check-user-facebook-authorize/".$name.'')->json();
     }
+
+    public static function authorizationUrl(array $params): string
+    {
+        $query = http_build_query($params);
+
+        return config('services.smart_cart.facebook_authorize_url')."?{$query}";
+    }
 }
