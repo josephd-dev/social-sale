@@ -24,9 +24,8 @@ class SmartCart
     {
         try {
             $response = $this->http->get('/customer', $filter);
-        } catch (RequestException $e) {
+        } catch (RequestException $e) { // @phpstan-ignore-line
             if ($e->response->notFound()) {
-                \logger()->debug('user not found', [\json_encode($e->response)]);
 
                 return null;
             }
