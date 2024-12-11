@@ -9,7 +9,10 @@ class CommentsController extends Controller
 {
     public function index()
     {
-        $comments = Comment::query()->with('privateMessage:comment_id')->select('id', 'commenter', 'post_type', 'post_link', 'facebook_id', 'parent_id', 'message', 'created_at')->latest()->paginate();
+        $comments = Comment::query()
+            ->with('privateMessage:comment_id')
+            ->select('id', 'commenter', 'post_type', 'post_link', 'facebook_id', 'parent_id', 'message', 'facebook_created_at')->orderBy('facebook_created_at', 'desc')
+            ->paginate();
 
         return Inertia::render('Activity/Show', [
             'comments' => $comments,

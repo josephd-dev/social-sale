@@ -19,7 +19,6 @@ class UpdateProductHandler
         $productContainTriggerTag = \is_int(\strpos($product['tags'], 'trigger-'));
 
         if ($localProduct == null) {
-            logger()->info('Adding new product which was not added before, as it contains trigger tag.', ['shopify_id' => $productId]);
             /** @var \App\Handlers\CreateProductHandler */
             $createProductHandler = app(CreateProductHandler::class);
             $createProductHandler->handle($product);

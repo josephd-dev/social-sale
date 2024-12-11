@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Comment;
 use Illuminate\Http\Request;
 use App\Handlers\HandlePostWebhook;
 use App\Handlers\HandleCommentsWebhook;
+use App\Handlers\Facebook\MessageHandler;
 
 class FacebookWebhookController extends Controller
 {
@@ -30,28 +30,32 @@ class FacebookWebhookController extends Controller
     public function handle(Request $request)
     {
         $payload = $request->all();
-        // logger()->info('Facebook webhook received.', ['payload' => $payload]);
-        logger()->info('Facebook webhook received.');
+        \logger()->debug('Facebook webhook received');
 
         if ($payload['object'] !== 'page') {
+            \logger()->debug('Object type is not page.', $payload);
+
             return;
         }
 
         foreach ($payload['entry'] as $entry) {
-            if (isset($entry['messaging'])) {
-                // TODO > This needs explanation, about what this is.
-                foreach ($entry['messaging'] as $message) {
-                    Comment::where('facebook_id', $message['comment_id'])->update(['post_type' => 'group_feed']);
-                }
-                break;
+            // FIXME: This needs explanation, about what this is.
+            // if (isset($entry['messaging'])) {
+            //     foreach ($entry['messaging'] as $message) {
+            //         Comment::where('facebook_id', $message['comment_id'])->update(['post_type' => 'group_feed']);
+            //     }
+            //     break;
+            // }
+            foreach ($entry['messaging'] ?? [] as $message) {
+                \app(MessageHandler::class)->handle($message);
             }
 
-            foreach ($entry['changes'] as $change) {
+            foreach ($entry['changes'] ?? [] as $change) {
                 $this->handleChange($change);
             }
         }
 
-        return 'ok';
+        return \response('OK');
     }
 
     protected function handleChange(array $change)

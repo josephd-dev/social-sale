@@ -12,16 +12,31 @@ const Show = () => {
     const { message, commentSubmitBtnRef } = useAppContext();
     const [comments, setComments] = useState([]);
     const [newComment, setNewComment] = useState("");
-    const [hasMore, setHasMore] = useState(true);
     const [sendMessageLoading, setSendMessageLoading] = useState(false);
+    const [hasMore, setHasMore] = useState(true);
     const commentsEndRef = useRef(null);
     const { props } = usePage();
     const currentLiveStreams = props.current_live_streams;
     const [isLive, setIsLive] = useState(false);
 
     useEffect(() => {
-        if (currentLiveStreams && currentLiveStreams.comments) {
-            setComments(currentLiveStreams.comments);
+        const fetchComments = async () => {
+            try {
+                const res = await axios.get(`/latest-comments`);
+                if (res.data && res.data.data && res.data.data.comments) {
+                    const fetchedComments = res.data.data.comments;
+                    setComments(fetchedComments);
+                }
+            } catch (error) {
+                console.log("Error fetching comments:", error);
+            }
+        };
+
+        if (currentLiveStreams && currentLiveStreams?.is_live) {
+            fetchComments();
+            const interval = setInterval(fetchComments, 5000);
+
+            return () => clearInterval(interval);
         }
     }, [currentLiveStreams]);
 
@@ -33,18 +48,19 @@ const Show = () => {
 
     useEffect(() => {
         const handleCommentPosted = debounce((event) => {
-            console.log(event);
-            setComments((prevComments) => [...prevComments, event.comment]);
+            setComments((prevComments) => {
+                const updatedComments = [...prevComments, event.comment];
+                return updatedComments;
+            });
         }, 100);
 
-        echo.channel(`my-channel`).listen(
+        echo.channel("my-channel").listen(
             ".comment.posted",
             handleCommentPosted
         );
 
         return () => {
-            console.log("Cleaning up comment posted listener");
-            echo.channel(`my-channel`).stopListening(
+            echo.channel("my-channel").stopListening(
                 ".comment.posted",
                 handleCommentPosted
             );
@@ -53,18 +69,16 @@ const Show = () => {
 
     useEffect(() => {
         const handleStreamUpdate = (event) => {
-            console.log(event.post.is_live);
-
             setIsLive(event.post.is_live);
         };
 
-        echo.channel(`live-stream`).listen(
+        echo.channel("live-stream").listen(
             ".stream.update",
             handleStreamUpdate
         );
 
         return () => {
-            echo.channel(`live-stream`).stopListening(
+            echo.channel("live-stream").stopListening(
                 ".stream.update",
                 handleStreamUpdate
             );
@@ -72,13 +86,15 @@ const Show = () => {
     }, []);
 
     useEffect(() => {
+        console.log(currentLiveStreams);
+
         if (currentLiveStreams) {
             setIsLive(currentLiveStreams?.is_live);
+            setComments(currentLiveStreams?.comments);
         }
     }, []);
 
     useEffect(() => {
-        // scrollIntoView if commentsEndRef is already in the view
         if (
             commentsEndRef.current &&
             commentsEndRef.current.getBoundingClientRect().top <
@@ -91,14 +107,6 @@ const Show = () => {
             });
         }
     }, [comments]);
-
-    const loadMoreComments = async () => {};
-
-    const handleScroll = (e) => {
-        if (e.target.scrollTop === 0 && hasMore) {
-            loadMoreComments();
-        }
-    };
 
     const handleAddComment = async (e) => {
         e.preventDefault();
@@ -131,6 +139,16 @@ const Show = () => {
         }
     };
 
+    // const loadMoreComments = async () => {
+    //     // Future implementation for loading more comments if necessary
+    // };
+
+    // const handleScroll = (e) => {
+    //     if (e.target.scrollTop === 0 && hasMore) {
+    //         loadMoreComments();
+    //     }
+    // };
+
     return (
         <>
             {isLive ? (
@@ -143,7 +161,7 @@ const Show = () => {
                         className="w-full"
                     >
                         <Card.Section withBorder py="md" px="lg" mb={16}>
-                            <div className="flex justify-between items-center ">
+                            <div className="flex justify-between items-center">
                                 <div className="flex flex-row items-center gap-4">
                                     <h2 className="text-xl font-bold">
                                         Live Stream
@@ -153,13 +171,13 @@ const Show = () => {
                             </div>
                         </Card.Section>
                         <div
-                            onScroll={handleScroll}
+                            // onScroll={handleScroll}
                             className="flex-1 justify-end overflow-y-auto mb-4 space-y-2"
                             style={{ minHeight: "400px", maxHeight: "500px" }}
                         >
                             {comments.map((comment) => (
                                 <div
-                                    key={comment.created_at}
+                                    key={comment.id}
                                     className="p-2 border rounded bg-gray-100 flex justify-between items-end"
                                 >
                                     <div>
@@ -172,7 +190,7 @@ const Show = () => {
                                     </div>
                                     <div className="text-xs text-gray-500">
                                         {new Date(
-                                            comment.created_at
+                                            comment.facebook_created_at
                                         ).toLocaleString()}
                                     </div>
                                 </div>

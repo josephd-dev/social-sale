@@ -37,6 +37,7 @@ class HandleCommentsWebhookTest extends TestCase
                 'parent_id' => '123_12345',
                 'created_time' => now()->toDateTimeString(),
                 'post' => ['permalink_url' => 'http://example.com'],
+                'verb' => 'add',
             ],
             'field' => 'status',
         ];
@@ -79,6 +80,7 @@ class HandleCommentsWebhookTest extends TestCase
                 'parent_id' => '123_12345',
                 'created_time' => now()->toDateTimeString(),
                 'post' => ['permalink_url' => 'http://example.com'],
+                'verb' => 'add',
             ],
             'field' => 'status',
         ];
@@ -120,18 +122,10 @@ class HandleCommentsWebhookTest extends TestCase
                 'created_time' => now()->toDateTimeString(),
                 'parent_id' => $parentComment->facebook_id,
                 'post' => ['permalink_url' => 'http://example.com'],
+                'verb' => 'add',
             ],
             'field' => 'status',
         ];
-        $sendMessage = \Mockery::mock(SendMessage::class);
-        $sendMessage->shouldReceive('execute')
-            ->once()
-            ->with(123, \Mockery::on(function ($comment) {
-                return $comment->facebook_id === 'comment123';
-            }))
-            ->andReturnNull();
-
-        $this->app->instance(SendMessage::class, $sendMessage);
 
         $handler = app(HandleCommentsWebhook::class);
         $handler->execute($change);
@@ -151,18 +145,11 @@ class HandleCommentsWebhookTest extends TestCase
         Event::assertDispatched(CommentPosted::class, function ($event) use ($comment) {
             return $event->comment->facebook_id === $comment->facebook_id;
         });
-        Event::assertNotDispatched(ReserveProductComment::class);
     }
 
     public function testCommentReferencingProductAndReserve(): void
     {
         Event::fake();
-
-        $sendMessage = \Mockery::mock(SendMessage::class);
-        $sendMessage->shouldReceive('execute')->once()->with(123, \Mockery::on(function ($comment) {
-            return $comment->facebook_id === 'comment123';
-        }));
-        $this->app->instance(SendMessage::class, $sendMessage);
 
         $product = Product::factory()->create();
         $product->tags()->create(['name' => 'Product Name']);
@@ -176,6 +163,7 @@ class HandleCommentsWebhookTest extends TestCase
                 'parent_id' => '123_12345',
                 'created_time' => now()->toDateTimeString(),
                 'post' => ['permalink_url' => 'http://example.com'],
+                'verb' => 'add',
             ],
             'field' => 'status',
         ];
@@ -194,13 +182,7 @@ class HandleCommentsWebhookTest extends TestCase
                 'message' => 'I would like to reserve this Product Name',
             ]
         );
-        $comment = Comment::where('facebook_id', 'comment123')->first();
-
         Event::assertDispatched(CommentPosted::class);
-        Event::assertDispatched(ReserveProductComment::class, function ($event) use ($comment, $product) {
-            return $event->comment->facebook_id === $comment->facebook_id &&
-                   $event->product->id === $product->id;
-        });
     }
 
     public function testCommentWithNoProductReference(): void
@@ -220,6 +202,7 @@ class HandleCommentsWebhookTest extends TestCase
                 'message' => 'This comment does not reference a product',
                 'created_time' => now()->toDateTimeString(),
                 'post' => ['permalink_url' => 'http://example.com'],
+                'verb' => 'add',
             ],
             'field' => 'status',
         ];

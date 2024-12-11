@@ -3,11 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Clients\Facebook;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
-use JoelButcher\Facebook\Facades\Facebook;
-use App\Clients\Facebook as ClientsFacebook;
 
 class FacebookOAuthController extends Controller
 {
@@ -17,19 +16,7 @@ class FacebookOAuthController extends Controller
         $user = Auth::user();
         Session::put('auth_user', $user);
 
-        $scopes = [
-            'pages_show_list',
-            'pages_messaging',
-            'pages_manage_metadata ',
-            'pages_read_engagement',
-            'pages_read_user_content',
-            'pages_manage_posts',
-            'pages_manage_engagement',
-        ];
-
-        $loginUrl = Facebook::getRedirect(\secure_url('/auth/facebook/callback'), $scopes);
-
-        return redirect($loginUrl);
+        return redirect(Facebook::oauthBeginUrl(\secure_url('/auth/facebook/callback')));
     }
 
     public function callback(Request $request)
@@ -37,33 +24,27 @@ class FacebookOAuthController extends Controller
         /** @var User $user */
         $user = Session::get('auth_user');
 
-        $facebookClient = new ClientsFacebook($user);
-        $accessToken = $facebookClient->getAccessToken();
+        $accessToken = Facebook::getAccessToken($request->code, \secure_url('/auth/facebook/callback'));
+
         $user->update([
             'facebook_user_token' => $accessToken,
         ]);
+        $facebookClient = new Facebook;
         $facebookUser = $facebookClient->getUserFromToken();
         $authorizedPages = $facebookClient->getAuthorizedPages();
-        // $existingUser = User::where('facebook_user_id', $facebookUser['id'])->first();
-        // if ($existingUser) {
-        //     return redirect('/dashboard')->with('warning', 'Facebook account is already linked.');
-        // }
 
         $user->update([
             'facebook_user_id' => $facebookUser['id'],
             'facebook_page_token' => data_get($authorizedPages, 'data.0.access_token'),
             'facebook_page_id' => data_get($authorizedPages, 'data.0.id'),
         ]);
-        logger('user data updated successfully from facebook');
+        logger('User data updated successfully from facebook');
 
         return redirect('/facebook/subscribe-webhooks')->with('success', 'Facebook account linked successfully.');
     }
 
-    public function subscribeWebhooks()
+    public function subscribeWebhooks(Facebook $facebookClient)
     {
-        /** @var User $user */
-        $user = Auth::user();
-        $facebookClient = new ClientsFacebook($user);
         $facebookClient->subscribeWebhooks();
 
         return redirect('/');

@@ -11,8 +11,7 @@ class SyncProducts
 
     public function execute(?ProgressBar $progressBar = null): void
     {
-        logger()->info('Start syncing shopify products...');
-        $products = $this->shopify->getAllProducts(['fields' => 'id,title,handle,tags,images,variants']);
+        $products = $this->shopify->getAllProductsWithSeoDescription();
         foreach ($products as $product) {
             $progressBar?->advance();
             $this->addProduct->execute($product);

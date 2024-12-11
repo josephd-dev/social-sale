@@ -13,7 +13,7 @@ class Product extends Model
     protected $fillable = ['shopify_id', 'name', 'handle', 'image_url', 'short_description'];
 
     /**
-     * @return HasMany<Tag>
+     * @return HasMany<Tag, $this>
      */
     public function tags(): HasMany
     {
@@ -21,10 +21,15 @@ class Product extends Model
     }
 
     /**
-     * @return HasMany<Variant>
+     * @return HasMany<Variant, $this>
      */
     public function variants(): HasMany
     {
         return $this->hasMany(Variant::class);
+    }
+
+    public function storeUrl(): string
+    {
+        return 'https://'.\config('services.shopify_store.name').'/products/'.$this->handle;
     }
 }
