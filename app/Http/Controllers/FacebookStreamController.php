@@ -8,7 +8,6 @@ use App\Models\Comment;
 use App\Models\Variant;
 use App\Clients\Facebook;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
 class FacebookStreamController extends Controller
@@ -46,7 +45,7 @@ class FacebookStreamController extends Controller
         ]);
     }
 
-    public function postComment(Request $request, Post $post)
+    public function postComment(Request $request, Post $post, Facebook $facebookClient)
     {
         $validator = Validator::make($request->all(), [
             'message' => 'nullable|string',
@@ -61,15 +60,13 @@ class FacebookStreamController extends Controller
                 $validator->errors()->add('message', 'At least one of message or attachment fields is required.');
             }
         })->validate();
-        /** @var \App\Models\User $user */
-        $user = Auth::user();
+
         $post_id = $post->facebook_id;
         $data = $request->only(['message', 'attachment_id', 'attachment_share_url', 'attachment_url']);
         if ($request->hasFile('source')) {
             $data['source'] = $request->file('source');
         }
 
-        $facebookClient = new Facebook($user);
         $response = $facebookClient->postComment($post_id, $data);
 
         return response()->json($response);
@@ -77,7 +74,7 @@ class FacebookStreamController extends Controller
 
     public function getPastStreams()
     {
-        $pastStreams = Post::where('is_live', false)->where('post_type', 'live')->with('comments')->latest('created_at')->paginate(10);
+        $pastStreams = Post::where('is_live', false)->where('post_type', 'live')->latest('created_at')->paginate(10);
 
         return Inertia::render('PastStreams/Show', [
             'past-streams' => $pastStreams,
