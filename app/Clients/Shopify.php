@@ -27,11 +27,6 @@ class Shopify
         return $this->http->get('/products/count.json')->json('count');
     }
 
-    public function getProduct(int $id): array
-    {
-        return $this->http->get("/products/{$id}.json")->json('product');
-    }
-
     public function getAllProductsWithSeoDescription(): Iterator
     {
         $afterCursor = '';
@@ -104,28 +99,29 @@ class Shopify
         }
     }
 
-    public function getAllProducts(array $params = []): Iterator
+    public function getProductByVariantSku(string $sku): ?array
     {
-        $nextPage = true;
-        unset($params['page_info']);
-        $params = \array_merge($params, ['limit' => 250, 'active' => true]);
-        while ($nextPage) {
-            \is_string($nextPage) ? $params['page_info'] = $nextPage : null;
-            // @phpstan-ignore ternary.alwaysTrue
-            $res = $this->http->get('/products.json'.($params ? '?'.\http_build_query($params) : ''));
-
-            $products = $res->json()['products'];
-            if (empty($products)) {
-                return;
+        $query = <<<Query
+        {
+            productVariants(first: 1, query: "sku:$sku") {
+                nodes {
+                    product {
+                        title
+                        tags
+                    }
+                    inventoryQuantity
+                }
             }
-
-            foreach ($products as $product) {
-                yield $product;
-            }
-
-            $pagination = $this->parsePaginationLinks($res->header('Link'));
-            $nextPage = $pagination['next'] ?? false;
         }
+        Query;
+
+        $response = $this->http->post('/graphql.json', ['query' => $query])->json('data.productVariants.nodes');
+        if (! $response) {
+            return null;
+        }
+        $data = $response[0];
+
+        return $data['product'] + ['variant' => ['inventoryQuantity' => $data['inventoryQuantity']]];
 
     }
 
