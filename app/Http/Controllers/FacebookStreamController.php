@@ -85,7 +85,7 @@ class FacebookStreamController extends Controller
         $query = Comment::query()->where('post_id', $post->facebook_id);
 
         if ($request->has('search')) {
-            $query->where('message', 'like', '%'.$request->input('search').'%');
+            $query->where('message', 'like', '%' . $request->input('search') . '%');
         }
 
         $comments = $query
@@ -96,5 +96,38 @@ class FacebookStreamController extends Controller
         return response()->json([
             'comments' => $comments,
         ]);
+    }
+
+    public function searchProducts(Request $request)
+    {
+        $request->validate([
+            'sku' => 'required|string',
+        ]);
+        $sku = $request->input('sku');
+
+        $variant = Variant::where('sku', $sku)->first();
+        if (! $variant) {
+            return response()->json(['message' => 'No product found with this SKU.'], 404);
+        }
+        $product = $variant->product;
+        if ($product->tags()->exists()) {
+            $tags = $product->tags()->pluck('name');
+            $shortestTag = $tags->sortBy('strlen')->first();
+            $productName = $product->name;
+            $quantity = $variant->quantity;
+
+            $quantityMessage = $quantity > 10 ? '10+ left' : "$quantity left";
+
+            return response()->json([
+                'message' => "Reply to this comment to purchase \"$productName\" \"$shortestTag\". Only $quantityMessage!",
+                'data' => [
+                    'productName' => $product,
+                    'shortestTag' => $shortestTag,
+                    'quantityMessage' => $quantityMessage,
+                ],
+            ]);
+        } else {
+            return response()->json(['message' => 'This product does not have any tags.']);
+        }
     }
 }

@@ -23,16 +23,11 @@ class AddTags
                 continue;
             }
 
-            $tagName = \trim(\substr($tag, 8));
-            if (empty($tagName)) {
-                continue;
-            }
-
             $tagAttrs = [
                 'name' => $tagName,
                 'product_id' => $product->id,
             ];
-            Tag::where($tagAttrs)->firstOr(fn () => Tag::create($tagAttrs));
+            Tag::where($tagAttrs)->firstOr(fn() => Tag::create($tagAttrs));
         }
     }
 }

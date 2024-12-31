@@ -51,7 +51,7 @@ export const AppProvider = ({ children }) => {
                 signal: controller.signal,
             });
 
-            const { message } = res.data;
+            const { message, data } = res.data;
 
             if (message === "This product does not have any tags.") {
                 notifications.show({
@@ -60,14 +60,21 @@ export const AppProvider = ({ children }) => {
                     color: "yellow",
                 });
             } else {
+                if (data?.shortestTag) {
+                    notifications.show({
+                        title: "Tag: " + data.shortestTag,
+                        position: "top-center",
+                    });
+                }
                 notifications.show({
-                    title: "Product SKU Found!",
+                    title: "Product SKU Found! It has been copied to clipboard.",
                     color: "green",
                 });
                 setMessage(message);
                 setTimeout(() => {
                     if (commentSubmitBtnRef?.current) {
                         commentSubmitBtnRef.current.click();
+                        document.getElementById("searchQuery")?.focus();
                     }
                 }, 400);
 
