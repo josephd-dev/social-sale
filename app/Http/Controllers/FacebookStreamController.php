@@ -7,7 +7,6 @@ use Inertia\Inertia;
 use App\Models\Comment;
 use App\Clients\Facebook;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
 class FacebookStreamController extends Controller
@@ -60,8 +59,7 @@ class FacebookStreamController extends Controller
                 $validator->errors()->add('message', 'At least one of message or attachment fields is required.');
             }
         })->validate();
-        /** @var \App\Models\User $user */
-        $user = Auth::user();
+
         $post_id = $post->facebook_id;
         $data = $request->only(['message', 'attachment_id', 'attachment_share_url', 'attachment_url']);
         if ($request->hasFile('source')) {
@@ -75,7 +73,7 @@ class FacebookStreamController extends Controller
 
     public function getPastStreams()
     {
-        $pastStreams = Post::where('is_live', false)->where('post_type', 'live')->with('comments')->latest('created_at')->paginate(10);
+        $pastStreams = Post::where('is_live', false)->where('post_type', 'live')->latest('created_at')->paginate(10);
 
         return Inertia::render('PastStreams/Show', [
             'past-streams' => $pastStreams,
