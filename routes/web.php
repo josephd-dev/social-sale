@@ -2,6 +2,7 @@
 
 use App\Clients\Shopify;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CommentsController;
 use App\Http\Controllers\FacebookOAuthController;
@@ -48,7 +49,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/past-streams', [FacebookStreamController::class, 'getPastStreams'])->name('past-streams');
     Route::get('/search-comments/{post}', [FacebookStreamController::class, 'searchComments']);
 
-    Route::get('/search-product', [FacebookStreamController::class, 'searchProducts']);
+    Route::get('/search-product', [ProductController::class, 'searchProducts']);
 });
 
 Route::get('/shopify/subscribe-webhooks', function (Shopify $shopify) {
