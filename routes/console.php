@@ -11,9 +11,11 @@ Schedule::call(function (UpdateLiveStreamStatus $updateLiveStreamStatus) {
 
 Schedule::call(function () {
     $date = Carbon::now()->subDays(30);
-    Comment::where('created_at', '<', $date)->chunkById(100, function ($comments) {
+    Comment::whereHas('post', function ($query) {
+        $query->where('post_type', '!=', 'live');
+    })->where('facebook_created_at', '<', $date)->chunk(100, function ($comments) {
         foreach ($comments as $comment) {
             $comment->delete();
         }
     });
-})->everyMinute()->name('delete-old-activity-logs');
+})->daily()->name('delete-old-comments');

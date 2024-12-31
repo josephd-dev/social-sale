@@ -32,7 +32,7 @@ class Comment extends Model
      */
     public function post(): BelongsTo
     {
-        return $this->belongsTo(Post::class);
+        return $this->belongsTo(Post::class, 'post_id', 'facebook_id');
     }
 
     public function getCleanMessageContent(): string
