@@ -1,0 +1,87 @@
+<?php
+
+namespace Tests\Feature;
+
+use Tests\TestCase;
+use App\Models\User;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+class ProductControllerTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_search_product_by_sku(): void
+    {
+        Http::fake([
+            'https://*.myshopify.com/admin/api/*' => Http::response([
+                'data' => [
+                    'productVariants' => [
+                        'nodes' => [
+                            [
+                                'product' => [
+                                    'title' => 'Test Product',
+                                    'tags' => ['Tag102', 'Tag2'],
+                                ],
+                                'inventoryQuantity' => 15,
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/search-product?sku=TESTSKU123');
+
+        $response->json('message');
+        $this->assertStringContainsString('Test Product', $response->json('message'));
+        $this->assertStringContainsString('Tag2', $response->json('message'));
+    }
+
+    public function test_search_product_by_sku_not_found(): void
+    {
+        Http::fake([
+            'https://*.myshopify.com/admin/api/*' => Http::response([
+                'data' => [
+                    'productVariants' => [
+                        'nodes' => [],
+                    ],
+                ],
+            ], 200),
+        ]);
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/search-product?sku=INVALIDSKU');
+
+        $response->assertNotFound();
+        $this->assertStringContainsString('No product found', $response->json('message'));
+    }
+
+    public function test_search_product_by_sku_tag_not_found(): void
+    {
+        Http::fake([
+            'https://*.myshopify.com/admin/api/*' => Http::response([
+                'data' => [
+                    'productVariants' => [
+                        'nodes' => [
+                            [
+                                'product' => [
+                                    'title' => 'Test Product',
+                                    'tags' => [],
+                                ],
+                                'inventoryQuantity' => 15,
+                            ],
+                        ],
+                    ],
+                ],
+            ], 200),
+        ]);
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/search-product?sku=TESTSKU123');
+
+        $response->assertOk();
+        $this->assertStringContainsString('does not have any tags', $response->json('message'));
+    }
+}
