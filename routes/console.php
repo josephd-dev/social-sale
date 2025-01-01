@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schedule;
 
 Schedule::call(function (UpdateLiveStreamStatus $updateLiveStreamStatus) {
     $updateLiveStreamStatus->execute();
-})->everyMinute()->name('update-live-stream-status');
+})->everyFiveSeconds()->name('update-live-stream-status');
 
 Schedule::call(function () {
     $date = Carbon::now()->subDays(30);
