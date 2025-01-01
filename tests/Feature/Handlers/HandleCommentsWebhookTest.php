@@ -6,9 +6,8 @@ use Tests\TestCase;
 use App\Models\User;
 use App\Models\Comment;
 use App\Models\Product;
-use App\Actions\SendMessage;
 use App\Events\CommentPosted;
-use App\Events\ReserveProductComment;
+use App\Actions\CoordinateMessage;
 use Illuminate\Support\Facades\Event;
 use App\Handlers\HandleCommentsWebhook;
 use Illuminate\Foundation\Testing\WithFaker;
@@ -24,9 +23,9 @@ class HandleCommentsWebhookTest extends TestCase
     public function testHandleNewComment(): void
     {
         Event::fake();
-        $sendMessage = \Mockery::mock(SendMessage::class);
+        $sendMessage = \Mockery::mock(CoordinateMessage::class);
         $sendMessage->shouldReceive('execute')->never();
-        $this->app->instance(SendMessage::class, $sendMessage);
+        $this->app->instance(CoordinateMessage::class, $sendMessage);
 
         $change = [
             'value' => [
@@ -67,9 +66,9 @@ class HandleCommentsWebhookTest extends TestCase
     {
         Event::fake();
 
-        $sendMessage = \Mockery::mock(SendMessage::class);
+        $sendMessage = \Mockery::mock(CoordinateMessage::class);
         $sendMessage->shouldReceive('execute')->never();
-        $this->app->instance(SendMessage::class, $sendMessage);
+        $this->app->instance(CoordinateMessage::class, $sendMessage);
 
         $change = [
             'value' => [
@@ -104,7 +103,6 @@ class HandleCommentsWebhookTest extends TestCase
         Event::assertDispatched(CommentPosted::class, function ($event) use ($comment) {
             return $event->comment->facebook_id === $comment->facebook_id;
         });
-        Event::assertNotDispatched(ReserveProductComment::class);
     }
 
     public function testCommentReplyToPageWithSold(): void
@@ -189,9 +187,9 @@ class HandleCommentsWebhookTest extends TestCase
     {
         Event::fake();
 
-        $sendMessage = \Mockery::mock(SendMessage::class);
+        $sendMessage = \Mockery::mock(CoordinateMessage::class);
         $sendMessage->shouldReceive('execute')->never();
-        $this->app->instance(SendMessage::class, $sendMessage);
+        $this->app->instance(CoordinateMessage::class, $sendMessage);
 
         $change = [
             'value' => [
@@ -225,6 +223,5 @@ class HandleCommentsWebhookTest extends TestCase
         Event::assertDispatched(CommentPosted::class, function ($event) use ($comment) {
             return $event->comment->facebook_id === $comment->facebook_id;
         });
-        Event::assertNotDispatched(ReserveProductComment::class);
     }
 }
