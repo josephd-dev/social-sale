@@ -18,6 +18,7 @@ class UpdateLiveStreamStatus
             try {
                 $this->updateStatus($post);
             } catch (Exception $e) {
+                $post->update(['is_live' => false]);
                 \logger()->error('Failed to update post status', ['post_id' => $post->facebook_id, 'error' => $e->getMessage()]);
             }
         }
