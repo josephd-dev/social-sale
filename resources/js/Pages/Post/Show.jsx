@@ -12,8 +12,10 @@ import {
     Table,
     Badge,
     Box,
+    Button,
 } from "@mantine/core";
 import { IconSearch, IconX } from "@tabler/icons-react";
+import { notifications } from "@mantine/notifications";
 
 const ShowComments = () => {
     const { post } = usePage().props;
@@ -24,6 +26,7 @@ const ShowComments = () => {
     const [page, setPage] = useState(1);
     const abortControllerRef = useRef(null);
     const [isSearch, setIsSearch] = useState(false);
+    const [loadingCsv, setLoadingCsv] = useState(false);
 
     useEffect(() => {
         setComments(initialComments);
@@ -81,6 +84,42 @@ const ShowComments = () => {
         return <div>Error loading data</div>;
     }
 
+    const downloadCsv = async () => {
+        setLoadingCsv(true);
+        try {
+            const response = await axios.get(`/import-csv/${post.id}`, {
+                responseType: "blob",
+            });
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement("a");
+            link.href = url;
+
+            const contentDisposition = response.headers["content-disposition"];
+            const fileNameMatch = contentDisposition?.match(/filename="(.+)"/);
+            const fileName = fileNameMatch
+                ? fileNameMatch[1]
+                : `comments_${post.id}.csv`;
+
+            link.setAttribute("download", fileName);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+            notifications.show({
+                color: "green",
+                message: "CSV downloaded successfully",
+            });
+        } catch (error) {
+            notifications.show({
+                message: "Error downloading CSV",
+                color: "red",
+            });
+            console.error("Error downloading CSV:", error);
+        } finally {
+            setLoadingCsv(false);
+        }
+    };
+
     const rows =
         comments.data.length > 0 &&
         comments.data.map((element) => (
@@ -117,14 +156,48 @@ const ShowComments = () => {
             </Table.Tr>
         ));
 
+    const icon = (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18px"
+            height="18px"
+            viewBox="0 0 24 24"
+            fill="none"
+        >
+            <path
+                d="M12 3V16M12 16L16 11.625M12 16L8 11.625"
+                stroke="#ffffff"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            />
+            <path
+                d="M15 21H9C6.17157 21 4.75736 21 3.87868 20.1213C3 19.2426 3 17.8284 3 15M21 15C21 17.8284 21 19.2426 20.1213 20.1213C19.8215 20.4211 19.4594 20.6186 19 20.7487"
+                stroke="#ffffff"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            />
+        </svg>
+    );
+
     return (
         <div className="py-12 px-2 md:px-5">
             <div className="max-w-7xl mx-auto">
                 <Card withBorder shadow="sm" radius="md" padding="lg">
                     <Card.Section withBorder py="md" px="lg">
-                        <Text fw={600} size="lg">
-                            Post Details
-                        </Text>
+                        <div className="w-full justify-between flex items-center">
+                            <Text fw={600} size="lg">
+                                Post Details
+                            </Text>
+                            <Button
+                                loading={loadingCsv}
+                                leftSection={icon}
+                                onClick={downloadCsv}
+                            >
+                                Download Csv
+                            </Button>
+                        </div>
                         <Text mt="sm" size="lg" fw={500}>
                             {post.message}
                         </Text>
