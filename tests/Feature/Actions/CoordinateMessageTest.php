@@ -7,13 +7,13 @@ use Tests\TestCase;
 use App\Models\User;
 use App\Models\Comment;
 use App\Models\Product;
-use App\Actions\SendMessage;
 use App\Models\PrivateMessage;
+use App\Actions\CoordinateMessage;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-class SendMessageTest extends TestCase
+class CoordinateMessageTest extends TestCase
 {
     use RefreshDatabase, WithFaker;
 
@@ -22,7 +22,7 @@ class SendMessageTest extends TestCase
         User::factory()->create();
         $comment = Comment::factory()->has(PrivateMessage::factory())->create();
 
-        $sendMessageAction = \app(SendMessage::class);
+        $sendMessageAction = \app(CoordinateMessage::class);
         $sendMessageAction->execute($comment);
 
         $this->assertDatabaseCount(PrivateMessage::class, 1);
@@ -33,7 +33,7 @@ class SendMessageTest extends TestCase
         $user = User::factory()->create();
         $comment = Comment::factory(['facebook_id' => "{$user->facebook_page_id}_{$this->faker()->uuid()}"])->create();
 
-        $sendMessageAction = \app(SendMessage::class);
+        $sendMessageAction = \app(CoordinateMessage::class);
         $sendMessageAction->execute($comment);
 
         $this->assertDatabaseCount(PrivateMessage::class, 0);
@@ -52,7 +52,7 @@ class SendMessageTest extends TestCase
             'graph.facebook.com/*' => Http::response($fakeFacebookSendMessageRes),
         ]);
 
-        $sendMessageAction = \app(SendMessage::class);
+        $sendMessageAction = \app(CoordinateMessage::class);
         $sendMessageAction->execute($comment);
 
         $this->assertDatabaseCount(PrivateMessage::class, 1);
@@ -71,7 +71,7 @@ class SendMessageTest extends TestCase
             'graph.facebook.com/*' => Http::response($fakeFacebookSendMessageRes),
         ]);
 
-        $sendMessageAction = \app(SendMessage::class);
+        $sendMessageAction = \app(CoordinateMessage::class);
         $sendMessageAction->execute($comment);
 
         $this->assertDatabaseCount(PrivateMessage::class, 1);

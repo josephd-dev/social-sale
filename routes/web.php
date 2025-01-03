@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CommentsController;
+use App\Http\Controllers\ImportCsvController;
 use App\Http\Controllers\FacebookOAuthController;
 use App\Http\Controllers\FacebookStreamController;
 
@@ -50,6 +51,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/search-comments/{post}', [FacebookStreamController::class, 'searchComments']);
 
     Route::get('/search-product', [ProductController::class, 'searchProducts']);
+    Route::get('/import-csv/{post}', [ImportCsvController::class, 'importCsv']);
 });
 
 Route::get('/shopify/subscribe-webhooks', function (Shopify $shopify) {
