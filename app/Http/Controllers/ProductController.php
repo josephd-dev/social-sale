@@ -20,7 +20,6 @@ class ProductController extends Controller
         }
 
         $tags = $product['tags'];
-        $tags = \explode(',', $tags);
         $tags = array_map('trim', $tags);
         $tags = \array_unique($tags);
         $tags = \array_filter($tags);
