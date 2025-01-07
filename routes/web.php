@@ -8,6 +8,7 @@ use App\Http\Controllers\CommentsController;
 use App\Http\Controllers\ImportCsvController;
 use App\Http\Controllers\FacebookOAuthController;
 use App\Http\Controllers\FacebookStreamController;
+use App\Http\Controllers\ShopifyWebhookController;
 
 Route::get('/', function () {
     $user = \App\Models\User::first();
@@ -33,7 +34,7 @@ Route::get('/authorized', function () {
 
 Route::get('/auth/facebook', [FacebookOAuthController::class, 'begin']);
 Route::get('/auth/facebook/callback', [FacebookOAuthController::class, 'callback']);
-
+Route::get('/register-webhook', [ShopifyWebhookController::class, 'subscribeWebhooks']);
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

@@ -27,10 +27,14 @@ class ProductController extends Controller
         $shortestTag = $tags[0];
 
         $productName = $product['title'];
-        $quantity = $product['variant']['inventoryQuantity'];
+        $tracksInventory = $product['tracksInventory'] ?? false;
+        $quantity = $product['variant']['inventoryQuantity'] ?? 0;
 
-        $quantityMessage = $quantity > 10 ? '10+ left' : "$quantity left";
+        $message = "Reply to this comment to purchase \"$productName\" \"$shortestTag\"";
+        if ($tracksInventory) {
+            $message .= '. Only '.($quantity > 10 ? '10+ left' : "$quantity left").'!';
+        }
 
-        return response()->json(['message' => "Reply to this comment to purchase \"$productName\" \"$shortestTag\". Only $quantityMessage!"]);
+        return response()->json(['message' => $message]);
     }
 }
