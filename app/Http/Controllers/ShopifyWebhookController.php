@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Clients\Shopify;
 use App\Clients\HttpHeaders;
 use Illuminate\Http\Request;
 
@@ -75,5 +76,17 @@ class ShopifyWebhookController extends Controller
         }
 
         return $headers;
+    }
+
+    public function subscribeWebhooks(Shopify $shopifyClient): void
+    {
+        $registeredWebhooks = $shopifyClient->webhookSubscriptions();
+        foreach (ShopifyWebhookController::getWebhooks() as $webhook) {
+            if (\array_search($webhook['name'], \array_column($registeredWebhooks, 'topic')) === false) {
+                $shopifyClient->createWebhookSubscription($webhook['name'], $webhook['callback']);
+                \info("{$webhook['name']} webhook registered");
+            }
+        }
+        dd('Done');
     }
 }
