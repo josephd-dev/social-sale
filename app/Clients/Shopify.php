@@ -108,6 +108,7 @@ class Shopify
                     product {
                         title
                         tags
+                        tracksInventory
                     }
                     inventoryQuantity
                 }
