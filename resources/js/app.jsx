@@ -25,10 +25,7 @@ try {
             createRoot(el).render(
                 <AppProvider>
                     <MantineProvider theme={{ colorScheme: "dark" }}>
-                        <Notifications
-                            position="bottom-center"
-                            autoClose={2000}
-                        />
+                        <Notifications position="top-left" autoClose={2000} />
 
                         <App {...props} />
                     </MantineProvider>
