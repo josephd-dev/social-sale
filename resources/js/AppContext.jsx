@@ -65,12 +65,13 @@ export const AppProvider = ({ children }) => {
                     title: "No Tags",
                     message: message,
                     color: "yellow",
+                    position: "top-left",
                 });
             } else {
                 if (data?.shortestTag) {
                     notifications.show({
                         title: "Tag: " + data.shortestTag,
-                        position: "top-center",
+                        position: "top-left",
                     });
                 }
                 notifications.show({
