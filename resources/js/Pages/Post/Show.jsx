@@ -2,17 +2,15 @@ import { usePage } from "@inertiajs/react";
 import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import {
-    Anchor,
     Card,
     Group,
     Text,
     TextInput,
     Pagination,
     ActionIcon,
-    Table,
     Badge,
-    Box,
     Button,
+    ScrollArea,
 } from "@mantine/core";
 import { IconSearch, IconX } from "@tabler/icons-react";
 import { notifications } from "@mantine/notifications";
@@ -120,42 +118,6 @@ const ShowComments = () => {
         }
     };
 
-    const rows =
-        comments.data.length > 0 &&
-        comments.data.map((element) => (
-            <Table.Tr key={element.id}>
-                <Table.Td className="whitespace-nowrap">
-                    <Box maw={150}>
-                        <Text fw={500} truncate="end">
-                            {element.commenter}
-                        </Text>
-                    </Box>
-                </Table.Td>
-                <Table.Td className="whitespace-nowrap">
-                    <Box maw={384} miw={150}>
-                        <Text truncate="end">{element.message}</Text>
-                    </Box>
-                </Table.Td>
-                <Table.Td className="whitespace-nowrap">
-                    <Anchor href={element.post_link} target="_blank">
-                        Related post
-                    </Anchor>
-                </Table.Td>
-                <Table.Td className="whitespace-nowrap">
-                    {element?.private_message ? (
-                        <Badge color="green">Message Sent</Badge>
-                    ) : (
-                        <Badge color="gray">No Tag Found</Badge>
-                    )}
-                </Table.Td>
-                <Table.Td className="whitespace-nowrap">
-                    {new Date(
-                        element.facebook_created_at || element.created_at
-                    ).toLocaleString()}
-                </Table.Td>
-            </Table.Tr>
-        ));
-
     const icon = (
         <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -167,179 +129,177 @@ const ShowComments = () => {
             <path
                 d="M12 3V16M12 16L16 11.625M12 16L8 11.625"
                 stroke="#ffffff"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
             <path
                 d="M15 21H9C6.17157 21 4.75736 21 3.87868 20.1213C3 19.2426 3 17.8284 3 15M21 15C21 17.8284 21 19.2426 20.1213 20.1213C19.8215 20.4211 19.4594 20.6186 19 20.7487"
                 stroke="#ffffff"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );
 
     return (
-        <div className="py-12 px-2 md:px-5">
-            <div className="max-w-7xl mx-auto">
-                <Card withBorder shadow="sm" radius="md" padding="lg">
-                    <Card.Section withBorder py="md" px="lg">
-                        <div className="w-full justify-between flex items-center">
-                            <Text fw={600} size="lg">
-                                Post Details
+        <div className="py-12 px-2 md:px-5 flex w-full justify-center items-center">
+            <Card
+                withBorder
+                shadow="sm"
+                radius="md"
+                maw={600}
+                className="w-full"
+            >
+                <Card.Section withBorder py="md" px="lg" mb={16}>
+                    <div className="flex justify-between items-center">
+                        <div className="flex flex-col">
+                            <div className="text-sm">Post Details :</div>
+                            <Text size="lg" fw={500}>
+                                {post.message}
                             </Text>
-                            <Button
-                                loading={loadingCsv}
-                                leftSection={icon}
-                                onClick={downloadCsv}
-                            >
-                                Download Csv
-                            </Button>
+                            <Text size="sm" color="dimmed">
+                                {new Date(post.created_at).toLocaleString()}
+                            </Text>
                         </div>
-                        <Text mt="sm" size="lg" fw={500}>
-                            {post.message}
-                        </Text>
-                        <Text size="sm" color="dimmed">
-                            {new Date(post.created_at).toLocaleString()}
-                        </Text>
-                    </Card.Section>
-
-                    <Card.Section withBorder py="md" px="lg">
-                        <div className="flex justify-between items-center">
-                            <Text fw={600}>Comments</Text>
-                            <div className="flex items-center gap-2">
-                                <TextInput
-                                    placeholder="Search comments..."
-                                    value={searchQuery}
-                                    onChange={(e) =>
-                                        setSearchQuery(e.target.value)
-                                    }
-                                    rightSection={
-                                        loading && (
-                                            <ActionIcon
-                                                size="lg"
-                                                loading={loading}
-                                                variant="transparent"
-                                            >
-                                                <IconSearch stroke={2} />
-                                            </ActionIcon>
-                                        )
-                                    }
-                                    leftSection={
-                                        searchQuery && (
-                                            <ActionIcon
-                                                size="xs"
-                                                variant="transparent"
-                                                color="gray"
-                                                onClick={() =>
-                                                    setSearchQuery("")
-                                                }
-                                            >
-                                                <IconX stroke={1} />
-                                            </ActionIcon>
-                                        )
-                                    }
-                                />
-                            </div>
-                        </div>
-                    </Card.Section>
-
-                    <Card.Section inheritPadding mt="sm" pb="md">
+                        <Button
+                            loading={loadingCsv}
+                            leftSection={icon}
+                            onClick={downloadCsv}
+                            size="sm"
+                        >
+                            Download Csv
+                        </Button>
+                    </div>
+                    <div className="mt-4">
+                        <TextInput
+                            placeholder="Search comments..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            rightSection={
+                                loading && (
+                                    <ActionIcon
+                                        size="lg"
+                                        loading={loading}
+                                        variant="transparent"
+                                    >
+                                        <IconSearch stroke={2} />
+                                    </ActionIcon>
+                                )
+                            }
+                            leftSection={
+                                searchQuery && (
+                                    <ActionIcon
+                                        size="xs"
+                                        variant="transparent"
+                                        color="gray"
+                                        onClick={() => setSearchQuery("")}
+                                    >
+                                        <IconX stroke={1} />
+                                    </ActionIcon>
+                                )
+                            }
+                        />
+                    </div>
+                </Card.Section>
+                <ScrollArea h={500} scrollbarSize={2}>
+                    <div className="space-y-2">
                         {comments && comments.data.length > 0 ? (
-                            <Table striped highlightOnHover>
-                                <Table.Thead>
-                                    <Table.Tr>
-                                        <Table.Th>
-                                            <p className="font-bolder uppercase whitespace-nowrap">
-                                                User
-                                            </p>
-                                        </Table.Th>
-                                        <Table.Th>
-                                            <p className="font-bolder uppercase whitespace-nowrap">
-                                                Comment
-                                            </p>
-                                        </Table.Th>
-                                        <Table.Th>
-                                            <p className="font-bolder uppercase whitespace-nowrap">
-                                                Post
-                                            </p>
-                                        </Table.Th>
-                                        <Table.Th>
-                                            <p className="font-bolder uppercase whitespace-nowrap">
-                                                Status
-                                            </p>
-                                        </Table.Th>
-                                        <Table.Th>
-                                            <p className="font-bolder uppercase whitespace-nowrap">
-                                                Date
-                                            </p>
-                                        </Table.Th>
-                                    </Table.Tr>
-                                </Table.Thead>
-                                <Table.Tbody>{rows}</Table.Tbody>
-                            </Table>
+                            comments.data.map((comment) => (
+                                <a
+                                    href={comment.post_link}
+                                    target="_blank"
+                                    key={comment.id}
+                                    className="p-2 border rounded bg-gray-100 flex justify-between items-end"
+                                >
+                                    <div>
+                                        <div className="text-sm font-bold">
+                                            {comment.commenter}
+                                        </div>
+                                        <div className="text-sm">
+                                            {comment.message}
+                                        </div>
+                                    </div>
+                                    <div className="text-xs text-gray-500 flex flex-col items-end gap-1">
+                                        <div>
+                                            {comment?.private_message ? (
+                                                <Badge color="green" size="xs">
+                                                    Message Sent
+                                                </Badge>
+                                            ) : (
+                                                <Badge color="gray" size="xs">
+                                                    No Tag Found
+                                                </Badge>
+                                            )}
+                                        </div>
+                                        <div>
+                                            {new Date(
+                                                comment.facebook_created_at
+                                            ).toLocaleString()}
+                                        </div>
+                                    </div>
+                                </a>
+                            ))
                         ) : (
                             <Text size="sm" color="dimmed">
                                 No comments available
                             </Text>
                         )}
-                    </Card.Section>
-
-                    {comments && comments.data.length > 0 && (
-                        <div className="flex justify-center">
-                            <Pagination
-                                total={comments.last_page}
-                                value={comments.current_page}
-                                onChange={(p) => setPage(p)}
-                                getItemProps={(page) => ({
-                                    component: "a",
-                                    href: !isSearch
-                                        ? `/show-post/comment/${post.id}?page=${page}`
-                                        : undefined,
-                                })}
-                            >
-                                <Group gap={7} mt="xl">
-                                    <Pagination.First
-                                        component="a"
-                                        href={
-                                            !isSearch
-                                                ? `${comments.first_page_url}`
-                                                : undefined
-                                        }
-                                    />
-                                    <Pagination.Previous
-                                        component="a"
-                                        href={
-                                            !isSearch
-                                                ? `${comments.prev_page_url}`
-                                                : undefined
-                                        }
-                                    />
-                                    <Pagination.Items />
-                                    <Pagination.Next
-                                        component="a"
-                                        href={
-                                            !isSearch
-                                                ? `${comments.next_page_url}`
-                                                : undefined
-                                        }
-                                    />
-                                    <Pagination.Last
-                                        component="a"
-                                        href={
-                                            !isSearch
-                                                ? `${comments.last_page_url}`
-                                                : undefined
-                                        }
-                                    />
-                                </Group>
-                            </Pagination>
-                        </div>
-                    )}
-                </Card>
-            </div>
+                    </div>
+                </ScrollArea>
+                {comments && comments.data.length > 0 && (
+                    <div className="flex justify-center mt-5">
+                        <Pagination.Root
+                            total={comments.last_page}
+                            value={comments.current_page}
+                            onChange={(p) => setPage(p)}
+                            getItemProps={(page) => ({
+                                component: "a",
+                                href: !isSearch
+                                    ? `/show-post/comment/${post.id}?page=${page}`
+                                    : undefined,
+                            })}
+                        >
+                            <Group gap={7} mt="xl">
+                                <Pagination.First
+                                    component="a"
+                                    href={
+                                        !isSearch
+                                            ? `${comments.first_page_url}`
+                                            : undefined
+                                    }
+                                />
+                                <Pagination.Previous
+                                    component="a"
+                                    href={
+                                        !isSearch
+                                            ? `${comments.prev_page_url}`
+                                            : undefined
+                                    }
+                                />
+                                <Pagination.Items />
+                                <Pagination.Next
+                                    component="a"
+                                    href={
+                                        !isSearch
+                                            ? `${comments.next_page_url}`
+                                            : undefined
+                                    }
+                                />
+                                <Pagination.Last
+                                    component="a"
+                                    href={
+                                        !isSearch
+                                            ? `${comments.last_page_url}`
+                                            : undefined
+                                    }
+                                />
+                            </Group>
+                        </Pagination.Root>
+                    </div>
+                )}
+            </Card>
         </div>
     );
 };

@@ -15,10 +15,12 @@ class ProductsInComment
     {
         $message = $comment->getCleanMessageContent();
 
-        return Product::query()
+        $found = Product::query()
             ->whereHas('tags', function ($query) use ($message) {
-                $query->whereRaw('? LIKE CONCAT("%", name, "%")', [$message]);
+                $words = explode(' ', $message);
+                $words = array_map(fn($word) => preg_replace('/[^A-Za-z0-9\-]/', '', $word), $words);
+                $query->whereIn('name', $words);
             });
-
+        return $found;
     }
 }
