@@ -10,9 +10,9 @@ export default defineConfig({
     ],
     define: {
         "process.env": {
-            PUSHER_APP_KEY: JSON.stringify(process.env.PUSHER_APP_KEY),
-            PUSHER_APP_CLUSTER: JSON.stringify(process.env.PUSHER_APP_CLUSTER),
-            PUSHER_APP_ID: JSON.stringify(process.env.PUSHER_APP_ID),
+            PUSHER_APP_KEY_STAGING: JSON.stringify(process.env.PUSHER_APP_KEY),
+            PUSHER_APP_CLUSTER_STAGING: JSON.stringify(process.env.PUSHER_APP_CLUSTER),
+            PUSHER_APP_ID_STAGING: JSON.stringify(process.env.PUSHER_APP_ID),
         },
     },
 });
