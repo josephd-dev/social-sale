@@ -69,6 +69,8 @@ const Show = () => {
 
     useEffect(() => {
         const handleStreamUpdate = (event) => {
+            console.log(event, 'event');
+            
             setIsLive(event.post.is_live);
         };
 

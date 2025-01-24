@@ -50,7 +50,6 @@ class ProductController extends Controller
         if ($tracksInventory) {
             $message .= '. Only ' . ($quantity > 10 ? '10+ left' : "$quantity left") . '!';
         }
-
         return response()->json(['message' => $message, 'data' => ["shortestTag" => $shortestTag]]);
     }
 }

@@ -21,17 +21,24 @@ export const AppProvider = ({ children }) => {
         const handleSearchProduct = (event) => {
             const query = event.detail.query;
             setSearchQuery(query);
-            if (query.trim() !== "") {
-                debouncedSearch(query);
+        };
+
+        const handleKeyPress = (event) => {
+            if (event.key === "Enter") {
+                debouncedSearch(searchQuery);
             }
         };
 
         window.addEventListener("searchProduct", handleSearchProduct);
 
+        const inputElement = document.getElementById("searchQuery");
+        inputElement.addEventListener("keydown", handleKeyPress);
+
         return () => {
             window.removeEventListener("searchProduct", handleSearchProduct);
+            inputElement.removeEventListener("keydown", handleKeyPress);
         };
-    }, []);
+    }, [searchQuery]);
 
     const searchProduct = async (query) => {
         if (abortControllerRef.current) {
@@ -58,12 +65,13 @@ export const AppProvider = ({ children }) => {
                     title: "No Tags",
                     message: message,
                     color: "yellow",
+                    position: "top-left",
                 });
             } else {
                 if (data?.shortestTag) {
                     notifications.show({
                         title: "Tag: " + data.shortestTag,
-                        position: "top-center",
+                        position: "top-left",
                     });
                 }
                 notifications.show({
