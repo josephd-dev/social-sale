@@ -20,11 +20,27 @@ class ProductController extends Controller
         }
 
         $tags = $product['tags'];
-        if (! $tags) {
-            return response()->json(['message' => 'This product does not have any tags.']);
+        $tags = array_map('trim', $tags);
+        $tags = \array_unique($tags);
+        $tags = \array_filter($tags);
+        $filteredTriggerTags = [];
+
+        foreach ($tags as $tag) {
+            if (\str_starts_with($tag, 'trigger-') == false) {
+                continue;
+            }
+            $tagName = \trim(\substr($tag, 8));
+            if (empty($tagName)) {
+                continue;
+            }
+
+            $filteredTriggerTags[] = $tagName;
         }
-        rsort($tags);
-        $shortestTag = $tags[0];
+        if (count($filteredTriggerTags) === 0) {
+            return response()->json(['message' => 'This product does not have any trigger tags.']);
+        }
+        rsort($filteredTriggerTags);
+        $shortestTag = $filteredTriggerTags[0];
 
         $productName = $product['title'];
         $tracksInventory = $product['tracksInventory'] ?? false;
