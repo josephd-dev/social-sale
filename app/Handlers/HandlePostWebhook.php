@@ -22,7 +22,7 @@ class HandlePostWebhook
         ];
 
         $user = User::where('facebook_page_id', $pageId)->first();
-        $facebookClient = new Facebook($user);
+        $facebookClient = new Facebook;
         if ($itemType === 'status') {
             $limit = 5;
             $publishedPosts = $facebookClient->getPagePublishedPosts($limit);

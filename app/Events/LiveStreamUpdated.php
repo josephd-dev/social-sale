@@ -18,6 +18,7 @@ class LiveStreamUpdated implements ShouldBroadcast
      */
     public function __construct(public Post $post)
     {
+        \info('LiveStreamUpdated event dispatched');
         $this->post = $post;
     }
 
