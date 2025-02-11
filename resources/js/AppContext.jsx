@@ -41,17 +41,17 @@ export const AppProvider = ({ children }) => {
         };
     }, [searchQuery]);
 
-    const searchProduct = async (query) => {
+    const searchProduct = async () => {
         console.log("searchProduct", searchQuery);
 
-        if (query.trim() === "") {
+        if (searchQuery.trim() === "") {
             return;
         }
 
         setLoading(true);
         try {
             const res = await axios.get("/search-product", {
-                params: { sku: query },
+                params: { sku: searchQuery },
             });
 
             const { message, data } = res.data;
