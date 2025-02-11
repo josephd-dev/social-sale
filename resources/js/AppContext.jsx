@@ -14,7 +14,6 @@ export const AppProvider = ({ children }) => {
     const [searchQuery, setSearchQuery] = useState("");
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
-    const abortControllerRef = useRef(null);
     const commentSubmitBtnRef = useRef(null);
 
     useEffect(() => {
@@ -42,12 +41,7 @@ export const AppProvider = ({ children }) => {
 
     const searchProduct = async (query) => {
         console.log("searchProduct", query);
-        if (abortControllerRef.current) {
-            abortControllerRef.current.abort();
-        }
 
-        const controller = new AbortController();
-        abortControllerRef.current = controller;
         if (query.trim() === "") {
             return;
         }
@@ -56,7 +50,6 @@ export const AppProvider = ({ children }) => {
         try {
             const res = await axios.get("/search-product", {
                 params: { sku: query },
-                signal: controller.signal,
             });
 
             const { message, data } = res.data;
