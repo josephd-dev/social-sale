@@ -24,8 +24,8 @@ export const AppProvider = ({ children }) => {
         const handleKeyPress = (event) => {
             if (event.key === "Enter") {
                 setTimeout(() => {
-                    console.log("searchProduct by enter");
-                    searchProduct();
+                    console.log("searchProduct by enter", event.target.value);
+                    searchProduct(event.target.value);
                 }, 800);
             }
         };
@@ -41,17 +41,17 @@ export const AppProvider = ({ children }) => {
         };
     }, [searchQuery]);
 
-    const searchProduct = async () => {
-        console.log("searchProduct", searchQuery);
+    const searchProduct = async (query) => {
+        console.log("searchProduct", query);
 
-        if (searchQuery.trim() === "") {
+        if (query.trim() === "") {
             return;
         }
 
         setLoading(true);
         try {
             const res = await axios.get("/search-product", {
-                params: { sku: searchQuery },
+                params: { sku: query },
             });
 
             const { message, data } = res.data;

@@ -146,7 +146,7 @@
             console.log("dispatching searchQuery", searchQuery);
             const searchEvent = new CustomEvent('searchProduct', { detail: { query: searchQuery } });
             window.dispatchEvent(searchEvent);
-            }, 100);
+            }, 50);
         });
 
         window.addEventListener('resetSearchField', function() {
