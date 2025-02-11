@@ -23,7 +23,10 @@ export const AppProvider = ({ children }) => {
 
         const handleKeyPress = (event) => {
             if (event.key === "Enter") {
-                searchProduct();
+                setTimeout(() => {
+                    console.log("searchProduct by enter");
+                    searchProduct();
+                }, 800);
             }
         };
 
