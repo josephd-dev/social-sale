@@ -7,7 +7,6 @@ import React, {
 } from "react";
 import axios from "axios";
 import { notifications } from "@mantine/notifications";
-import debounce from "lodash.debounce";
 
 const AppContext = createContext();
 export const AppProvider = ({ children }) => {
@@ -24,7 +23,7 @@ export const AppProvider = ({ children }) => {
 
         const handleKeyPress = (event) => {
             if (event.key === "Enter") {
-                debouncedSearch(searchQuery);
+                searchProduct();
             }
         };
 
@@ -40,7 +39,7 @@ export const AppProvider = ({ children }) => {
     }, [searchQuery]);
 
     const searchProduct = async (query) => {
-        console.log("searchProduct", query);
+        console.log("searchProduct", searchQuery);
 
         if (query.trim() === "") {
             return;
@@ -115,8 +114,6 @@ export const AppProvider = ({ children }) => {
             setLoading(false);
         }
     };
-
-    const debouncedSearch = debounce((query) => searchProduct(query), 1500);
 
     return (
         <AppContext.Provider value={{ message, commentSubmitBtnRef }}>

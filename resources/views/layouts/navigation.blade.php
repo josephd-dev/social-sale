@@ -26,9 +26,9 @@
                 </div>
             </div>
 
-            
+
             <div class="flex items-center gap-3">
-             
+
 {{-- @if (str_contains(request()->url(), 'current-live-stream')) --}}
 <div>
     <input
@@ -60,7 +60,7 @@
                                 Facebook Authorization
                             </x-dropdown-link>
                         @endif
-                        
+
                         <x-dropdown-link :href="route('profile.edit')">
                             {{ __('Profile') }}
                         </x-dropdown-link>
@@ -141,11 +141,14 @@
 
 <script>
         document.getElementById('searchQuery').addEventListener('input', function(event) {
-            const searchQuery = event.target.value;
+            setTimeout(() => {
+            const searchQuery = document.getElementById('searchQuery').value;
+            console.log("dispatching searchQuery", searchQuery);
             const searchEvent = new CustomEvent('searchProduct', { detail: { query: searchQuery } });
             window.dispatchEvent(searchEvent);
+            }, 100);
         });
-        
+
         window.addEventListener('resetSearchField', function() {
             document.getElementById('searchQuery').value = '';
         });
