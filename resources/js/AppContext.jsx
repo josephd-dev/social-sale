@@ -41,6 +41,7 @@ export const AppProvider = ({ children }) => {
     }, [searchQuery]);
 
     const searchProduct = async (query) => {
+        console.log("searchProduct", query);
         if (abortControllerRef.current) {
             abortControllerRef.current.abort();
         }
@@ -99,6 +100,7 @@ export const AppProvider = ({ children }) => {
                 }
             }
         } catch (error) {
+            console.log(error);
             if (error.response && error.response.status === 404) {
                 notifications.show({
                     title: "Product Not Found",
