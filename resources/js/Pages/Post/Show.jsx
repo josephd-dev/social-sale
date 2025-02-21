@@ -65,6 +65,7 @@ const ShowComments = () => {
                     window.history.replaceState(null, "", newUrl);
                 }
             } catch (error) {
+                console.log(error);
                 if (error.name !== "CanceledError") {
                     console.error("Error fetching comments:", error);
                 }

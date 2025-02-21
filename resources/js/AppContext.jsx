@@ -7,14 +7,12 @@ import React, {
 } from "react";
 import axios from "axios";
 import { notifications } from "@mantine/notifications";
-import debounce from "lodash.debounce";
 
 const AppContext = createContext();
 export const AppProvider = ({ children }) => {
     const [searchQuery, setSearchQuery] = useState("");
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
-    const abortControllerRef = useRef(null);
     const commentSubmitBtnRef = useRef(null);
 
     useEffect(() => {
@@ -25,7 +23,10 @@ export const AppProvider = ({ children }) => {
 
         const handleKeyPress = (event) => {
             if (event.key === "Enter") {
-                debouncedSearch(searchQuery);
+                setTimeout(() => {
+                    console.log("searchProduct by enter", event.target.value);
+                    searchProduct(event.target.value);
+                }, 800);
             }
         };
 
@@ -41,12 +42,8 @@ export const AppProvider = ({ children }) => {
     }, [searchQuery]);
 
     const searchProduct = async (query) => {
-        if (abortControllerRef.current) {
-            abortControllerRef.current.abort();
-        }
+        console.log("searchProduct", query);
 
-        const controller = new AbortController();
-        abortControllerRef.current = controller;
         if (query.trim() === "") {
             return;
         }
@@ -55,7 +52,6 @@ export const AppProvider = ({ children }) => {
         try {
             const res = await axios.get("/search-product", {
                 params: { sku: query },
-                signal: controller.signal,
             });
 
             const { message, data } = res.data;
@@ -99,6 +95,7 @@ export const AppProvider = ({ children }) => {
                 }
             }
         } catch (error) {
+            console.log(error);
             if (error.response && error.response.status === 404) {
                 notifications.show({
                     title: "Product Not Found",
@@ -120,8 +117,6 @@ export const AppProvider = ({ children }) => {
             setLoading(false);
         }
     };
-
-    const debouncedSearch = debounce((query) => searchProduct(query), 1500);
 
     return (
         <AppContext.Provider value={{ message, commentSubmitBtnRef }}>
