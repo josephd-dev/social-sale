@@ -125,7 +125,7 @@ class FacebookStreamController extends Controller
             $quantityMessage = $quantity > 10 ? '10+ left' : "$quantity left";
 
             return response()->json([
-                'message' => "Reply to this comment to purchase \"$productName\" \"$shortestTag\". Only $quantityMessage!",
+                'message' => "\"$productName\" \"$shortestTag\". Only $quantityMessage! Reply to this comment to purchase",
                 'data' => [
                     'productName' => $product,
                     'shortestTag' => $shortestTag,
