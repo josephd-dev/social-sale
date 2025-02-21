@@ -18,6 +18,7 @@ class CommentPosted implements ShouldBroadcast
      */
     public function __construct(public Comment $comment)
     {
+        \info('CommentPosted event dispatched');
         $this->comment = $comment;
     }
 

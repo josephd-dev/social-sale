@@ -13,7 +13,10 @@ class FacebookStreamController extends Controller
 {
     public function getLiveStream()
     {
-        $latestLiveStream = Post::where('is_live', true)->where('post_type', 'live')->with('comments')->latest('created_at')->first();
+        $latestLiveStream = Post::where('is_live', true)
+            ->where('post_type', 'live')
+            ->with(['comments' => fn ($comments) => $comments->orderBy('facebook_created_at', 'desc')])
+            ->first();
 
         return Inertia::render('LiveStreams/Show', [
             'current_live_streams' => $latestLiveStream,
@@ -22,7 +25,10 @@ class FacebookStreamController extends Controller
 
     public function getLatestComments()
     {
-        $latestLiveStream = Post::where('is_live', true)->where('post_type', 'live')->with('comments')->latest('created_at')->first();
+        $latestLiveStream = Post::where('is_live', true)
+            ->where('post_type', 'live')
+            ->with(['comments' => fn ($comments) => $comments->orderBy('facebook_created_at', 'desc')])
+            ->first();
 
         return response()->json([
             'error' => false,
@@ -85,7 +91,7 @@ class FacebookStreamController extends Controller
         $query = Comment::query()->where('post_id', $post->facebook_id);
 
         if ($request->has('search')) {
-            $query->where('message', 'like', '%' . $request->input('search') . '%');
+            $query->where('message', 'like', '%'.$request->input('search').'%');
         }
 
         $comments = $query
