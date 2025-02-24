@@ -10,9 +10,9 @@ class SendReplyMessage
 {
     public function __construct(private Facebook $facebook) {}
 
-    public function execute(array $recipient, string $message, Comment $comment): void
+    public function execute(array $recipient, array $messageDetails, Comment $comment): void
     {
-        $this->sendPrivateMessage($comment, $this->buildMessage($recipient, $message));
+        $this->sendPrivateMessage($comment, $this->buildMessage($recipient, $messageDetails));
     }
 
     private function sendPrivateMessage(Comment $comment, array $message): void
@@ -30,15 +30,29 @@ class SendReplyMessage
         \logger()->info('Message sent successfully.', ['comment_id' => $comment->id, 'message_id' => $message->id]);
     }
 
-    private function buildMessage(array $recipient, string $message): array
+    private function buildMessage(array $recipient, array $messageDetails): array
     {
         return [
             'recipient' => $recipient['type'] == 'commenter' ? ['comment_id' => $recipient['id']] : ['id' => $recipient['id']],
             'messaging_type' => 'RESPONSE',
             'message' => [
-                'text' => $message,
+                'attachment' => [
+                    'type' => 'template',
+                    'payload' => [
+                        'template_type' => 'button',
+                        'text' => $messageDetails['message'],
+                        'buttons' => [
+                            [
+                                'type' => 'web_url',
+                                'url' => $messageDetails['image_url'],
+                                'title' => 'Product',
+                                'webview_height_ratio' => 'tall',
+                                'webview_share_button' => 'hide',
+                            ],
+                        ],
+                    ],
+                ],
             ],
         ];
-
     }
 }

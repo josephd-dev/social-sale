@@ -14,6 +14,6 @@ class ReserveProduct
     {
         $response = $this->smartCartClient->reserveProduct($user['sc_id'], $product->shopify_id);
 
-        $this->sendReplyMessage->execute($user, $response['message'], $comment);
+        $this->sendReplyMessage->execute($user, $response, $comment);
     }
 }
