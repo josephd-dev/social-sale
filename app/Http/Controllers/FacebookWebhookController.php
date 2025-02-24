@@ -31,7 +31,6 @@ class FacebookWebhookController extends Controller
     {
         $payload = $request->all();
         \logger()->debug('Facebook webhook received');
-
         if ($payload['object'] !== 'page') {
             \logger()->debug('Object type is not page.', $payload);
 
@@ -39,13 +38,6 @@ class FacebookWebhookController extends Controller
         }
 
         foreach ($payload['entry'] as $entry) {
-            // FIXME: This needs explanation, about what this is.
-            // if (isset($entry['messaging'])) {
-            //     foreach ($entry['messaging'] as $message) {
-            //         Comment::where('facebook_id', $message['comment_id'])->update(['post_type' => 'group_feed']);
-            //     }
-            //     break;
-            // }
             foreach ($entry['messaging'] ?? [] as $message) {
                 \app(MessageHandler::class)->handle($message);
             }
