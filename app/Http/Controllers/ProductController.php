@@ -46,10 +46,11 @@ class ProductController extends Controller
         $tracksInventory = $product['tracksInventory'] ?? false;
         $quantity = $product['variant']['inventoryQuantity'] ?? 0;
 
-        $message = "Reply to this comment to purchase \"$productName\" \"$shortestTag\"";
+        $message = "\"$productName\" \"$shortestTag\"";
         if ($tracksInventory) {
             $message .= '. Only '.($quantity > 10 ? '10+ left' : "$quantity left").'!';
         }
+        $message .= ' Reply to this comment to purchase.';
 
         return response()->json(['message' => $message, 'data' => ['shortestTag' => $shortestTag]]);
     }
