@@ -21,7 +21,7 @@ class ProductControllerTest extends TestCase
                             [
                                 'product' => [
                                     'title' => 'Test Product',
-                                    'tags' => ['Tag102', 'Tag2'],
+                                    'tags' => ['trigger-Tag102', 'trigger-Tag2'],
                                 ],
                                 'inventoryQuantity' => 15,
                             ],
@@ -80,8 +80,7 @@ class ProductControllerTest extends TestCase
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->get('/search-product?sku=TESTSKU123');
-
         $response->assertOk();
-        $this->assertStringContainsString('does not have any tags', $response->json('message'));
+        $this->assertStringContainsString('does not have any trigger tags', $response->json('message'));
     }
 }

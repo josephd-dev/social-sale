@@ -4,6 +4,7 @@ namespace App\Actions;
 
 use App\Models\Comment;
 use App\Clients\SmartCart;
+use Illuminate\Support\Str;
 
 class CoordinateMessage
 {
@@ -25,13 +26,30 @@ class CoordinateMessage
             return;
         }
         $referencesInParent = false;
-        if ($comment->isReplyToPage() && ($comment->messageContains('sold') || $comment->messageContains('reserve'))) {
-            $referencesInParent = true;
+        $referencedProducts = collect();
+
+        if (($comment->messageContains('sold') || $comment->messageContains('reserve'))) {
+            if ($comment->isReplyToPage()) {
+                $referencesInParent = true;
+            } else {
+                $post = $comment->post;
+                $message = $post->message;
+
+                $message = \str_replace("'", '', $message);
+                $message = Str::squish($message);
+
+                // Check if the post message contains the tag or name of the product
+                $referencedProducts = (new \App\Queries\ProductsInComment)($message)
+                    ->limit(10)
+                    ->get();
+            }
         }
 
-        $referencedProducts = (new \App\Queries\ProductsInComment)($referencesInParent ? $comment->parent() : $comment)
-            ->limit(10)
-            ->get();
+        if ($referencedProducts->isEmpty()) {
+            $referencedProducts = (new \App\Queries\ProductsInComment)($referencesInParent ? $comment->parent() : $comment)
+                ->limit(10)
+                ->get();
+        }
 
         if ($referencedProducts->isEmpty()) {
             \logger()->info('Comment does not contain any products reference.', ['comment_id' => $comment->id, 'post_id' => $comment->post_id]);
