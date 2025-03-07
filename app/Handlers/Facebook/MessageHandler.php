@@ -30,7 +30,6 @@ class MessageHandler
         if ($buttonPayload->action === 'YES_ACTION') {
             $comment = Comment::find($buttonPayload->commentId); // @phpstan-ignore property.notFound
             $product = Product::find($buttonPayload->productId); // @phpstan-ignore property.notFound
-
             // @phpstan-ignore-next-line
             $customer = $this->smartCartClient->customer(['name' => $comment->commenter]);
 
