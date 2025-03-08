@@ -10,9 +10,9 @@ class SendReplyMessage
 {
     public function __construct(private Facebook $facebook) {}
 
-    public function execute(array $recipient, array $messageDetails, Comment $comment): void
+    public function execute(array $recipient, Product $product, Comment $comment): void
     {
-        $this->sendPrivateMessage($comment, $this->buildMessage($recipient, $messageDetails));
+        $this->sendPrivateMessage($comment, $this->buildMessage($recipient, $product));
     }
 
     private function sendPrivateMessage(Comment $comment, array $message): void
@@ -30,7 +30,7 @@ class SendReplyMessage
         \logger()->info('Message sent successfully.', ['comment_id' => $comment->id, 'message_id' => $message->id]);
     }
 
-    private function buildMessage(array $recipient, array $messageDetails): array
+    private function buildMessage(array $recipient, Product $product): array
     {
         return [
             'recipient' => $recipient['type'] == 'commenter' ? ['comment_id' => $recipient['id']] : ['id' => $recipient['id']],
@@ -40,12 +40,12 @@ class SendReplyMessage
                     'type' => 'template',
                     'payload' => [
                         'template_type' => 'button',
-                        'text' => $messageDetails['message'],
+                        'text' => "The product has been reserved. Please check your cart.",
                         'buttons' => [
                             [
                                 'type' => 'web_url',
-                                'url' => $messageDetails['image_url'],
-                                'title' => 'Product',
+                                'url' => $product->image_url,
+                                'title' => $product->name,
                                 'webview_height_ratio' => 'tall',
                                 'webview_share_button' => 'hide',
                             ],
