@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Models\Comment;
 use App\Clients\Facebook;
 use App\Models\PrivateMessage;
+use App\Models\Product;
 
 class SendReplyMessage
 {
@@ -32,24 +33,26 @@ class SendReplyMessage
 
     private function buildMessage(array $recipient, Product $product): array
     {
+        \info('Building message', ['recipient' => $recipient, 'product' => $product]);
+        $element = [
+            'title' => $product->name,
+            'image_url' => $product->image_url,
+            'subtitle' => 'The product has been reserved. Please check your cart.',
+            'default_action' => [
+                'type' => 'web_url',
+                'url' => $product->storeUrl(),
+                'webview_height_ratio' => 'tall',
+            ]
+        ];
+
         return [
             'recipient' => $recipient['type'] == 'commenter' ? ['comment_id' => $recipient['id']] : ['id' => $recipient['id']],
-            'messaging_type' => 'RESPONSE',
             'message' => [
                 'attachment' => [
                     'type' => 'template',
                     'payload' => [
-                        'template_type' => 'button',
-                        'text' => "The product has been reserved. Please check your cart.",
-                        'buttons' => [
-                            [
-                                'type' => 'web_url',
-                                'url' => $product->image_url,
-                                'title' => $product->name,
-                                'webview_height_ratio' => 'tall',
-                                'webview_share_button' => 'hide',
-                            ],
-                        ],
+                        'template_type' => 'generic',
+                        'elements' => [$element],
                     ],
                 ],
             ],
