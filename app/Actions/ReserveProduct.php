@@ -13,7 +13,7 @@ class ReserveProduct
     public function execute(array $user, Product $product, Comment $comment): void
     {
         $response = $this->smartCartClient->reserveProduct($user['sc_id'], $product->shopify_id);
-
-        $this->sendReplyMessage->execute($user, $response, $comment);
+        \info('Reservation response', ['response' => $response]);
+        $this->sendReplyMessage->execute($user, $product, $comment);
     }
 }
