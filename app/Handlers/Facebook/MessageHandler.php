@@ -33,8 +33,7 @@ class MessageHandler
 
             $comment = Comment::find($buttonPayload->commentId); // @phpstan-ignore property.notFound
             $product = Product::find($buttonPayload->productId); // @phpstan-ignore property.notFound
-            \info('Found comment and product', ['comment_id' => $comment->id, 'product_id' => $product->id]);
-
+          
             // @phpstan-ignore-next-line
             $customer = $this->smartCartClient->customer(['name' => $comment->commenter]);
             \info('Created/found customer in SmartCart', ['customer' => $customer]);
