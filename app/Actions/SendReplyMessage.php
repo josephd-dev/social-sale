@@ -3,17 +3,17 @@
 namespace App\Actions;
 
 use App\Models\Comment;
+use App\Models\Product;
 use App\Clients\Facebook;
 use App\Models\PrivateMessage;
-use App\Models\Product;
 
 class SendReplyMessage
 {
     public function __construct(private Facebook $facebook) {}
 
-    public function execute(array $recipient, Product $product, Comment $comment): void
+    public function execute(array $recipient, Product $product, Comment $comment, array $messageDetails): void
     {
-        $this->sendPrivateMessage($comment, $this->buildMessage($recipient, $product));
+        $this->sendPrivateMessage($comment, $this->buildMessage($recipient, $product, $messageDetails));
     }
 
     private function sendPrivateMessage(Comment $comment, array $message): void
@@ -31,18 +31,18 @@ class SendReplyMessage
         \logger()->info('Message sent successfully.', ['comment_id' => $comment->id, 'message_id' => $message->id]);
     }
 
-    private function buildMessage(array $recipient, Product $product): array
+    private function buildMessage(array $recipient, Product $product, array $messageDetails): array
     {
         \info('Building message', ['recipient' => $recipient, 'product' => $product]);
         $element = [
             'title' => $product->name,
             'image_url' => $product->image_url,
-            'subtitle' => 'The product has been reserved. Please check your cart.',
+            'subtitle' => $messageDetails['error'] ? $messageDetails['message'] : 'The product has been reserved. Please check your cart.',
             'default_action' => [
                 'type' => 'web_url',
                 'url' => $product->storeUrl(),
                 'webview_height_ratio' => 'tall',
-            ]
+            ],
         ];
 
         return [
