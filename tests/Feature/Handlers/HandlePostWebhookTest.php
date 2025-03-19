@@ -33,7 +33,7 @@ class HandlePostWebhookTest extends TestCase
         ];
 
         Http::fake([
-            '123/published_posts?limit=5' => Http::response([
+            '*' => Http::response([
                 'data' => [
                     [
                         'id' => '123_12345',
