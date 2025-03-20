@@ -28,12 +28,12 @@ class MessageHandler
         }
         // FIXME: We should also handle NO_ACTION
         \info('Processing postback', ['payload' => $buttonPayload]);
-        if ($buttonPayload->action === 'YES_ACTION') {
-            \info('Processing YES_ACTION postback', ['payload' => $buttonPayload]);
+        if ($buttonPayload->action === 'YES_ACTION' || $buttonPayload->action === 'RESERVE_PRODUCT') {
+            \info('Processing RESERVE postback', ['payload' => $buttonPayload]);
 
             $comment = Comment::find($buttonPayload->commentId); // @phpstan-ignore property.notFound
             $product = Product::find($buttonPayload->productId); // @phpstan-ignore property.notFound
-          
+
             // @phpstan-ignore-next-line
             $customer = $this->smartCartClient->customer(['name' => $comment->commenter]);
             \info('Created/found customer in SmartCart', ['customer' => $customer]);

@@ -67,7 +67,7 @@ class CoordinateMessage
                 $user['sc_id'] = $customer['id'];
                 \app(ReserveProduct::class)->execute($user, $product, $comment);
             } else {
-                \app(PromptReserveProduct::class)->execute($user, $product, $comment);
+                \app(PromptReserveProduct::class)->execute($user, $referencedProducts, $comment);
             }
         } else {
             if ($comment->messageContains('reserve')) {
