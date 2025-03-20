@@ -98,11 +98,6 @@ class PromptReserveProduct
                 ],
                 'buttons' => [
                     [
-                        'type' => 'web_url',
-                        'url' => $product->storeUrl(),
-                        'title' => 'View Product',
-                    ],
-                    [
                         'type' => 'postback',
                         'title' => 'Reserve',
                         'payload' => json_encode([
