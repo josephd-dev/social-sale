@@ -2,56 +2,47 @@
 
 namespace App\Http\Controllers;
 
-use App\Clients\Shopify;
+use App\Models\Product;
 use Illuminate\Http\Request;
+use App\Actions\SearchProduct;
+use App\Actions\AssignTriggerNumber;
 
 class ProductController extends Controller
 {
-    public function searchProducts(Request $request, Shopify $shopifyClient)
+    public function __construct(private SearchProduct $searchProduct, private AssignTriggerNumber $assignTriggerNumber) {}
+
+    public function searchProducts(Request $request)
     {
         $request->validate([
             'sku' => 'required|string',
         ]);
+
         $sku = $request->input('sku');
+        $result = $this->searchProduct->execute($sku);
 
-        $product = $shopifyClient->getProductByVariantSku($sku);
-        if (! $product) {
-            return response()->json(['message' => 'No product found with this SKU.'], 404);
+        if ($result['error'] === true) {
+            return response()->json(['message' => $result['message']], $result['status']);
         }
 
-        $tags = $product['tags'];
-        $tags = array_map('trim', $tags);
-        $tags = \array_unique($tags);
-        $tags = \array_filter($tags);
-        $filteredTriggerTags = [];
+        $shortestTag = $result['data']['shortestTag'];
+        $productName = $result['data']['productName'];
+        $tracksInventory = $result['data']['tracksInventory'];
+        $quantity = $result['data']['quantity'];
+        $productId = $result['data']['productShopifyId'];
 
-        foreach ($tags as $tag) {
-            if (\str_starts_with($tag, 'trigger-') == false) {
-                continue;
-            }
-            $tagName = \trim(\substr($tag, 8));
-            if (empty($tagName)) {
-                continue;
-            }
-
-            $filteredTriggerTags[] = $tagName;
+        $product = Product::where('shopify_id', $productId)->first();
+        if ($product) {
+            $this->assignTriggerNumber->execute($product);
         }
-        if (count($filteredTriggerTags) === 0) {
-            return response()->json(['message' => 'This product does not have any trigger tags.']);
-        }
-        rsort($filteredTriggerTags);
-        $shortestTag = $filteredTriggerTags[0];
-
-        $productName = $product['title'];
-        $tracksInventory = $product['tracksInventory'] ?? false;
-        $quantity = $product['variant']['inventoryQuantity'] ?? 0;
-
         $message = "\"$productName\" \"$shortestTag\"";
-        if ($tracksInventory) {
+        if ($tracksInventory === true) {
             $message .= '. Only '.($quantity > 10 ? '10+ left' : "$quantity left").'!';
         }
         $message .= ' Reply to this comment to purchase.';
 
-        return response()->json(['message' => $message, 'data' => ['shortestTag' => $shortestTag]]);
+        return response()->json([
+            'message' => $message,
+            'data' => ['shortestTag' => $shortestTag],
+        ], $result['status']);
     }
 }
