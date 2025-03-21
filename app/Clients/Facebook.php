@@ -99,4 +99,9 @@ class Facebook
     {
         return $this->http->post("/{$postId}/comments", $data)->json();
     }
+
+    public function getPostAttachments(string $postId): array
+    {
+        return $this->http->get("/{$postId}/attachments")->json('data');
+    }
 }
