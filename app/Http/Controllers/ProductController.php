@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Tag;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use App\Actions\SearchProduct;
+use App\Models\ReleasedTrigger;
+use Illuminate\Support\Facades\DB;
 use App\Actions\AssignTriggerNumber;
 
 class ProductController extends Controller
@@ -44,5 +47,40 @@ class ProductController extends Controller
             'message' => $message,
             'data' => ['shortestTag' => $shortestTag],
         ], $result['status']);
+    }
+
+    public function generatedTags()
+    {
+        $tags = Tag::where('is_system_tag', true)
+            ->with('product')->orderBy('created_at', 'desc')
+            ->paginate(15);
+
+        return response()->json([
+            'success' => true,
+            'data' => $tags,
+        ]);
+    }
+
+    public function deleteTags(Request $request)
+    {
+        $request->validate([
+            'tag_ids' => ['required', 'array'],
+            'tag_ids.*' => ['integer', 'exists:tags,id'],
+        ]);
+
+        DB::transaction(function () use ($request) {
+            $tags = Tag::whereIn('id', $request->tag_ids)->get();
+
+            foreach ($tags as $tag) {
+                ReleasedTrigger::create(['name' => $tag->name]);
+            }
+
+            Tag::whereIn('id', $request->tag_ids)->delete();
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Tags deleted and moved to released_triggers successfully.',
+        ]);
     }
 }

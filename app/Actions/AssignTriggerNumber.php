@@ -24,24 +24,16 @@ class AssignTriggerNumber
      */
     public function execute(Product $product): string
     {
-        $existingTrigger = $this->getExistingTrigger($product);
+        $existingTrigger = $product->tags()->whereRaw("name REGEXP '^[A-Z][0-9]{3}$'")->value('name');
         if ($existingTrigger) {
             return $existingTrigger;
         }
 
         $triggerNumber = $this->getNextTriggerNumber();
-
-        $product->tags()->create(['name' => $triggerNumber]);
+        Tag::create(['name' => $triggerNumber, 'product_id' => $product->id, 'is_system_tag' => true]);
         $this->shopifyClient->addTagToProduct($product->shopify_id, 'trigger-'.$triggerNumber);
 
         return $triggerNumber;
-    }
-
-    private function getExistingTrigger(Product $product): ?string
-    {
-        return $product->tags()
-            ->whereRaw("name REGEXP '^[A-Z][0-9]{3}$'")
-            ->value('name');
     }
 
     private function getNextTriggerNumber(): string

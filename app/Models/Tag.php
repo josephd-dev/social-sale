@@ -10,7 +10,7 @@ class Tag extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'product_id'];
+    protected $fillable = ['name', 'product_id', 'is_system_tag'];
 
     /**
      * @return BelongsTo<Product, Tag>
