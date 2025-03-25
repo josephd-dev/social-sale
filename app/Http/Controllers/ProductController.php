@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Tag;
+use Inertia\Inertia;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use App\Actions\SearchProduct;
@@ -55,9 +56,8 @@ class ProductController extends Controller
             ->with('product')->orderBy('created_at', 'desc')
             ->paginate(15);
 
-        return response()->json([
-            'success' => true,
-            'data' => $tags,
+        return Inertia::render('Tags/Show', [
+            'tags' => $tags,
         ]);
     }
 
