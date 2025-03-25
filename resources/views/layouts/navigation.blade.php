@@ -23,6 +23,10 @@
                     <x-nav-link :href="route('past-streams')" :active="request()->routeIs('past-streams')">
                         {{ __('Past Streams') }}
                     </x-nav-link>
+                     <x-nav-link :href="route('generated-tags')" :active="request()->routeIs('generated-tags')">
+                        {{ __('Generated Tags') }}
+
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -105,6 +109,9 @@
             <x-responsive-nav-link :href="route('past-streams')" :active="request()->routeIs('past-streams')">
                 {{ __('Past Streams') }}
             </x-responsive-nav-link>
+             <x-nav-link :href="route('generated-tags')" :active="request()->routeIs('generated-tags')">
+                        {{ __('Generated Tags') }}
+                    </x-nav-link>
         </div>
 
         <!-- Responsive Settings Options -->

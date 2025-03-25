@@ -106,6 +106,7 @@ class Shopify
             productVariants(first: 1, query: "sku:$sku") {
                 nodes {
                     product {
+                        id
                         title
                         tags
                         tracksInventory
@@ -129,25 +130,6 @@ class Shopify
     public function getProductMetafields(int $productId, array $params = []): array
     {
         return $this->http->get("/products/{$productId}/metafields.json".($params ? '?'.\http_build_query($params) : ''))->json('metafields');
-    }
-
-    private function parsePaginationLinks(string $linksHeader): array
-    {
-
-        $availableLinks = [];
-        $links = explode(',', $linksHeader);
-        foreach ($links as $link) {
-
-            if (preg_match('/<(.*)>;\srel=\\"(.*)\\"/', $link, $matches)) {
-
-                $query_str = parse_url($matches[1], PHP_URL_QUERY);
-                // @phpstan-ignore argument.type
-                parse_str($query_str, $query_params);
-                $availableLinks[$matches[2]] = $query_params['page_info'];
-            }
-        }
-
-        return $availableLinks;
     }
 
     public function webhookSubscriptions(int $count = 10): array
@@ -235,5 +217,27 @@ class Shopify
         $variables = \compact('id');
 
         return $this->http->post('/graphql.json', \compact('query', 'variables'))->json('data.webhookSubscriptionDelete.deletedWebhookSubscriptionId') == $id;
+    }
+
+    public function addTagToProduct(int $productId, string $tag): array
+    {
+        $query = '
+        mutation addTags($id: ID!, $tags: [String!]!) {
+          tagsAdd(id: $id, tags: $tags) {
+            node {
+              id
+            }
+            userErrors {
+              message
+            }
+          }
+        }
+        ';
+        $variables = [
+            'id' => "gid://shopify/Product/{$productId}",
+            'tags' => [$tag],
+        ];
+
+        return $this->http->post('/graphql.json', \compact('query', 'variables'))->json('data.tagsAdd');
     }
 }

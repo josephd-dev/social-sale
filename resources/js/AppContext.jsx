@@ -94,6 +94,9 @@ export const AppProvider = ({ children }) => {
                     prompt("Copy this product message manually:", message);
                 }
             }
+
+            // Dispatch event for Tags component to reload
+            window.dispatchEvent(new Event("tags-update"));
         } catch (error) {
             console.log(error);
             if (error.response && error.response.status === 404) {
