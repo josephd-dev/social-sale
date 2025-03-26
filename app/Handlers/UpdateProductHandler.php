@@ -42,8 +42,8 @@ class UpdateProductHandler
             'image_url' => $imageUrl,
             'short_description' => $shortDescription,
         ]);
-        $localProduct->tags()->delete();
-        $this->addTags->execute($localProduct, $product['tags']);
+        // $localProduct->tags()->delete();
+        // $this->addTags->execute($localProduct, $product['tags']);
         $this->addVariants->execute($localProduct, $product['variants']);
 
         logger()->info('Updated product', ['product_id' => $localProduct->id, 'shopify_id' => $productId]);
