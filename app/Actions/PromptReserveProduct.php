@@ -90,7 +90,7 @@ class PromptReserveProduct
             return [
                 'title' => $product->name,
                 'image_url' => $product->image_url,
-                'subtitle' => 'Check out this product.',
+                'subtitle' => 'Do you want to reserve this product in your invoice?',
                 'default_action' => [
                     'type' => 'web_url',
                     'url' => $product->storeUrl(),
