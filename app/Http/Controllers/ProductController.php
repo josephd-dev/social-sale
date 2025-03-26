@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Tag;
 use Inertia\Inertia;
 use App\Models\Product;
+use App\Clients\Shopify;
 use Illuminate\Http\Request;
 use App\Actions\SearchProduct;
 use App\Models\ReleasedTrigger;
@@ -13,7 +14,7 @@ use App\Actions\AssignTriggerNumber;
 
 class ProductController extends Controller
 {
-    public function __construct(private SearchProduct $searchProduct, private AssignTriggerNumber $assignTriggerNumber) {}
+    public function __construct(private SearchProduct $searchProduct, private AssignTriggerNumber $assignTriggerNumber, private Shopify $shopifyClient) {}
 
     public function searchProducts(Request $request)
     {
@@ -70,9 +71,12 @@ class ProductController extends Controller
 
         DB::transaction(function () use ($request) {
             $tags = Tag::whereIn('id', $request->tag_ids)->get();
-
             foreach ($tags as $tag) {
                 ReleasedTrigger::create(['name' => $tag->name]);
+
+                if ($tag->product_id) {
+                    $this->shopifyClient->removeTagFromProduct($tag->product->shopify_id, $tag->name);
+                }
             }
 
             Tag::whereIn('id', $request->tag_ids)->delete();

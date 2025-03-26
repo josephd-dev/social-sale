@@ -240,4 +240,26 @@ class Shopify
 
         return $this->http->post('/graphql.json', \compact('query', 'variables'))->json('data.tagsAdd');
     }
+
+    public function removeTagFromProduct(int $productId, string $tag): array
+    {
+        $query = '
+        mutation removeTags($id: ID!, $tags: [String!]!) {
+            tagsRemove(id: $id, tags: $tags) {
+              node {
+                id
+              }
+              userErrors {
+                message
+              }
+            }
+          }
+        ';
+        $variables = [
+            'id' => "gid://shopify/Product/{$productId}",
+            'tags' => ['trigger-'.$tag],
+        ];
+
+        return $this->http->post('/graphql.json', \compact('query', 'variables'))->json('data.tagsRemove');
+    }
 }
