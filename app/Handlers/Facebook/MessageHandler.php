@@ -28,6 +28,13 @@ class MessageHandler
         }
         // FIXME: We should also handle NO_ACTION
         \info('Processing postback', ['payload' => $buttonPayload]);
+
+        if ($buttonPayload->action === 'ADD_TO_WAITLIST') {
+            \info('Processing ADD_TO_WAITLIST postback', ['payload' => $buttonPayload]);
+            $comment = Comment::find($buttonPayload->commentId); // @phpstan-ignore property.notFound
+            $product = Product::find($buttonPayload->productId); // @phpstan-ignore property.notFound
+
+        }
         if ($buttonPayload->action === 'YES_ACTION' || $buttonPayload->action === 'RESERVE_PRODUCT') {
             \info('Processing RESERVE postback', ['payload' => $buttonPayload]);
 
