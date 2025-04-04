@@ -24,6 +24,7 @@ class User extends Authenticatable
         'facebook_user_token',
         'facebook_page_token',
         'password',
+        'auto_trigger',
     ];
 
     /**
@@ -48,6 +49,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'auto_trigger' => 'boolean',
         ];
     }
 }

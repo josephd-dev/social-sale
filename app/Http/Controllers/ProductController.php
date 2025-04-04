@@ -11,6 +11,7 @@ use App\Actions\SearchProduct;
 use App\Models\ReleasedTrigger;
 use Illuminate\Support\Facades\DB;
 use App\Actions\AssignTriggerNumber;
+use Illuminate\Support\Facades\Auth;
 
 class ProductController extends Controller
 {
@@ -35,9 +36,11 @@ class ProductController extends Controller
         $quantity = $result['data']['quantity'];
         $productId = $result['data']['productShopifyId'];
 
-        $product = Product::where('shopify_id', $productId)->first();
-        if ($product) {
-            $this->assignTriggerNumber->execute($product);
+        if (Auth::user()->auto_trigger) {
+            $product = Product::where('shopify_id', $productId)->first();
+            if ($product) {
+                $this->assignTriggerNumber->execute($product);
+            }
         }
         $message = "\"$productName\" \"$shortestTag\"";
         if ($tracksInventory === true) {
