@@ -9,6 +9,8 @@ use App\Http\Controllers\ImportCsvController;
 use App\Http\Controllers\FacebookOAuthController;
 use App\Http\Controllers\FacebookStreamController;
 use App\Http\Controllers\ShopifyWebhookController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
     $user = \App\Models\User::first();
@@ -56,6 +58,28 @@ Route::middleware('auth')->group(function () {
     Route::delete('/generated-tags', [ProductController::class, 'deleteTags']);
 
     Route::get('/import-csv/{post}', [ImportCsvController::class, 'importCsv']);
+
+    Route::post('auto-trigger', function (Request $request) {
+        $request->validate([
+            'auto_trigger' => ['required', 'boolean'],
+        ]);
+
+        /**
+         * @var \App\Models\User $user
+         */
+        $user = Auth::user();
+        $user->update([
+            'auto_trigger' => $request->boolean('auto_trigger'),
+        ]);
+
+        return back()->with('success', 'Auto trigger setting updated successfully.');
+    });
+
+    Route::get('/user', function (Request $request) {
+        return response()->json([
+            'user' => $request->user(),
+        ]);
+    });
 });
 
 Route::get('/shopify/subscribe-webhooks', function (Shopify $shopify) {
