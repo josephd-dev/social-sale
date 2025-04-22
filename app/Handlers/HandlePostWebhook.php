@@ -43,6 +43,7 @@ class HandlePostWebhook
                         ]
                     );
 
+                    \info('The post has been created', ['post' => $post]);
                     $this->managePostAttachments->execute($postId, $user);
 
                     if ($isLive) {
