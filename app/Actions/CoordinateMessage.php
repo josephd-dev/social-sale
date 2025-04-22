@@ -3,12 +3,13 @@
 namespace App\Actions;
 
 use App\Models\Comment;
+use App\Clients\Facebook;
 use App\Clients\SmartCart;
 use Illuminate\Support\Str;
 
 class CoordinateMessage
 {
-    public function __construct(private SmartCart $smartCartClient) {}
+    public function __construct(private SmartCart $smartCartClient, private Facebook $facebook) {}
 
     public function execute(Comment $comment): void
     {
@@ -33,7 +34,15 @@ class CoordinateMessage
                 $referencesInParent = true;
             } else {
                 $post = $comment->post;
-                $message = $post->message;
+
+                if (! $post) {
+                    // TODO: Make this dynamic based on the database post. For now, we are fetching the post data from Facebook.
+                    $postId = $comment->post_id;
+                    $postDetails = $this->facebook->getPostData($postId);
+                    $message = $postDetails['message'] ?? '';
+                } else {
+                    $message = $post->message;
+                }
 
                 $message = \str_replace("'", '', $message);
                 $message = Str::squish($message);
