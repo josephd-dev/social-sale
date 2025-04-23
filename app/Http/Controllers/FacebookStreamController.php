@@ -28,7 +28,7 @@ class FacebookStreamController extends Controller
     {
         $latestLiveStream = Post::where('is_live', true)
             ->where('post_type', 'live')
-            ->with(['comments' => fn ($comments) => $comments->orderBy('facebook_created_at', 'desc')])
+            ->with(['comments' => fn ($comments) => $comments->orderBy('facebook_created_at', 'asc')])
             ->first();
 
         return response()->json([
@@ -66,7 +66,6 @@ class FacebookStreamController extends Controller
                 $validator->errors()->add('message', 'At least one of message or attachment fields is required.');
             }
         })->validate();
-
         $post_id = $post->facebook_id;
         $data = $request->only(['message', 'attachment_id', 'attachment_share_url', 'attachment_url']);
         if ($request->hasFile('source')) {
