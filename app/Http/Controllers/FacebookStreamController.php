@@ -54,7 +54,7 @@ class FacebookStreamController extends Controller
     public function postComment(Request $request, Post $post, Facebook $facebookClient)
     {
         $validator = Validator::make($request->all(), [
-            'message' => 'nullable|string',
+            'message' => $request->all() ? 'nullable|string' : 'required|string',
             'attachment_id' => 'nullable|string',
             'attachment_share_url' => 'nullable|url',
             'attachment_url' => 'nullable|url',
