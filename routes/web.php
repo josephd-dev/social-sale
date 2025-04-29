@@ -1,18 +1,16 @@
 <?php
 
 use App\Clients\Shopify;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
-use Illuminate\Http\Request as HttpRequest;
 use App\Http\Controllers\CommentsController;
 use App\Http\Controllers\ImportCsvController;
 use App\Http\Controllers\FacebookOAuthController;
 use App\Http\Controllers\FacebookStreamController;
 use App\Http\Controllers\ShopifyWebhookController;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
     $user = \App\Models\User::first();
@@ -61,7 +59,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/import-csv/{post}', [ImportCsvController::class, 'importCsv']);
 
-    Route::post('auto-trigger', function (HttpRequest $request) {
+    Route::post('auto-trigger', function (Request $request) {
         $request->validate([
             'auto_trigger' => ['required', 'boolean'],
         ]);
