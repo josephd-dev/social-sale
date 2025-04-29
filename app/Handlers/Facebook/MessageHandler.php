@@ -37,16 +37,15 @@ class MessageHandler
 
             return;
         }
-        switch ($buttonPayload->action) {
-            case 'ADD_TO_WAITLIST':
-                $this->addToWaitList->execute($user, $product, $comment);
-                break;
-            case 'YES_ACTION':
-            case 'RESERVE_PRODUCT':
-                $this->reserveProduct->execute($user, $product, $comment);
-                break;
-            default:
-                \logger()->warning('Unhandled postback action.', ['action' => $buttonPayload->action]);
+
+        if ($buttonPayload->action === 'ADD_TO_WAITLIST') {
+            $this->addToWaitList->execute($user, $product, $comment);
+
+            return;
+        } elseif ($buttonPayload->action === 'RESERVE_PRODUCT') {
+            $this->reserveProduct->execute($user, $product, $comment);
+
+            return;
         }
     }
 
