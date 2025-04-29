@@ -11,6 +11,8 @@ use App\Http\Controllers\ImportCsvController;
 use App\Http\Controllers\FacebookOAuthController;
 use App\Http\Controllers\FacebookStreamController;
 use App\Http\Controllers\ShopifyWebhookController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 Route::get('/', function () {
     $user = \App\Models\User::first();
@@ -73,6 +75,11 @@ Route::middleware('auth')->group(function () {
         ]);
 
         return back()->with('success', 'Auto trigger setting updated successfully.');
+    });
+    Route::get('/user', function (Request $request) {
+        return response()->json([
+            'user' => $request->user(),
+        ]);
     });
 });
 

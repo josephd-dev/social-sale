@@ -44,7 +44,6 @@ class UpdateProductHandler
         ]);
         $systemTag = $localProduct->tags()->where('is_system_tag', true)->first();
         $this->addTags->execute($localProduct, $product['tags'], $systemTag);
-
         $this->addVariants->execute($localProduct, $product['variants']);
 
         logger()->info('Updated product', ['product_id' => $localProduct->id, 'shopify_id' => $productId]);

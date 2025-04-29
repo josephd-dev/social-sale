@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Post;
 use Inertia\Inertia;
 use App\Models\Comment;
+use App\Models\Variant;
 use App\Clients\Facebook;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -27,7 +28,7 @@ class FacebookStreamController extends Controller
     {
         $latestLiveStream = Post::where('is_live', true)
             ->where('post_type', 'live')
-            ->with(['comments' => fn ($comments) => $comments->orderBy('facebook_created_at', 'desc')])
+            ->with(['comments' => fn ($comments) => $comments->orderBy('facebook_created_at', 'asc')])
             ->first();
 
         return response()->json([
@@ -53,7 +54,7 @@ class FacebookStreamController extends Controller
     public function postComment(Request $request, Post $post, Facebook $facebookClient)
     {
         $validator = Validator::make($request->all(), [
-            'message' => 'nullable|string',
+            'message' => $request->all() ? 'nullable|string' : 'required|string',
             'attachment_id' => 'nullable|string',
             'attachment_share_url' => 'nullable|url',
             'attachment_url' => 'nullable|url',
@@ -65,7 +66,6 @@ class FacebookStreamController extends Controller
                 $validator->errors()->add('message', 'At least one of message or attachment fields is required.');
             }
         })->validate();
-
         $post_id = $post->facebook_id;
         $data = $request->only(['message', 'attachment_id', 'attachment_share_url', 'attachment_url']);
         if ($request->hasFile('source')) {

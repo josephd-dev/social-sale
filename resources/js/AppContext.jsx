@@ -16,9 +16,47 @@ export const AppProvider = ({ children }) => {
     const commentSubmitBtnRef = useRef(null);
 
     useEffect(() => {
+        const fetchUserSettings = async () => {
+            try {
+                const response = await axios.get("/user");
+                const { auto_trigger } = response.data.user;
+                const autoTagToggle = document.getElementById("autoTagToggle");
+                if (autoTagToggle) {
+                    autoTagToggle.checked = auto_trigger;
+                }
+            } catch (error) {
+                console.error("Error fetching user settings:", error);
+            }
+        };
+
+        fetchUserSettings();
+
         const handleSearchProduct = (event) => {
             const query = event.detail.query;
             setSearchQuery(query);
+        };
+
+        const handleAutoTagToggle = async (event) => {
+            const enabled = event.detail.enabled;
+            console.log("autoTagToggle received:", enabled);
+
+            try {
+                await axios.post("/auto-trigger", { auto_trigger: enabled });
+                notifications.show({
+                    title: "Auto Tagging",
+                    message: `Auto Tagging has been ${
+                        enabled ? "enabled" : "disabled"
+                    }.`,
+                    color: "green",
+                });
+            } catch (error) {
+                console.error("Error toggling auto-tagging:", error);
+                notifications.show({
+                    title: "Error",
+                    message: "Failed to toggle Auto Tagging.",
+                    color: "red",
+                });
+            }
         };
 
         const handleKeyPress = (event) => {
@@ -31,12 +69,14 @@ export const AppProvider = ({ children }) => {
         };
 
         window.addEventListener("searchProduct", handleSearchProduct);
+        window.addEventListener("autoTagToggle", handleAutoTagToggle);
 
         const inputElement = document.getElementById("searchQuery");
         inputElement.addEventListener("keydown", handleKeyPress);
 
         return () => {
             window.removeEventListener("searchProduct", handleSearchProduct);
+            window.removeEventListener("autoTagToggle", handleAutoTagToggle);
             inputElement.removeEventListener("keydown", handleKeyPress);
         };
     }, [searchQuery]);
