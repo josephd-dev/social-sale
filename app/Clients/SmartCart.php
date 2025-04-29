@@ -39,6 +39,11 @@ class SmartCart
         return $this->http->post("/customer/{$customerId}/reserve-product", ['product_id' => $productId])->json();
     }
 
+    public function addProductToWaitList(int $customerId, int $productId): array
+    {
+        return $this->http->post("/customer/{$customerId}/waitlist/add-product", ['product_id' => $productId])->json();
+    }
+
     public static function authorizationUrl(array $params): string
     {
         $query = http_build_query($params);
