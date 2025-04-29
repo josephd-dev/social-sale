@@ -39,10 +39,12 @@ class MessageHandler
         }
         \info('The action is', [$buttonPayload->action]);
         if ($buttonPayload->action === 'ADD_TO_WAITLIST') {
+            \info('Adding to waitlist', ['user' => $user, 'product' => $product, 'comment' => $comment]);
             $this->addToWaitList->execute($user, $product, $comment);
 
             return;
         } elseif ($buttonPayload->action === 'RESERVE_PRODUCT') {
+            \info('Reserving product', ['user' => $user, 'product' => $product, 'comment' => $comment]);
             $this->reserveProduct->execute($user, $product, $comment);
 
             return;

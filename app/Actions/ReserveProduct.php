@@ -13,6 +13,7 @@ class ReserveProduct
     public function execute(array $user, Product $product, Comment $comment): void
     {
         $response = $this->smartCartClient->reserveProduct($user['sc_id'], $product->shopify_id);
+        \info('The response from reserve product is', ['response' => $response]);
         if ($response['error']) {
             $hasWaitListTag = $product->tags->contains(function ($tag) {
                 return str_contains(strtolower($tag->name), 'wait');
@@ -21,6 +22,7 @@ class ReserveProduct
                 $this->sendWaitMessage->execute($user, $product, $comment, $response);
             }
         } else {
+            \info('Sending Message for product reservation confirmation');
             $this->sendReplyMessage->execute($user, $product, $comment, $response);
         }
     }
