@@ -37,7 +37,7 @@ class MessageHandler
 
             return;
         }
-
+        \info('The action is', [$buttonPayload->action]);
         if ($buttonPayload->action === 'ADD_TO_WAITLIST') {
             $this->addToWaitList->execute($user, $product, $comment);
 
@@ -64,7 +64,7 @@ class MessageHandler
 
         // @phpstan-ignore-next-line
         $user = ['name' => $comment->commenter, 'id' => $comment->facebook_user_id, 'type' => 'messenger', 'sc_id' => $customer['id']];
-        \info('Prepared user data for reservation / wishlist', ['user' => $user, 'product' => $product, 'comment' => $comment]);
+        \info('Prepared user data for reservation / wishlist', ['user' => $user]);
 
         return [$comment, $product, $user];
     }
