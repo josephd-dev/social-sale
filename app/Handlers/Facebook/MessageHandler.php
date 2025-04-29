@@ -64,7 +64,7 @@ class MessageHandler
 
         // @phpstan-ignore-next-line
         $user = ['name' => $comment->commenter, 'id' => $comment->facebook_user_id, 'type' => 'messenger', 'sc_id' => $customer['id']];
-        \info('Prepared user data for reservation / wishlist', ['user' => $user]);
+        \info('Prepared user data for reservation / wishlist', ['user' => $user, 'product' => $product, 'comment' => $comment]);
 
         return [$comment, $product, $user];
     }
