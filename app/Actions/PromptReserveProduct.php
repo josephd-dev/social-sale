@@ -53,17 +53,17 @@ class PromptReserveProduct
                 'url' => $product->storeUrl(),
                 'webview_height_ratio' => 'tall',
             ],
-            'buttons' => array_map(function ($option) use ($product, $comment) {
-                return [
+            'buttons' => [
+                [
                     'type' => 'postback',
-                    'title' => $option['title'],
+                    'title' => 'Reserve',
                     'payload' => json_encode([
-                        'action' => $option['action'],
+                        'action' => 'RESERVE_PRODUCT',
                         'productId' => $product->id,
                         'commentId' => $comment->id,
                     ]),
-                ];
-            }, $options),
+                ],
+            ],
         ];
 
         return [
