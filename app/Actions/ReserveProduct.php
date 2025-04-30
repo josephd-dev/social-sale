@@ -20,6 +20,10 @@ class ReserveProduct
             });
             if ($hasWaitListTag) {
                 $this->sendWaitMessage->execute($user, $product, $comment, $response);
+            } else {
+                // TODO: We'll remove this in the future when waitlist is implemented
+                \info('Sending Message for product reservation confirmation');
+                $this->sendReplyMessage->execute($user, $product, $comment, $response);
             }
         } else {
             \info('Sending Message for product reservation confirmation');
