@@ -38,7 +38,6 @@ class SendReplyMessage
             'title' => $product->name,
             'image_url' => $product->image_url,
             'subtitle' => $messageDetails['error'] ? $messageDetails['message'] : 'The product has been reserved. Please check your cart.',
-            // 'subtitle' => 'The product has been reserved. Please check your cart.',
             'default_action' => [
                 'type' => 'web_url',
                 'url' => $product->storeUrl(),
