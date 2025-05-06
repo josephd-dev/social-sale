@@ -110,6 +110,13 @@ export const AppProvider = ({ children }) => {
                         position: "top-left",
                     });
                 }
+                if (data?.autoTrigger) {
+                    notifications.show({
+                        message: `"${autoTrigger?.productName}" (SKU: ${autoTrigger?.sku}) has been assigned trigger "${autoTrigger?.triggerTag}". Inventory: ${autoTrigger?.quantity}`,
+                        color: "green",
+                        position: "top-left",
+                    });
+                }
                 notifications.show({
                     title: "Product SKU Found! It has been copied to clipboard.",
                     color: "green",
