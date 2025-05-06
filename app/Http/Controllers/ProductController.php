@@ -59,6 +59,7 @@ class ProductController extends Controller
                 'sku' => $sku,
                 'productName' => $productName,
                 'triggerTag' => $autoTrigger,
+                'quantity' => $quantity,
             ];
         }
 
