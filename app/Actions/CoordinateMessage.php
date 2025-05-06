@@ -72,10 +72,13 @@ class CoordinateMessage
         $user = ['name' => $commenter, 'id' => $comment->facebook_id, 'type' => 'commenter'];
 
         if ($customer) {
+            \info('The customer found while sending message', ['customer' => $customer]);
             if ($comment->messageContains('reserve')) {
                 $user['sc_id'] = $customer['id'];
+                \info('The customer found and the comment has reserve', ['comment' => $comment, 'product' => $product]);
                 \app(ReserveProduct::class)->execute($user, $product, $comment);
             } else {
+                \info('The customer found and has not reserve keyword in comment. Sending message for reservation', ['comment' => $comment]);
                 \app(PromptReserveProduct::class)->execute($user, $referencedProducts, $comment);
             }
         } else {
