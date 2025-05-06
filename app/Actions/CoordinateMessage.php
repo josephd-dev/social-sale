@@ -82,9 +82,12 @@ class CoordinateMessage
                 \app(PromptReserveProduct::class)->execute($user, $referencedProducts, $comment);
             }
         } else {
+            \info('The customer not found while sending message', ['customer' => $customer]);
             if ($comment->messageContains('reserve')) {
+                \info('The customer not found and the comment has reserve', ['comment' => $comment, 'product' => $product]);
                 \app(PromptAuthorizationAndReserveProduct::class)->execute($user, $product, $comment);
             } else {
+                \info('The customer not found and has not reserve keyword in comment. Sending message for reservation', ['comment' => $comment]);
                 \app(ProductMessage::class)->execute($user, $product, $comment);
             }
         }
