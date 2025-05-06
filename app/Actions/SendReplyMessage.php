@@ -33,7 +33,6 @@ class SendReplyMessage
 
     private function buildMessage(array $recipient, Product $product, array $messageDetails): array
     {
-        \info('Building message', ['recipient' => $recipient, 'product' => $product]);
         $element = [
             'title' => $product->name,
             'image_url' => $product->image_url,

@@ -65,6 +65,18 @@
                             </x-dropdown-link>
                         @endif
 
+                        <div class="px-4 py-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="autoTagToggleMain" class="text-sm text-gray-700 dark:text-gray-300 cursor-pointer">Auto Tag</label>
+                                <input
+                                    type="checkbox"
+                                    id="autoTagToggleMain"
+                                    class="toggle-checkbox h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                    onchange="dispatchAutoTagToggleEvent(this.checked)"
+                                />
+                            </div>
+                        </div>
+
                         <x-dropdown-link :href="route('profile.edit')">
                             {{ __('Profile') }}
                         </x-dropdown-link>
@@ -116,6 +128,17 @@
 
         <!-- Responsive Settings Options -->
         <div class="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600">
+             <div class="px-4 py-2 border-b">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="autoTagToggleResponsive" class="text-sm text-gray-700 dark:text-gray-300 cursor-pointer">Auto Tag</label>
+                                <input
+                                    type="checkbox"
+                                    id="autoTagToggleResponsive"
+                                    class="toggle-checkbox h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                                    onchange="dispatchAutoTagToggleEvent(this.checked)"
+                                />
+                            </div>
+                        </div>
             <div class="px-4">
                 <div class="font-medium text-base text-gray-800 dark:text-gray-200">{{ Auth::user()->name }}</div>
                 <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
@@ -147,16 +170,42 @@
 
 
 <script>
-        document.getElementById('searchQuery').addEventListener('input', function(event) {
-            setTimeout(() => {
+    function dispatchAutoTagToggleEvent(isChecked) {
+        console.log("dispatching autoTagToggle", isChecked);
+        const toggleEvent = new CustomEvent('autoTagToggle', { detail: { enabled: isChecked } });
+        window.dispatchEvent(toggleEvent);
+    }
+
+    document.getElementById('searchQuery').addEventListener('input', function(event) {
+        setTimeout(() => {
             const searchQuery = document.getElementById('searchQuery').value;
             console.log("dispatching searchQuery", searchQuery);
             const searchEvent = new CustomEvent('searchProduct', { detail: { query: searchQuery } });
             window.dispatchEvent(searchEvent);
-            }, 50);
-        });
+        }, 50);
+    });
 
-        window.addEventListener('resetSearchField', function() {
-            document.getElementById('searchQuery').value = '';
-        });
+    window.addEventListener('resetSearchField', function() {
+        document.getElementById('searchQuery').value = '';
+    });
+
+    async function fetchUserSettings() {
+        try {
+            const response = await fetch('/user');
+            const data = await response.json();
+            const autoTriggerCheckboxes = [
+                document.getElementById('autoTagToggleMain'),
+                document.getElementById('autoTagToggleResponsive')
+            ];
+            autoTriggerCheckboxes.forEach(checkbox => {
+                if (checkbox) {
+                    checkbox.checked = data.user.auto_trigger;
+                }
+            });
+        } catch (error) {
+            console.error('Error fetching user settings:', error);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', fetchUserSettings);
 </script>

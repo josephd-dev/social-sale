@@ -40,10 +40,6 @@ class PromptReserveProduct
     private function buildSingleProductMessage(array $recipient, Product $product, Comment $comment): array
     {
         \info('Building single product message.', ['comment_id' => $comment->id]);
-        $options = [
-            ['title' => 'Yes', 'action' => 'YES_ACTION'],
-            ['title' => 'No', 'action' => 'NO_ACTION'],
-        ];
         $element = [
             'title' => $product->name,
             'image_url' => $product->image_url,
@@ -53,17 +49,17 @@ class PromptReserveProduct
                 'url' => $product->storeUrl(),
                 'webview_height_ratio' => 'tall',
             ],
-            'buttons' => array_map(function ($option) use ($product, $comment) {
-                return [
+            'buttons' => [
+                [
                     'type' => 'postback',
-                    'title' => $option['title'],
+                    'title' => 'Reserve',
                     'payload' => json_encode([
-                        'action' => $option['action'],
+                        'action' => 'RESERVE_PRODUCT',
                         'productId' => $product->id,
                         'commentId' => $comment->id,
                     ]),
-                ];
-            }, $options),
+                ],
+            ],
         ];
 
         return [

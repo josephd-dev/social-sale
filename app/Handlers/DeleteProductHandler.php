@@ -8,7 +8,9 @@ class DeleteProductHandler
 {
     public function handle(array $product): void
     {
-        logger()->info('Deleting product', ['product_id' => $product['id'], 'shopify_id' => $product['shopify_id']]);
-        Product::where('shopify_id', $product['id'])->delete();
+        logger()->info('Deleting product', ['product_id' => $product['id']]);
+        $product = Product::where('shopify_id', $product['id'])->first();
+        $product->tags()->delete();
+        $product->delete();
     }
 }

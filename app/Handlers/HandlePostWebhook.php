@@ -14,11 +14,13 @@ class HandlePostWebhook
 
     public function execute(array $change): void
     {
-        \logger()->info('Handling new post', ['change' => $change]);
         $postId = $change['value']['post_id'];
         $pageId = (int) explode('_', $postId)[0];
         $itemType = $change['value']['item'];
         $message = $change['value']['message'] ?? null;
+
+        //TODO: Need to implement this logic after confirmation of post structure
+        // $new = explode(PHP_EOL, $message);
 
         $user = User::where('facebook_page_id', $pageId)->first();
 

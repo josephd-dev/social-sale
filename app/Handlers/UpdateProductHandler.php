@@ -43,7 +43,6 @@ class UpdateProductHandler
             'short_description' => $shortDescription,
         ]);
         $systemTag = $localProduct->tags()->where('is_system_tag', true)->first();
-
         $this->addTags->execute($localProduct, $product['tags'], $systemTag);
         $this->addVariants->execute($localProduct, $product['variants']);
 
