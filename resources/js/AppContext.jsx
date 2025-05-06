@@ -94,7 +94,7 @@ export const AppProvider = ({ children }) => {
                 params: { sku: query },
             });
 
-            const { message, data } = res.data;
+            const { message, data, autoTrigger } = res.data;
 
             if (message === "This product does not have any tags.") {
                 notifications.show({
@@ -110,7 +110,7 @@ export const AppProvider = ({ children }) => {
                         position: "top-left",
                     });
                 }
-                if (data?.autoTrigger) {
+                if (autoTrigger) {
                     notifications.show({
                         message: `"${autoTrigger?.productName}" (SKU: ${autoTrigger?.sku}) has been assigned trigger "${autoTrigger?.triggerTag}". Inventory: ${autoTrigger?.quantity}`,
                         color: "green",
