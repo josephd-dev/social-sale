@@ -39,7 +39,7 @@ class PromptReserveProduct
 
     private function buildSingleProductMessage(array $recipient, Product $product, Comment $comment): array
     {
-        \info('Building single product message.', ['comment_id' => $comment->id]);
+        \info('Building single product message for customer and reserved comment.', ['comment_id' => $comment->id]);
         $element = [
             'title' => $product->name,
             'image_url' => $product->image_url,
@@ -81,7 +81,7 @@ class PromptReserveProduct
      */
     private function buildCarouselMessage(array $recipient, Collection $products, Comment $comment): array
     {
-        \info('Building carousel message for multiple products.', ['comment_id' => $comment->id]);
+        \info('Building a multiple products carousel message for customer and reserved comment.', ['comment_id' => $comment->id]);
         $elements = $products->map(function (Product $product) use ($comment) {
             return [
                 'title' => $product->name,
