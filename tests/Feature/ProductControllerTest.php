@@ -5,11 +5,12 @@ namespace Tests\Feature;
 use Tests\TestCase;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class ProductControllerTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, WithFaker;
 
     public function test_search_product_by_sku(): void
     {
@@ -20,6 +21,7 @@ class ProductControllerTest extends TestCase
                         'nodes' => [
                             [
                                 'product' => [
+                                    'id' => 'gid://shopify/Product/1234567890',
                                     'title' => 'Test Product',
                                     'tags' => ['trigger-Tag102', 'trigger-Tag2'],
                                 ],
@@ -67,6 +69,7 @@ class ProductControllerTest extends TestCase
                         'nodes' => [
                             [
                                 'product' => [
+                                    'id' => 'gid://shopify/Product/1234567890',
                                     'title' => 'Test Product',
                                     'tags' => [],
                                 ],
@@ -80,7 +83,7 @@ class ProductControllerTest extends TestCase
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->get('/search-product?sku=TESTSKU123');
-        $response->assertOk();
+        $response->assertStatus(404);
         $this->assertStringContainsString('does not have any trigger tags', $response->json('message'));
     }
 }
