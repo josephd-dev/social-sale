@@ -5,29 +5,55 @@ namespace App\Actions;
 use App\Models\Comment;
 use App\Models\Product;
 use App\Clients\SmartCart;
+use Illuminate\Support\Collection;
 
 class ReserveProduct
 {
-    public function __construct(private SmartCart $smartCartClient, private SendReplyMessage $sendReplyMessage) {}
+    public function __construct(
+        private SmartCart $smartCartClient,
+        private SendReplyMessage $sendReplyMessage
+    ) {}
 
-    public function execute(array $user, Product $product, Comment $comment): void
+    /**
+     * @param  Collection<int, Product>  $products
+     */
+    public function execute(array $user, Collection $products, Comment $comment): void
     {
-        $response = $this->smartCartClient->reserveProduct($user['sc_id'], $product->shopify_id);
-        \info('The response from reserve product is', ['response' => $response]);
-        if ($response['error']) {
+        $productResponses = $products->mapWithKeys(function (Product $product) use ($user) {
+            $response = $this->smartCartClient->reserveProduct($user['sc_id'], $product->shopify_id);
+            \info("Reservation response for product {$product->id}", ['response' => $response]);
+
+            // Placeholder for future waitlist logic
             // $hasWaitListTag = $product->tags->contains(function ($tag) {
             //     return str_contains(strtolower($tag->name), 'wait');
             // });
-            // if ($hasWaitListTag) {
+            // if ($response['error'] && $hasWaitListTag) {
             //     $this->sendWaitMessage->execute($user, $product, $comment, $response);
-            // } else {
-            // TODO: We'll remove this in the future when waitlist is implemented
-            \info('Sending Message for product reservation confirmation');
-            $this->sendReplyMessage->execute($user, $product, $comment, $response);
+            //     return;
             // }
-        } else {
-            \info('Sending Message for product reservation confirmation');
-            $this->sendReplyMessage->execute($user, $product, $comment, $response);
-        }
+
+            return [$product->id => [
+                'product' => $product,
+                'response' => $response,
+            ]];
+        })->filter(); // Remove nulls in case waitlist products are handled separately in future
+
+        // Rebuild product list in original order
+        $orderedProducts = $productResponses->pluck('product');
+
+        // Build message details keyed by product ID
+        $messageDetails = $productResponses->mapWithKeys(function ($item, $productId) {
+            $response = $item['response'];
+
+            return [$productId => [
+                'error' => $response['error'] ?? false,
+                'message' => $response['error']
+                    ? ($response['message'] ?? 'There was an error reserving this product.')
+                    : 'The product has been reserved. Please check your cart.',
+            ]];
+        })->toArray();
+
+        // Send message
+        $this->sendReplyMessage->execute($user, $orderedProducts, $comment, $messageDetails);
     }
 }

@@ -45,7 +45,7 @@ class MessageHandler
             return;
         } elseif ($buttonPayload->action === 'RESERVE_PRODUCT') {
             \info('Reserving product', ['user' => $user, 'product' => $product, 'comment' => $comment]);
-            $this->reserveProduct->execute($user, $product, $comment);
+            $this->reserveProduct->execute($user, collect([$product]), $comment);
 
             return;
         }

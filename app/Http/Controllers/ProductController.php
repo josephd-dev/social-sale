@@ -36,10 +36,11 @@ class ProductController extends Controller
         $quantity = $result['data']['quantity'];
         $productId = $result['data']['productShopifyId'];
 
+        $autoTrigger = null;
         if (Auth::user()->auto_trigger) {
             $product = Product::where('shopify_id', $productId)->first();
             if ($product) {
-                $this->assignTriggerNumber->execute($product);
+                $autoTrigger = $this->assignTriggerNumber->execute($product);
             }
         }
         $message = "\"$productName\" \"$shortestTag\"";
@@ -48,10 +49,21 @@ class ProductController extends Controller
         }
         $message .= ' Reply to this comment to purchase.';
 
-        return response()->json([
+        $response = [
             'message' => $message,
             'data' => ['shortestTag' => $shortestTag],
-        ], $result['status']);
+        ];
+
+        if ($autoTrigger !== null) {
+            $response['autoTrigger'] = [
+                'sku' => $sku,
+                'productName' => $productName,
+                'triggerTag' => $autoTrigger,
+                'quantity' => $quantity,
+            ];
+        }
+
+        return response()->json($response, $result['status']);
     }
 
     public function generatedTags()

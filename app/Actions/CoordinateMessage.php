@@ -72,17 +72,23 @@ class CoordinateMessage
         $user = ['name' => $commenter, 'id' => $comment->facebook_id, 'type' => 'commenter'];
 
         if ($customer) {
+            \info('The customer found while sending message', ['customer' => $customer]);
             if ($comment->messageContains('reserve')) {
                 $user['sc_id'] = $customer['id'];
-                \app(ReserveProduct::class)->execute($user, $product, $comment);
+                \info('The customer found and the comment has reserve', ['comment' => $comment, 'product' => $product]);
+                \app(ReserveProduct::class)->execute($user, $referencedProducts, $comment);
             } else {
+                \info('The customer found and has not reserve keyword in comment. Sending message for reservation', ['comment' => $comment]);
                 \app(PromptReserveProduct::class)->execute($user, $referencedProducts, $comment);
             }
         } else {
+            \info('The customer not found while sending message', ['customer' => $customer]);
             if ($comment->messageContains('reserve')) {
-                \app(PromptAuthorizationAndReserveProduct::class)->execute($user, $product, $comment);
+                \info('The customer not found and the comment has reserve', ['comment' => $comment, 'product' => $product]);
+                \app(PromptAuthorizationAndReserveProduct::class)->execute($user, $referencedProducts, $comment);
             } else {
-                \app(ProductMessage::class)->execute($user, $product, $comment);
+                \info('The customer not found and has not reserve keyword in comment. Sending message for reservation', ['comment' => $comment]);
+                \app(ProductMessage::class)->execute($user, $referencedProducts, $comment);
             }
         }
     }
