@@ -19,11 +19,7 @@ class HandlePostWebhook
         $itemType = $change['value']['item'];
         $message = $change['value']['message'] ?? null;
 
-        //TODO: Need to implement this logic after confirmation of post structure
-        // $new = explode(PHP_EOL, $message);
-
         $user = User::where('facebook_page_id', $pageId)->first();
-
         if ($itemType === 'status') {
             $limit = 5;
             $publishedPosts = $this->facebookClient->getPagePublishedPosts($limit);

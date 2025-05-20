@@ -5,7 +5,6 @@ namespace App\Actions;
 use App\Models\Comment;
 use App\Clients\Facebook;
 use App\Clients\SmartCart;
-use Illuminate\Support\Str;
 
 class CoordinateMessage
 {
@@ -43,10 +42,6 @@ class CoordinateMessage
                 } else {
                     $message = $post->message;
                 }
-
-                $message = \str_replace("'", '', $message);
-                $message = Str::squish($message);
-
                 // Check if the post message contains the tag or name of the product
                 $referencedProducts = (new \App\Queries\ProductsInComment)($message)
                     ->limit(10)
