@@ -11,7 +11,8 @@ class ReserveProduct
 {
     public function __construct(
         private SmartCart $smartCartClient,
-        private SendReplyMessage $sendReplyMessage
+        private SendReplyMessage $sendReplyMessage,
+        private SendWaitMessage $sendWaitMessage
     ) {}
 
     /**
@@ -19,26 +20,30 @@ class ReserveProduct
      */
     public function execute(array $user, Collection $products, Comment $comment): void
     {
-        $productResponses = $products->mapWithKeys(function (Product $product) use ($user) {
+        $productResponses = $products->mapWithKeys(function (Product $product) use ($user, $comment) {
             $response = $this->smartCartClient->reserveProduct($user['sc_id'], $product->shopify_id);
             \info("Reservation response for product {$product->id}", ['response' => $response]);
 
-            // Placeholder for future waitlist logic
-            // $hasWaitListTag = $product->tags->contains(function ($tag) {
-            //     return str_contains(strtolower($tag->name), 'wait');
-            // });
-            // if ($response['error'] && $hasWaitListTag) {
-            //     $this->sendWaitMessage->execute($user, $product, $comment, $response);
-            //     return;
-            // }
+            $hasWaitListTag = $product->tags->contains(function ($tag) {
+                return str_contains(strtolower($tag->name), 'wait');
+            });
+
+            if ($response['error'] && $hasWaitListTag) {
+                $this->sendWaitMessage->execute($user, $product, $comment, $response);
+
+                return [];
+            }
 
             return [$product->id => [
                 'product' => $product,
                 'response' => $response,
             ]];
-        })->filter(); // Remove nulls in case waitlist products are handled separately in future
+        })->filter();
 
-        // Rebuild product list in original order
+        if ($productResponses->isEmpty()) {
+            return;
+        }
+
         $orderedProducts = $productResponses->pluck('product');
 
         // Build message details keyed by product ID

@@ -49,19 +49,18 @@ class SendReplyMessage
 
         $elements = $products->map(function (Product $product) use ($messageDetails) {
             $productMessage = $messageDetails[$product->id] ?? [
-                'error' => true,
-                'message' => 'Unable to determine product status.',
+                'error' => false,
+                'message' => 'The product has been reserved. Please check your cart.',
+                'is_wait_list' => false,
             ];
 
             return [
                 'title' => $product->name,
                 'image_url' => $product->image_url,
-                'subtitle' => $productMessage['error'] ? $productMessage['message'] : 'The product has been reserved. Please check your cart.',
-                'default_action' => [
-                    'type' => 'web_url',
-                    'url' => $product->storeUrl(),
-                    'webview_height_ratio' => 'tall',
-                ],
+                'subtitle' => ($productMessage['error'] || ($productMessage['is_wait_list'] ?? false))
+                    ? $productMessage['message']
+                    : 'The product has been reserved. Please check your cart.',
+                'webview_height_ratio' => 'tall',
             ];
         })->toArray();
 
@@ -81,15 +80,18 @@ class SendReplyMessage
 
     private function buildSingleProductMessage(array $recipient, Product $product, array $messageDetails): array
     {
-        $productMessage = $messageDetails[$product->id] ?? [
-            'error' => true,
-            'message' => 'Unable to determine product status.',
-        ];
+        \info('Processing messageDetails array for single product message', [
+            'product_id' => $product->id,
+            'messageDetails' => $messageDetails,
+        ]);
 
+        $productMessage = $messageDetails[$product->id] ?? $messageDetails;
         $element = [
             'title' => $product->name,
             'image_url' => $product->image_url,
-            'subtitle' => $productMessage['error'] ? $productMessage['message'] : 'The product has been reserved. Please check your cart.',
+            'subtitle' => ($productMessage['error'] || ($productMessage['is_wait_list'] ?? false))
+                ? $productMessage['message']
+                : 'The product has been reserved. Please check your cart.',
             'default_action' => [
                 'type' => 'web_url',
                 'url' => $product->storeUrl(),
