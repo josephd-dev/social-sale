@@ -29,6 +29,31 @@ export const AppProvider = ({ children }) => {
             }
         };
 
+        // Initialize notification management function on the window object
+        window.updateAutoTagNotification = (message, options = {}) => {
+            // Always hide any existing notification first
+            if (
+                typeof window.currentAutoTagNotification !== "undefined" &&
+                window.currentAutoTagNotification
+            ) {
+                notifications.hide(window.currentAutoTagNotification);
+            }
+
+            // Create a new notification
+            const notificationId = notifications.show({
+                message,
+                color: "green",
+                position: "top-left",
+                autoClose: 30000, // Stay visible for 30 seconds
+                withCloseButton: true,
+                ...options,
+            });
+
+            // Store the notification ID
+            window.currentAutoTagNotification = notificationId;
+            return notificationId;
+        };
+
         fetchUserSettings();
 
         const handleSearchProduct = (event) => {
@@ -42,13 +67,14 @@ export const AppProvider = ({ children }) => {
 
             try {
                 await axios.post("/auto-trigger", { auto_trigger: enabled });
-                notifications.show({
-                    title: "Auto Tagging",
-                    message: `Auto Tagging has been ${
+
+                // Use the global notification update function
+                window.updateAutoTagNotification(
+                    `Auto Tagging has been ${
                         enabled ? "enabled" : "disabled"
                     }.`,
-                    color: "green",
-                });
+                    { title: "Auto Tagging" }
+                );
             } catch (error) {
                 console.error("Error toggling auto-tagging:", error);
                 notifications.show({
@@ -111,11 +137,10 @@ export const AppProvider = ({ children }) => {
                     });
                 }
                 if (autoTrigger) {
-                    notifications.show({
-                        message: `"${autoTrigger?.productName}" (SKU: ${autoTrigger?.sku}) has been assigned trigger "${autoTrigger?.triggerTag}". Inventory: ${autoTrigger?.quantity}`,
-                        color: "green",
-                        position: "top-left",
-                    });
+                    // Use the global notification update function
+                    window.updateAutoTagNotification(
+                        `"${autoTrigger?.productName}" (SKU: ${autoTrigger?.sku}) has been assigned trigger "${autoTrigger?.triggerTag}". Inventory: ${autoTrigger?.quantity}`
+                    );
                 }
                 notifications.show({
                     title: "Product SKU Found! It has been copied to clipboard.",
