@@ -12,7 +12,6 @@ import { useAppContext } from "../../AppContext";
 const forceHardReload = () => {
     // Force a full page reload - this bypasses Inertia's normal handling
     const url = new URL(window.location.href);
-    url.searchParams.set("_ts", Date.now()); // Add timestamp to bust cache
     window.location.href = url.href; // Full page reload
 };
 
@@ -106,9 +105,8 @@ const Show = () => {
                 "live_stream_detected"
             );
 
-            if (currentLiveStreams?.is_live && !hasShownDetected) {
+            if (currentLiveStreams?.is_live) {
                 setLiveStreamDetected(true);
-                setConnecting(true);
 
                 // Store in session storage that we've shown the detection message
                 sessionStorage.setItem("live_stream_detected", "true");
@@ -132,7 +130,7 @@ const Show = () => {
                 setComments(currentLiveStreams?.comments);
             }
         }
-    }, []);
+    }, [isLive]);
 
     useEffect(() => {
         if (
@@ -190,29 +188,34 @@ const Show = () => {
     // };
 
     // Handle sessionStorage and page reload state
+    // Inside the useEffect for the Echo listener handling stream updates
+    const hasReloadedRef = useRef(false);
+
     useEffect(() => {
-        // When the page loads fresh, check URL parameters
-        const urlParams = new URLSearchParams(window.location.search);
-        const isReloaded = urlParams.get("t");
+        const handleStreamUpdate = (event) => {
+            const newIsLive = event.post.is_live;
 
-        // If this is a reload and we're now seeing the live stream, clear the connecting flag
-        if (isReloaded && currentLiveStreams?.is_live) {
-            setConnecting(false);
-            setIsLive(true);
-        }
+            if (newIsLive && !hasReloadedRef.current) {
+                setConnecting(true);
+                hasReloadedRef.current = true;
+                forceHardReload();
+            }
 
-        // If stream becomes not live, clear the session storage
-        if (!isLive && sessionStorage.getItem("live_stream_detected")) {
-            sessionStorage.removeItem("live_stream_detected");
-        }
+            setIsLive(newIsLive);
+        };
+
+        echo.channel("live-stream").listen(
+            ".stream.update",
+            handleStreamUpdate
+        );
 
         return () => {
-            // Cleanup on unmount
-            if (!isLive) {
-                sessionStorage.removeItem("live_stream_detected");
-            }
+            echo.channel("live-stream").stopListening(
+                ".stream.update",
+                handleStreamUpdate
+            );
         };
-    }, [isLive, currentLiveStreams]);
+    }, [isLive]);
 
     return (
         <>
