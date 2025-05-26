@@ -81,25 +81,6 @@ const Show = () => {
         const handleStreamUpdate = (event) => {
             console.log(event, "event");
 
-            // Check if we're going from not live to live
-            if (event.post.is_live === true && !isLive) {
-                setLiveStreamDetected(true);
-                setConnecting(true);
-
-                // Show notification
-                notifications.show({
-                    title: "Live Stream Detected",
-                    message: "Live stream detected and connecting...",
-                    color: "green",
-                });
-
-                // Set timeout to hard reload the page after showing message
-                setTimeout(() => {
-                    // Use our helper function to force a complete page reload
-                    forceHardReload();
-                }, 3000);
-            }
-
             setIsLive(event.post.is_live);
         };
 
