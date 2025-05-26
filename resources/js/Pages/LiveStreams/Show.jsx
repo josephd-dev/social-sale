@@ -79,6 +79,10 @@ const Show = () => {
     useEffect(() => {
         const handleStreamUpdate = (event) => {
             console.log(event, "event");
+            setConnecting(true);
+            setTimeout(() => {
+                forceHardReload();
+            }, 1500);
 
             setIsLive(event.post.is_live);
         };
