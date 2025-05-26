@@ -8,6 +8,14 @@ import { notifications } from "@mantine/notifications";
 import debounce from "lodash.debounce";
 import { useAppContext } from "../../AppContext";
 
+// Helper function to perform a hard reload of the page
+const forceHardReload = () => {
+    // Force a full page reload - this bypasses Inertia's normal handling
+    const url = new URL(window.location.href);
+    url.searchParams.set("_ts", Date.now()); // Add timestamp to bust cache
+    window.location.href = url.href; // Full page reload
+};
+
 const Show = () => {
     const { message, commentSubmitBtnRef } = useAppContext();
     const [comments, setComments] = useState([]);
@@ -18,6 +26,8 @@ const Show = () => {
     const { props } = usePage();
     const currentLiveStreams = props.current_live_streams;
     const [isLive, setIsLive] = useState(false);
+    const [connecting, setConnecting] = useState(false);
+    const [liveStreamDetected, setLiveStreamDetected] = useState(false);
 
     useEffect(() => {
         const fetchComments = async () => {
@@ -69,8 +79,27 @@ const Show = () => {
 
     useEffect(() => {
         const handleStreamUpdate = (event) => {
-            console.log(event, 'event');
-            
+            console.log(event, "event");
+
+            // Check if we're going from not live to live
+            if (event.post.is_live === true && !isLive) {
+                setLiveStreamDetected(true);
+                setConnecting(true);
+
+                // Show notification
+                notifications.show({
+                    title: "Live Stream Detected",
+                    message: "Live stream detected and connecting...",
+                    color: "green",
+                });
+
+                // Set timeout to hard reload the page after showing message
+                setTimeout(() => {
+                    // Use our helper function to force a complete page reload
+                    forceHardReload();
+                }, 3000);
+            }
+
             setIsLive(event.post.is_live);
         };
 
@@ -85,14 +114,42 @@ const Show = () => {
                 handleStreamUpdate
             );
         };
-    }, []);
+    }, [isLive]);
 
     useEffect(() => {
         console.log(currentLiveStreams);
 
         if (currentLiveStreams) {
-            setIsLive(currentLiveStreams?.is_live);
-            setComments(currentLiveStreams?.comments);
+            // Check if we need to show the "detected" message
+            const hasShownDetected = sessionStorage.getItem(
+                "live_stream_detected"
+            );
+
+            if (currentLiveStreams?.is_live && !hasShownDetected) {
+                setLiveStreamDetected(true);
+                setConnecting(true);
+
+                // Store in session storage that we've shown the detection message
+                sessionStorage.setItem("live_stream_detected", "true");
+
+                // Show notification
+                notifications.show({
+                    title: "Live Stream Detected",
+                    message: "Live stream detected and connecting...",
+                    color: "green",
+                });
+
+                // Delay setting isLive to true until after showing the connecting message
+                setTimeout(() => {
+                    // For initial page load, just transition without reload
+                    setIsLive(currentLiveStreams?.is_live);
+                    setConnecting(false);
+                    setComments(currentLiveStreams?.comments);
+                }, 3000);
+            } else {
+                setIsLive(currentLiveStreams?.is_live);
+                setComments(currentLiveStreams?.comments);
+            }
         }
     }, []);
 
@@ -151,10 +208,50 @@ const Show = () => {
     //     }
     // };
 
+    // Handle sessionStorage and page reload state
+    useEffect(() => {
+        // When the page loads fresh, check URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const isReloaded = urlParams.get("t");
+
+        // If this is a reload and we're now seeing the live stream, clear the connecting flag
+        if (isReloaded && currentLiveStreams?.is_live) {
+            setConnecting(false);
+            setIsLive(true);
+        }
+
+        // If stream becomes not live, clear the session storage
+        if (!isLive && sessionStorage.getItem("live_stream_detected")) {
+            sessionStorage.removeItem("live_stream_detected");
+        }
+
+        return () => {
+            // Cleanup on unmount
+            if (!isLive) {
+                sessionStorage.removeItem("live_stream_detected");
+            }
+        };
+    }, [isLive, currentLiveStreams]);
+
     return (
         <>
-            {isLive ? (
-                <div className="py-12 px-2 md:px-5 flex w-full justify-center items-center">
+            {connecting ? (
+                <div
+                    className="flex flex-col items-center justify-center"
+                    style={{ height: "80vh" }}
+                >
+                    <div className="text-2xl font-bold text-green-600 mb-4">
+                        Live Stream Detected
+                    </div>
+                    <div className="text-xl text-gray-700">
+                        Connecting to live stream...
+                    </div>
+                </div>
+            ) : isLive ? (
+                <div
+                    id="live-stream-container"
+                    className="py-12 px-2 md:px-5 flex w-full justify-center items-center"
+                >
                     <Card
                         withBorder
                         shadow="sm"
