@@ -8,6 +8,13 @@ import { notifications } from "@mantine/notifications";
 import debounce from "lodash.debounce";
 import { useAppContext } from "../../AppContext";
 
+// Helper function to perform a hard reload of the page
+const forceHardReload = () => {
+    // Force a full page reload - this bypasses Inertia's normal handling
+    const url = new URL(window.location.href);
+    window.location.href = url.href; // Full page reload
+};
+
 const Show = () => {
     const { message, commentSubmitBtnRef } = useAppContext();
     const [comments, setComments] = useState([]);
@@ -18,6 +25,8 @@ const Show = () => {
     const { props } = usePage();
     const currentLiveStreams = props.current_live_streams;
     const [isLive, setIsLive] = useState(false);
+    const [connecting, setConnecting] = useState(false);
+    const [liveStreamDetected, setLiveStreamDetected] = useState(false);
 
     useEffect(() => {
         const fetchComments = async () => {
@@ -85,16 +94,43 @@ const Show = () => {
                 handleStreamUpdate
             );
         };
-    }, []);
+    }, [isLive]);
 
     useEffect(() => {
         console.log(currentLiveStreams);
 
         if (currentLiveStreams) {
-            setIsLive(currentLiveStreams?.is_live);
-            setComments(currentLiveStreams?.comments);
+            // Check if we need to show the "detected" message
+            const hasShownDetected = sessionStorage.getItem(
+                "live_stream_detected"
+            );
+
+            if (currentLiveStreams?.is_live) {
+                setLiveStreamDetected(true);
+
+                // Store in session storage that we've shown the detection message
+                sessionStorage.setItem("live_stream_detected", "true");
+
+                // Show notification
+                notifications.show({
+                    title: "Live Stream Detected",
+                    message: "Live stream detected and connecting...",
+                    color: "green",
+                });
+
+                // Delay setting isLive to true until after showing the connecting message
+                setTimeout(() => {
+                    // For initial page load, just transition without reload
+                    setIsLive(currentLiveStreams?.is_live);
+                    setConnecting(false);
+                    setComments(currentLiveStreams?.comments);
+                }, 3000);
+            } else {
+                setIsLive(currentLiveStreams?.is_live);
+                setComments(currentLiveStreams?.comments);
+            }
         }
-    }, []);
+    }, [isLive]);
 
     useEffect(() => {
         if (
@@ -151,10 +187,55 @@ const Show = () => {
     //     }
     // };
 
+    // Handle sessionStorage and page reload state
+    // Inside the useEffect for the Echo listener handling stream updates
+    const hasReloadedRef = useRef(false);
+
+    useEffect(() => {
+        const handleStreamUpdate = (event) => {
+            const newIsLive = event.post.is_live;
+
+            if (newIsLive && !hasReloadedRef.current) {
+                setConnecting(true);
+                hasReloadedRef.current = true;
+                forceHardReload();
+            }
+
+            setIsLive(newIsLive);
+        };
+
+        echo.channel("live-stream").listen(
+            ".stream.update",
+            handleStreamUpdate
+        );
+
+        return () => {
+            echo.channel("live-stream").stopListening(
+                ".stream.update",
+                handleStreamUpdate
+            );
+        };
+    }, [isLive]);
+
     return (
         <>
-            {isLive ? (
-                <div className="py-12 px-2 md:px-5 flex w-full justify-center items-center">
+            {connecting ? (
+                <div
+                    className="flex flex-col items-center justify-center"
+                    style={{ height: "80vh" }}
+                >
+                    <div className="text-2xl font-bold text-green-600 mb-4">
+                        Live Stream Detected
+                    </div>
+                    <div className="text-xl text-gray-700">
+                        Connecting to live stream...
+                    </div>
+                </div>
+            ) : isLive ? (
+                <div
+                    id="live-stream-container"
+                    className="py-12 px-2 md:px-5 flex w-full justify-center items-center"
+                >
                     <Card
                         withBorder
                         shadow="sm"
