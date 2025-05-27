@@ -14,11 +14,19 @@ class ProductsInComment
      */
     public function __invoke($input): Builder
     {
-        $message = is_string($input) ? $input : $input->getCleanMessageContent();
+        if (is_string($input)) {
+            $message = $input;
+        } elseif ($input instanceof Comment) {
+            $message = $input->getCleanMessageContent();
+        } else {
+            $message = '';
+        }
 
+        $messageLines = explode(PHP_EOL, $message);
+        $messageText = implode(' ', $messageLines);
         $found = Product::query()
-            ->whereHas('tags', function ($query) use ($message) {
-                $words = explode(' ', $message);
+            ->whereHas('tags', function ($query) use ($messageText) {
+                $words = explode(' ', $messageText);
                 $words = array_map(fn ($word) => preg_replace('/[^A-Za-z0-9\-]/', '', $word), $words);
                 $query->whereIn('name', $words);
             });

@@ -36,7 +36,6 @@ class SendWaitMessage
         \info('Building wait list message.', ['product' => $product->id, 'comment' => $comment->id, 'recipient' => $recipient]);
         $options = [
             ['title' => 'Add to waitlist', 'action' => 'ADD_TO_WAITLIST'],
-            ['title' => 'Not interested', 'action' => 'DECLINE_WAITLIST'],
         ];
         $element = [
             'title' => $product->name,
