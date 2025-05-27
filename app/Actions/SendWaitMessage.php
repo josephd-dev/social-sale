@@ -40,7 +40,7 @@ class SendWaitMessage
         $element = [
             'title' => $product->name,
             'image_url' => $product->image_url,
-            'subtitle' => 'Product is out of stock. Do you want to add it to the wait list?',
+            'subtitle' => 'Product is out of stock. Do you want to add it to the waitlist?',
             'default_action' => [
                 'type' => 'web_url',
                 'url' => $product->storeUrl(),
