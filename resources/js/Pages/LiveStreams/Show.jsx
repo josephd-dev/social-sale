@@ -18,6 +18,11 @@ const Show = () => {
     const { props } = usePage();
     const currentLiveStreams = props.current_live_streams;
     const [isLive, setIsLive] = useState(false);
+    const [livestreamDetected, setLivestreamDetected] = useState(() => {
+        // Check if we've already detected a livestream in this session
+        return localStorage.getItem("livestreamDetected") === "true";
+    });
+    const [showBanner, setShowBanner] = useState(false);
 
     useEffect(() => {
         const fetchComments = async () => {
@@ -69,9 +74,14 @@ const Show = () => {
 
     useEffect(() => {
         const handleStreamUpdate = (event) => {
-            console.log(event, "event");
+            const newIsLiveState = event.post.is_live;
+            setIsLive(newIsLiveState);
 
-            setIsLive(event.post.is_live);
+            // If the livestream ends, reset the detection state
+            if (!newIsLiveState) {
+                localStorage.removeItem("livestreamDetected");
+                setLivestreamDetected(false);
+            }
         };
 
         echo.channel("live-stream").listen(
@@ -88,13 +98,39 @@ const Show = () => {
     }, []);
 
     useEffect(() => {
-        console.log(currentLiveStreams);
-
         if (currentLiveStreams) {
-            setIsLive(currentLiveStreams?.is_live);
+            const newIsLiveState = currentLiveStreams?.is_live;
+            setIsLive(newIsLiveState);
             setComments(currentLiveStreams?.comments);
+
+            // If the livestream ends, reset the detection state
+            if (!newIsLiveState) {
+                localStorage.removeItem("livestreamDetected");
+                setLivestreamDetected(false);
+            }
         }
     }, []);
+
+    // Effect for handling livestream detection and page reload
+
+    // Effect for handling livestream detection notification and page reload
+    useEffect(() => {
+        if (isLive && !livestreamDetected) {
+            // Set the state and save to localStorage to persist across reloads
+            setLivestreamDetected(true);
+            localStorage.setItem("livestreamDetected", "true");
+
+            // Show the banner
+            setShowBanner(true);
+
+            // Force a hard reload after 1 second
+            setTimeout(() => {
+                const url = new URL(window.location.href);
+
+                window.location.href = url.toString(); // Triggers full reload with cache-busting
+            }, 2000); // 1 second delay
+        }
+    }, [isLive, livestreamDetected]);
 
     useEffect(() => {
         if (
@@ -130,7 +166,6 @@ const Show = () => {
                 });
             }
         } catch (error) {
-            console.log(error);
             notifications.show({
                 title: "Error",
                 message: "An error occurred while posting the comment.",
@@ -151,9 +186,24 @@ const Show = () => {
     //     }
     // };
 
+    // We no longer need a separate effect for the banner
+    // as we're handling everything in the main effect
+
     return (
         <>
-            {isLive ? (
+            {showBanner ? (
+                <div className="flex flex-col items-center justify-center h-screen">
+                    <div className="px-4 py-3 rounded mb-4 max-w-md w-full">
+                        <div className="flex flex-col items-center mb-3">
+                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-black mb-3"></div>
+                        </div>
+
+                        <div className="text-center mt-2 ">
+                            Live stream detected and connecting...
+                        </div>
+                    </div>
+                </div>
+            ) : isLive && livestreamDetected ? (
                 <div className="py-12 px-2 md:px-5 flex w-full justify-center items-center">
                     <Card
                         withBorder
