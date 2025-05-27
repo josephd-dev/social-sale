@@ -125,7 +125,6 @@ const Show = () => {
 
             // Force a hard reload after 1 second
             setTimeout(() => {
-                const cacheBuster = Date.now();
                 const url = new URL(window.location.href);
 
                 window.location.href = url.toString(); // Triggers full reload with cache-busting
