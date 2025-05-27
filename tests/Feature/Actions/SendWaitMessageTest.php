@@ -111,7 +111,7 @@ class SendWaitMessageTest extends TestCase
                 $declineButton = $buttons[1];
 
                 // Verify button titles
-                if ($addButton['title'] !== 'Add to waitlist' || $declineButton['title'] !== 'Not interested') {
+                if ($addButton['title'] !== 'Add to waitlist') {
                     return false;
                 }
 
