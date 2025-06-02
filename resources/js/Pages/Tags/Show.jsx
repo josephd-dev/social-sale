@@ -14,10 +14,13 @@ import axios from "axios";
 
 const Show = () => {
     const { props } = usePage();
-    const tags = props.tags;
-    const [selectedTags, setSelectedTags] = useState([]);
-    console.log(tags, '  axios.delete("/generated-tags", {');
 
+    const [tags, settags] = useState(props.tags);
+    const [selectedTags, setSelectedTags] = useState([]);
+    const [checkingTags, setCheckingTags] = useState(false);
+    useEffect(() => {
+        settags(props.tags);
+    }, [props.tags]);
     useEffect(() => {
         const handleTagsUpdate = () => {
             router.reload();
@@ -57,6 +60,41 @@ const Show = () => {
                 });
         }
     };
+
+    const handleDeleteAll = () => {
+        if (confirm("Are you sure you want to delete ALL tags?")) {
+            axios
+                .delete("/generated-tags/all")
+                .then(() => {
+                    setSelectedTags([]);
+                    setCheckingTags(true);
+                    // Trigger an immediate reload to start the check process
+                    setTimeout(() => {
+                        router.reload();
+                    }, 1000);
+                })
+                .catch((error) => {
+                    console.error("Error deleting all tags:", error);
+                });
+        }
+    };
+
+    // Effect to check if tags exist after page reload
+    useEffect(() => {
+        // When checking tags is active
+        if (checkingTags && tags) {
+            // Continue checking if there are still tags
+            if (tags?.data?.length > 0) {
+                // Set a timer to reload the page
+                const timer = setTimeout(() => {
+                    router.reload();
+                }, 1000);
+                return () => clearTimeout(timer);
+            } else {
+                setCheckingTags(false);
+            }
+        }
+    }, [checkingTags, tags]);
 
     const rows = tags?.data.map((tag) => (
         <Table.Tr key={tag.id}>
@@ -105,11 +143,22 @@ const Show = () => {
                     <Card.Section withBorder py="md" px="lg">
                         <Group justify="space-between">
                             <Text fw={600}>Generated Tags</Text>
-                            {selectedTags.length > 0 && (
-                                <Button color="red" onClick={handleDelete}>
-                                    Delete Selected ({selectedTags.length})
-                                </Button>
-                            )}
+                            <div style={{ display: "flex", gap: "6px" }}>
+                                {selectedTags.length > 0 && (
+                                    <Button color="red" onClick={handleDelete}>
+                                        Delete Selected ({selectedTags.length})
+                                    </Button>
+                                )}
+                                {tags?.data.length > 0 && (
+                                    <Button
+                                        color="red"
+                                        variant="outline"
+                                        onClick={handleDeleteAll}
+                                    >
+                                        Delete All
+                                    </Button>
+                                )}
+                            </div>
                         </Group>
                     </Card.Section>
                     {tags?.data.length > 0 ? (
