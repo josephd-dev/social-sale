@@ -56,6 +56,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/search-product', [ProductController::class, 'searchProducts']);
     Route::get('/generated-tags', [ProductController::class, 'generatedTags'])->name('generated-tags');
     Route::delete('/generated-tags', [ProductController::class, 'deleteTags']);
+    Route::delete('/generated-tags/all', [ProductController::class, 'deleteAllTags'])->name('delete-all-tags');
 
     Route::get('/import-csv/{post}', [ImportCsvController::class, 'importCsv']);
 
