@@ -5,17 +5,20 @@ namespace App\Http\Controllers;
 use App\Models\Tag;
 use Inertia\Inertia;
 use App\Models\Product;
-use App\Clients\Shopify;
+use App\Actions\DeleteTags;
 use Illuminate\Http\Request;
 use App\Actions\SearchProduct;
-use App\Models\ReleasedTrigger;
-use Illuminate\Support\Facades\DB;
+use App\Jobs\DeleteAllTagsJob;
 use App\Actions\AssignTriggerNumber;
 use Illuminate\Support\Facades\Auth;
 
 class ProductController extends Controller
 {
-    public function __construct(private SearchProduct $searchProduct, private AssignTriggerNumber $assignTriggerNumber, private Shopify $shopifyClient) {}
+    public function __construct(
+        private SearchProduct $searchProduct,
+        private AssignTriggerNumber $assignTriggerNumber,
+        private DeleteTags $deleteTags,
+    ) {}
 
     public function searchProducts(Request $request)
     {
@@ -84,22 +87,34 @@ class ProductController extends Controller
             'tag_ids.*' => ['integer', 'exists:tags,id'],
         ]);
 
-        DB::transaction(function () use ($request) {
-            $tags = Tag::whereIn('id', $request->tag_ids)->get();
-            foreach ($tags as $tag) {
-                ReleasedTrigger::create(['name' => $tag->name]);
-
-                if ($tag->product_id) {
-                    $this->shopifyClient->removeTagFromProduct($tag->product->shopify_id, $tag->name);
-                }
-            }
-
-            Tag::whereIn('id', $request->tag_ids)->delete();
-        });
+        // Use the action directly for synchronous processing
+        $this->deleteTags->execute($request->tag_ids);
 
         return response()->json([
             'success' => true,
             'message' => 'Tags deleted and moved to released_triggers successfully.',
+        ]);
+    }
+
+    public function deleteAllTags()
+    {
+        // Check if there are any system tags to delete
+        $systemTagsCount = Tag::where('is_system_tag', true)->count();
+
+        if ($systemTagsCount === 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No system tags found to delete.',
+            ], 404);
+        }
+
+        // Dispatch job for background processing of all tags
+        DeleteAllTagsJob::dispatch();
+
+        return response()->json([
+            'success' => true,
+            'message' => "{$systemTagsCount} tags will be processed in the background.",
+            'data' => null,
         ]);
     }
 }
