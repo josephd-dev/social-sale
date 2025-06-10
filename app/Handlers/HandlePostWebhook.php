@@ -14,6 +14,7 @@ class HandlePostWebhook
 
     public function execute(array $change): void
     {
+        \info('Handling post webhook', ['change' => $change]);
         $postId = $change['value']['post_id'];
         $pageId = (int) explode('_', $postId)[0];
         $itemType = $change['value']['item'];
