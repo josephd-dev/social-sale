@@ -47,6 +47,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/current-live-stream', [FacebookStreamController::class, 'getLiveStream'])->name('current-live-streams');
     Route::get('/latest-comments', [FacebookStreamController::class, 'getLatestComments'])->name('latest-comments');
+    Route::get('/sync-manual-live-stream', [FacebookStreamController::class, 'syncManualLiveStream'])->name('sync-manual-live-stream');
     Route::get('/show-post/comment/{post}', [FacebookStreamController::class, 'showPostWithComments']);
     Route::post('/post-comment/{post}', [FacebookStreamController::class, 'postComment']);
 
