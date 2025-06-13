@@ -85,22 +85,38 @@ class AssignTriggerNumber
      */
     private function getNextTriggerNumber(?string $sku): string
     {
-        // First try to use a released trigger
-        $releasedTrigger = $this->releasedTriggerModel->orderBy('name', 'asc')->first();
+        $letterSequence = $this->getLetterSequenceForSku($sku);
+        
+        // First try to use a released trigger that matches the SKU pattern
+        $releasedTrigger = $this->getMatchingReleasedTrigger($letterSequence);
         if ($releasedTrigger) {
-            $triggerName = $releasedTrigger->name;
             $releasedTrigger->delete();
 
-            Log::info('Auto Trigger: Using released trigger', [
-                'trigger' => $triggerName,
-                'sku' => $sku
+            Log::info('Auto Trigger: Using matching released trigger', [
+                'trigger' => $releasedTrigger->name,
+                'sku' => $sku,
+                'letter_sequence' => $letterSequence
             ]);
 
-            return $triggerName;
+            return $releasedTrigger->name;
         }
 
         // Generate new trigger based on SKU pattern
         return $this->generateNewTriggerNumber($sku);
+    }
+
+    /**
+     * Get a released trigger that matches the letter sequence for the SKU
+     */
+    private function getMatchingReleasedTrigger(array $letterSequence): ?ReleasedTrigger
+    {
+        // Create a pattern to match any trigger starting with letters from the sequence
+        $letterPattern = '[' . implode('', $letterSequence) . ']';
+        
+        return $this->releasedTriggerModel
+            ->whereRaw("name REGEXP '^{$letterPattern}[0-9]{3}$'")
+            ->orderBy('name', 'asc')
+            ->first();
     }
 
     /**
