@@ -6,9 +6,10 @@ use Mockery;
 use Tests\TestCase;
 use App\Models\Comment;
 use App\Models\Product;
+use App\Clients\Facebook;
 use App\Clients\SmartCart;
 use App\Actions\ReserveProduct;
-use App\Actions\SendReplyMessage;
+use App\Actions\SendWaitMessage;
 use Illuminate\Support\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -20,18 +21,22 @@ class ReserveProductTest extends TestCase
 
     private $smartCartMock;
 
-    private $sendReplyMessageMock;
+    private $facebookMock;
+
+    private $sendWaitMessageMock;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->smartCartMock = Mockery::mock(SmartCart::class);
-        $this->sendReplyMessageMock = Mockery::mock(SendReplyMessage::class);
+        $this->facebookMock = Mockery::mock(Facebook::class);
+        $this->sendWaitMessageMock = Mockery::mock(SendWaitMessage::class);
 
         $this->action = new ReserveProduct(
             $this->smartCartMock,
-            $this->sendReplyMessageMock
+            $this->facebookMock,
+            $this->sendWaitMessageMock
         );
     }
 
@@ -61,6 +66,11 @@ class ReserveProductTest extends TestCase
             'message' => 'Product reserved successfully',
         ];
 
+        $messageResponse = [
+            'recipient_id' => 12345,
+            'message_id' => 'test_message_id',
+        ];
+
         // Expectations
         $this->smartCartMock
             ->shouldReceive('reserveProduct')
@@ -68,23 +78,28 @@ class ReserveProductTest extends TestCase
             ->with($userData['sc_id'], $product->shopify_id)
             ->andReturn($successResponse);
 
-        $expectedMessageDetails = [
-            $product->id => [
-                'error' => false,
-                'message' => 'The product has been reserved. Please check your cart.',
-            ],
-        ];
-
-        $this->sendReplyMessageMock
-            ->shouldReceive('execute')
+        $this->facebookMock
+            ->shouldReceive('sendMessage')
             ->once()
-            ->with($userData, Mockery::type(Collection::class), $comment, $expectedMessageDetails);
+            ->with(Mockery::on(function ($message) use ($comment, $product) {
+                return $message['recipient'] === ['comment_id' => $comment->id] &&
+                       $message['message']['attachment']['type'] === 'template' &&
+                       $message['message']['attachment']['payload']['template_type'] === 'generic' &&
+                       $message['message']['attachment']['payload']['elements'][0]['title'] === $product->name &&
+                       $message['message']['attachment']['payload']['elements'][0]['subtitle'] === 'The product has been reserved. Please check your cart.';
+            }))
+            ->andReturn($messageResponse);
 
         // Act
         $this->action->execute($userData, $products, $comment);
 
-        // Assert - Add explicit assertion to avoid "risky" test warning
-        $this->assertTrue(true, 'Product was successfully reserved');
+        // Assert
+        $this->assertDatabaseHas('private_messages', [
+            'comment_id' => $comment->id,
+            'page_id' => $comment->getPageId(),
+            'recipient_id' => $messageResponse['recipient_id'],
+            'message_id' => $messageResponse['message_id'],
+        ]);
     }
 
     public function test_handles_reservation_error_response(): void
@@ -107,6 +122,11 @@ class ReserveProductTest extends TestCase
             'message' => 'Product out of stock',
         ];
 
+        $messageResponse = [
+            'recipient_id' => 12345,
+            'message_id' => 'test_message_id',
+        ];
+
         // Expectations
         $this->smartCartMock
             ->shouldReceive('reserveProduct')
@@ -114,23 +134,28 @@ class ReserveProductTest extends TestCase
             ->with($userData['sc_id'], $product->shopify_id)
             ->andReturn($errorResponse);
 
-        $expectedMessageDetails = [
-            $product->id => [
-                'error' => true,
-                'message' => 'Product out of stock',
-            ],
-        ];
-
-        $this->sendReplyMessageMock
-            ->shouldReceive('execute')
+        $this->facebookMock
+            ->shouldReceive('sendMessage')
             ->once()
-            ->with($userData, Mockery::type(Collection::class), $comment, $expectedMessageDetails);
+            ->with(Mockery::on(function ($message) use ($comment, $product) {
+                return $message['recipient'] === ['comment_id' => $comment->id] &&
+                       $message['message']['attachment']['type'] === 'template' &&
+                       $message['message']['attachment']['payload']['template_type'] === 'generic' &&
+                       $message['message']['attachment']['payload']['elements'][0]['title'] === $product->name &&
+                       $message['message']['attachment']['payload']['elements'][0]['subtitle'] === 'Product out of stock';
+            }))
+            ->andReturn($messageResponse);
 
         // Act
         $this->action->execute($userData, $products, $comment);
 
-        // Assert - Add explicit assertion to avoid "risky" test warning
-        $this->assertTrue(true, 'Product reservation error was handled correctly');
+        // Assert
+        $this->assertDatabaseHas('private_messages', [
+            'comment_id' => $comment->id,
+            'page_id' => $comment->getPageId(),
+            'recipient_id' => $messageResponse['recipient_id'],
+            'message_id' => $messageResponse['message_id'],
+        ]);
     }
 
     public function test_reserves_multiple_products(): void
@@ -161,6 +186,11 @@ class ReserveProductTest extends TestCase
             'message' => 'Product 2 reserved successfully',
         ];
 
+        $messageResponse = [
+            'recipient_id' => 12345,
+            'message_id' => 'test_message_id',
+        ];
+
         // Expectations
         $this->smartCartMock
             ->shouldReceive('reserveProduct')
@@ -174,27 +204,29 @@ class ReserveProductTest extends TestCase
             ->with($userData['sc_id'], $product2->shopify_id)
             ->andReturn($response2);
 
-        $expectedMessageDetails = [
-            $product1->id => [
-                'error' => false,
-                'message' => 'The product has been reserved. Please check your cart.',
-            ],
-            $product2->id => [
-                'error' => false,
-                'message' => 'The product has been reserved. Please check your cart.',
-            ],
-        ];
-
-        $this->sendReplyMessageMock
-            ->shouldReceive('execute')
+        $this->facebookMock
+            ->shouldReceive('sendMessage')
             ->once()
-            ->with($userData, Mockery::type(Collection::class), $comment, $expectedMessageDetails);
+            ->with(Mockery::on(function ($message) use ($comment, $product1, $product2) {
+                return $message['recipient'] === ['comment_id' => $comment->id] &&
+                       $message['message']['attachment']['type'] === 'template' &&
+                       $message['message']['attachment']['payload']['template_type'] === 'generic' &&
+                       count($message['message']['attachment']['payload']['elements']) === 2 &&
+                       $message['message']['attachment']['payload']['elements'][0]['title'] === $product1->name &&
+                       $message['message']['attachment']['payload']['elements'][1]['title'] === $product2->name;
+            }))
+            ->andReturn($messageResponse);
 
         // Act
         $this->action->execute($userData, $products, $comment);
 
-        // Assert - Add explicit assertion to avoid "risky" test warning
-        $this->assertTrue(true, 'Multiple products were successfully reserved');
+        // Assert
+        $this->assertDatabaseHas('private_messages', [
+            'comment_id' => $comment->id,
+            'page_id' => $comment->getPageId(),
+            'recipient_id' => $messageResponse['recipient_id'],
+            'message_id' => $messageResponse['message_id'],
+        ]);
     }
 
     public function test_handles_mixed_reservation_responses(): void
@@ -225,6 +257,11 @@ class ReserveProductTest extends TestCase
             'message' => 'Product out of stock',
         ];
 
+        $messageResponse = [
+            'recipient_id' => 12345,
+            'message_id' => 'test_message_id',
+        ];
+
         // Expectations
         $this->smartCartMock
             ->shouldReceive('reserveProduct')
@@ -238,27 +275,33 @@ class ReserveProductTest extends TestCase
             ->with($userData['sc_id'], $product2->shopify_id)
             ->andReturn($errorResponse);
 
-        $expectedMessageDetails = [
-            $product1->id => [
-                'error' => false,
-                'message' => 'The product has been reserved. Please check your cart.',
-            ],
-            $product2->id => [
-                'error' => true,
-                'message' => 'Product out of stock',
-            ],
-        ];
-
-        $this->sendReplyMessageMock
-            ->shouldReceive('execute')
+        $this->facebookMock
+            ->shouldReceive('sendMessage')
             ->once()
-            ->with($userData, Mockery::type(Collection::class), $comment, $expectedMessageDetails);
+            ->with(Mockery::on(function ($message) use ($comment, $product1, $product2) {
+                $elements = $message['message']['attachment']['payload']['elements'];
+
+                return $message['recipient'] === ['comment_id' => $comment->id] &&
+                       $message['message']['attachment']['type'] === 'template' &&
+                       $message['message']['attachment']['payload']['template_type'] === 'generic' &&
+                       count($elements) === 2 &&
+                       $elements[0]['title'] === $product1->name &&
+                       $elements[0]['subtitle'] === 'The product has been reserved. Please check your cart.' &&
+                       $elements[1]['title'] === $product2->name &&
+                       $elements[1]['subtitle'] === 'Product out of stock';
+            }))
+            ->andReturn($messageResponse);
 
         // Act
         $this->action->execute($userData, $products, $comment);
 
-        // Assert - Add explicit assertion to avoid "risky" test warning
-        $this->assertTrue(true, 'Mixed reservation responses were handled correctly');
+        // Assert
+        $this->assertDatabaseHas('private_messages', [
+            'comment_id' => $comment->id,
+            'page_id' => $comment->getPageId(),
+            'recipient_id' => $messageResponse['recipient_id'],
+            'message_id' => $messageResponse['message_id'],
+        ]);
     }
 
     public function test_logs_reservation_responses(): void
@@ -281,22 +324,32 @@ class ReserveProductTest extends TestCase
             'message' => 'Product reserved successfully',
         ];
 
+        $messageResponse = [
+            'recipient_id' => 12345,
+            'message_id' => 'test_message_id',
+        ];
+
         // Expectations
         $this->smartCartMock
             ->shouldReceive('reserveProduct')
             ->once()
             ->andReturn($response);
 
-        $this->sendReplyMessageMock
-            ->shouldReceive('execute')
-            ->once();
+        $this->facebookMock
+            ->shouldReceive('sendMessage')
+            ->once()
+            ->andReturn($messageResponse);
 
         // Act
         $this->action->execute($userData, $products, $comment);
 
-        // Since we can't easily test logging without additional setup,
-        // we'll verify that the action completed by checking that our expectations were met
-        $this->assertTrue(true, 'Action executed and logging would have occurred');
+        // Assert
+        $this->assertDatabaseHas('private_messages', [
+            'comment_id' => $comment->id,
+            'page_id' => $comment->getPageId(),
+            'recipient_id' => $messageResponse['recipient_id'],
+            'message_id' => $messageResponse['message_id'],
+        ]);
     }
 
     public function test_preserves_product_order_in_reply_message(): void
@@ -331,27 +384,34 @@ class ReserveProductTest extends TestCase
                 'message' => 'Product reserved successfully',
             ]);
 
+        $messageResponse = [
+            'recipient_id' => 12345,
+            'message_id' => 'test_message_id',
+        ];
+
         // The important part of this test is verifying the product order is preserved
-        $this->sendReplyMessageMock
-            ->shouldReceive('execute')
+        $this->facebookMock
+            ->shouldReceive('sendMessage')
             ->once()
-            ->with(
-                $userData,
-                Mockery::on(function ($collection) use ($product1, $product2, $product3) {
-                    // Verify that products are in the same order as the original collection
-                    return $collection->count() === 3 &&
-                           $collection[0]->id === $product1->id &&
-                           $collection[1]->id === $product2->id &&
-                           $collection[2]->id === $product3->id;
-                }),
-                $comment,
-                Mockery::type('array')
-            );
+            ->with(Mockery::on(function ($message) use ($product1, $product2, $product3) {
+                $elements = $message['message']['attachment']['payload']['elements'];
+
+                return count($elements) === 3 &&
+                       $elements[0]['title'] === $product1->name &&
+                       $elements[1]['title'] === $product2->name &&
+                       $elements[2]['title'] === $product3->name;
+            }))
+            ->andReturn($messageResponse);
 
         // Act
         $this->action->execute($userData, $products, $comment);
 
-        // Assert - Add explicit assertion to avoid "risky" test warning
-        $this->assertTrue(true, 'Product order was preserved in the reply message');
+        // Assert
+        $this->assertDatabaseHas('private_messages', [
+            'comment_id' => $comment->id,
+            'page_id' => $comment->getPageId(),
+            'recipient_id' => $messageResponse['recipient_id'],
+            'message_id' => $messageResponse['message_id'],
+        ]);
     }
 }

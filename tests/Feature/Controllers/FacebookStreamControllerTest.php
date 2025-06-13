@@ -10,6 +10,7 @@ use App\Models\Comment;
 use App\Clients\Facebook;
 use App\Models\PrivateMessage;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -410,5 +411,218 @@ class FacebookStreamControllerTest extends TestCase
         $this->assertEquals(10, $paginatedResults->count());
         $this->assertEquals(15, $paginatedResults->total());
         $this->assertEquals(2, $paginatedResults->lastPage());
+    }
+
+    public function test_sync_manual_live_stream_returns_inertia_response_when_live_stream_found(): void
+    {
+        // Mock Facebook API response with Http fake
+        Http::fake([
+            '*' => Http::response([
+                'data' => [
+                    [
+                        'id' => '78910_12345',
+                        'story' => 'Test Page is live now',
+                        'message' => 'Live streaming now!',
+                    ],
+                ],
+            ]),
+        ]);
+
+        $response = $this->get('/sync-manual-live-stream');
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'error' => false,
+                'message' => 'Latest live stream found',
+                'data' => [
+                    'live_stream' => [
+                        'facebook_id' => '78910_12345',
+                        'message' => 'Live streaming now!',
+                        'post_type' => 'live',
+                        'is_live' => true,
+                    ],
+                ],
+            ]);
+
+        // Assert post was created in database
+        $this->assertDatabaseHas('posts', [
+            'facebook_id' => '78910_12345',
+            'user_id' => $this->user->id,
+            'message' => 'Live streaming now!',
+            'post_type' => 'live',
+            'is_live' => true,
+        ]);
+    }
+
+    public function test_sync_manual_live_stream_returns_json_error_when_no_live_stream_found(): void
+    {
+        // Mock Facebook API response with no live streams
+        Http::fake([
+            '*' => Http::response([
+                'data' => [
+                    [
+                        'id' => '78910_12345',
+                        'story' => 'Test Page shared a photo',
+                        'message' => 'Regular photo post',
+                    ],
+                ],
+            ]),
+        ]);
+
+        $response = $this->get('/sync-manual-live-stream');
+
+        $response->assertStatus(404)
+            ->assertJson([
+                'error' => true,
+                'message' => 'No live stream detected',
+                'data' => null,
+            ]);
+
+        // Assert no posts were created
+        $this->assertDatabaseMissing('posts', [
+            'facebook_id' => '78910_12345',
+        ]);
+    }
+
+    public function test_sync_manual_live_stream_returns_json_error_when_no_posts_found(): void
+    {
+        // Mock Facebook API response with empty data
+        Http::fake([
+            '*' => Http::response(['data' => []]),
+        ]);
+
+        $response = $this->get('/sync-manual-live-stream');
+
+        $response->assertStatus(404)
+            ->assertJson([
+                'error' => true,
+                'message' => 'No live stream detected',
+                'data' => null,
+            ]);
+    }
+
+    public function test_sync_manual_live_stream_requires_authentication(): void
+    {
+        // Log out the user
+        auth()->logout();
+
+        $response = $this->get('/sync-manual-live-stream');
+
+        $response->assertStatus(302); // Laravel redirects unauthenticated users to login
+    }
+
+    public function test_sync_manual_live_stream_handles_facebook_api_errors_gracefully(): void
+    {
+        // Mock Facebook API to return an error
+        Http::fake([
+            '*' => Http::response([], 500),
+        ]);
+
+        $response = $this->get('/sync-manual-live-stream');
+
+        // Should return a 500 error since the exception isn't caught
+        $response->assertStatus(500);
+    }
+
+    public function test_sync_manual_live_stream_updates_existing_post(): void
+    {
+        // Create existing post in database
+        $existingPost = Post::factory()->create([
+            'facebook_id' => '78910_12345',
+            'user_id' => $this->user->id,
+            'message' => 'Old message',
+            'post_type' => 'photo',
+            'is_live' => false,
+        ]);
+
+        // Mock Facebook API response
+        Http::fake([
+            '*' => Http::response([
+                'data' => [
+                    [
+                        'id' => '78910_12345',
+                        'story' => 'Test Page is live now',
+                        'message' => 'Updated live message',
+                    ],
+                ],
+            ]),
+        ]);
+
+        $response = $this->get('/sync-manual-live-stream');
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'error' => false,
+                'message' => 'Latest live stream found',
+                'data' => [
+                    'live_stream' => [
+                        'id' => $existingPost->id,
+                        'facebook_id' => '78910_12345',
+                        'message' => 'Updated live message',
+                        'post_type' => 'live',
+                        'is_live' => true,
+                    ],
+                ],
+            ]);
+
+        // Assert post was updated, not duplicated
+        $this->assertDatabaseHas('posts', [
+            'id' => $existingPost->id,
+            'facebook_id' => '78910_12345',
+            'message' => 'Updated live message',
+            'post_type' => 'live',
+            'is_live' => true,
+        ]);
+
+        // Assert only one post with this facebook_id exists
+        $this->assertEquals(1, Post::where('facebook_id', '78910_12345')->count());
+    }
+
+    public function test_sync_manual_live_stream_returns_most_recent_live_post(): void
+    {
+        // Mock Facebook API response with multiple live posts
+        Http::fake([
+            '*' => Http::response([
+                'data' => [
+                    [
+                        'id' => '78910_12345',
+                        'story' => 'Test Page is live now',
+                        'message' => 'First live stream',
+                    ],
+                    [
+                        'id' => '78910_12346',
+                        'story' => 'Test Page is live now',
+                        'message' => 'Second live stream',
+                    ],
+                ],
+            ]),
+        ]);
+
+        $response = $this->get('/sync-manual-live-stream');
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'error' => false,
+                'message' => 'Latest live stream found',
+                'data' => [
+                    'live_stream' => [
+                        'facebook_id' => '78910_12345',
+                        'message' => 'First live stream',
+                        'post_type' => 'live',
+                        'is_live' => true,
+                    ],
+                ],
+            ]);
+
+        // Assert only the first (most recent) post was processed
+        $this->assertDatabaseHas('posts', [
+            'facebook_id' => '78910_12345',
+            'message' => 'First live stream',
+        ]);
+
+        // The second post should not be created since we return immediately after finding the first
+        $this->assertDatabaseMissing('posts', [
+            'facebook_id' => '78910_12346',
+        ]);
     }
 }

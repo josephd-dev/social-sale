@@ -111,11 +111,19 @@ export const AppProvider = ({ children }) => {
                     });
                 }
                 if (autoTrigger) {
-                    notifications.show({
-                        message: `"${autoTrigger?.productName}" (SKU: ${autoTrigger?.sku}) has been assigned trigger "${autoTrigger?.triggerTag}". Inventory: ${autoTrigger?.quantity}`,
-                        color: "green",
-                        position: "top-left",
-                    });
+                    // First close any existing auto-trigger notifications
+                    notifications.hide("auto-trigger-notification");
+
+                    // Then show the new notification
+                    setTimeout(() => {
+                        notifications.show({
+                            message: `"${autoTrigger?.productName}" (SKU: ${autoTrigger?.sku}) has been assigned trigger "${autoTrigger?.triggerTag}". Inventory: ${autoTrigger?.quantity}`,
+                            color: "green",
+                            position: "top-left",
+                            autoClose: 30000, // Stay open for 30 seconds
+                            id: "auto-trigger-notification", // Unique ID to identify this notification type
+                        });
+                    }, 100); // Small delay to ensure close happens first
                 }
                 notifications.show({
                     title: "Product SKU Found! It has been copied to clipboard.",

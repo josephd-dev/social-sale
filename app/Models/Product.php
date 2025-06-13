@@ -13,7 +13,7 @@ class Product extends Model
     protected $fillable = ['shopify_id', 'name', 'handle', 'image_url', 'short_description'];
 
     /**
-     * @return HasMany<Tag, $this>
+     * @return HasMany<Tag, Product>
      */
     public function tags(): HasMany
     {
@@ -21,7 +21,7 @@ class Product extends Model
     }
 
     /**
-     * @return HasMany<Variant, $this>
+     * @return HasMany<Variant, Product>
      */
     public function variants(): HasMany
     {

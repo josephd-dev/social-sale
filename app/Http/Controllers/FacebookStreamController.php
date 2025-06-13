@@ -7,6 +7,8 @@ use Inertia\Inertia;
 use App\Models\Comment;
 use App\Clients\Facebook;
 use Illuminate\Http\Request;
+use App\Actions\GetLatestLivePost;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 
 class FacebookStreamController extends Controller
@@ -101,5 +103,38 @@ class FacebookStreamController extends Controller
         return response()->json([
             'comments' => $comments,
         ]);
+    }
+
+    public function syncManualLiveStream(GetLatestLivePost $getLatestLivePost)
+    {
+        $user = Auth::user();
+
+        if (! $user) {
+            return response()->json([
+                'error' => true,
+                'message' => 'User not authenticated',
+                'data' => null,
+            ], 401);
+        }
+
+        $result = $getLatestLivePost->execute($user);
+
+        if ($result['success']) {
+            return response()->json([
+                'error' => false,
+                'message' => 'Latest live stream found',
+                'data' => [
+                    'live_stream' => $result['data']['post'],
+                    'facebook_data' => $result['data']['facebook_data'],
+                    'sync_timestamp' => now(),
+                ],
+            ]);
+        } else {
+            return response()->json([
+                'error' => true,
+                'message' => 'No live stream detected',
+                'data' => null,
+            ], 404);
+        }
     }
 }
