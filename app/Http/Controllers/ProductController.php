@@ -43,12 +43,12 @@ class ProductController extends Controller
         if (Auth::user()->auto_trigger) {
             $product = Product::where('shopify_id', $productId)->first();
             if ($product) {
-                $autoTrigger = $this->assignTriggerNumber->execute($product);
+                $autoTrigger = $this->assignTriggerNumber->execute($product, $sku);
             }
         }
         $message = "\"$productName\" \"$shortestTag\"";
         if ($tracksInventory === true) {
-            $message .= '. Only '.($quantity > 10 ? '10+ left' : "$quantity left").'!';
+            $message .= '. Only ' . ($quantity > 10 ? '10+ left' : "$quantity left") . '!';
         }
         $message .= ' Reply to this comment to purchase.';
 
