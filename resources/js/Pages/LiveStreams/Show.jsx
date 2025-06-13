@@ -16,13 +16,36 @@ const Show = () => {
     const [hasMore, setHasMore] = useState(true);
     const commentsEndRef = useRef(null);
     const { props } = usePage();
-    const currentLiveStreams = props.current_live_streams;
+    const [currentLiveStreams, setCurrentLiveStreams] = useState(props.current_live_streams);
     const [isLive, setIsLive] = useState(false);
     const [livestreamDetected, setLivestreamDetected] = useState(() => {
         // Check if we've already detected a livestream in this session
         return localStorage.getItem("livestreamDetected") === "true";
     });
     const [showBanner, setShowBanner] = useState(false);
+
+    // Manual sync button state
+    const [syncLoading, setSyncLoading] = useState(false);
+    const [syncTimer, setSyncTimer] = useState(10);
+    const [canSync, setCanSync] = useState(false);
+    const timerRef = useRef(null);
+
+    // Timer effect for manual sync button
+    useEffect(() => {
+        if (syncTimer > 0) {
+            timerRef.current = setTimeout(() => {
+                setSyncTimer((prev) => prev - 1);
+            }, 1000);
+        } else {
+            setCanSync(true);
+        }
+
+        return () => {
+            if (timerRef.current) {
+                clearTimeout(timerRef.current);
+            }
+        };
+    }, [syncTimer]);
 
     useEffect(() => {
         const fetchComments = async () => {
@@ -109,7 +132,7 @@ const Show = () => {
                 setLivestreamDetected(false);
             }
         }
-    }, []);
+    }, [currentLiveStreams]);
 
     // Effect for handling livestream detection and page reload
 
@@ -176,18 +199,87 @@ const Show = () => {
         }
     };
 
-    // const loadMoreComments = async () => {
-    //     // Future implementation for loading more comments if necessary
-    // };
+    const handleManualSync = async () => {
+        setSyncLoading(true);
+        try {
+            const res = await axios.get('/sync-manual-live-stream');
+            
+            if (!res.data.error) {
+                // Update the current live streams state with the fetched data
+                const liveStreamData = res.data.data.live_stream;
+                setCurrentLiveStreams(liveStreamData);
+                
+                // Update other related states
+                setIsLive(true);
+                setLivestreamDetected(true);
+                localStorage.setItem("livestreamDetected", "true");
+                
+                // Update comments if available
+                if (liveStreamData.comments) {
+                    setComments(liveStreamData.comments);
+                }
+                
+                notifications.show({
+                    title: "Success",
+                    message: "Live stream found and synced!",
+                    color: "green",
+                });
+            } else {
+                notifications.show({
+                    title: "No Live Stream",
+                    message: res.data.message || "No live stream detected",
+                    color: "yellow",
+                });
+            }
+        } catch (error) {
+            if (error.response?.status === 404) {
+                notifications.show({
+                    title: "No Live Stream",
+                    message: "No live stream detected",
+                    color: "yellow",
+                });
+            } else {
+                notifications.show({
+                    title: "Error",
+                    message: "Failed to sync live stream",
+                    color: "red",
+                });
+            }
+        } finally {
+            setSyncLoading(false);
+            // Reset timer for next sync
+            setSyncTimer(10);
+            setCanSync(false);
+        }
+    };
 
-    // const handleScroll = (e) => {
-    //     if (e.target.scrollTop === 0 && hasMore) {
-    //         loadMoreComments();
-    //     }
-    // };
+    const handleSync = async () => {
+        setSyncLoading(true);
+        setCanSync(false);
+        setSyncTimer(10);
 
-    // We no longer need a separate effect for the banner
-    // as we're handling everything in the main effect
+        try {
+            const res = await axios.get(`/latest-comments`);
+            if (res.data && res.data.data && res.data.data.comments) {
+                const fetchedComments = res.data.data.comments;
+                setComments(fetchedComments);
+
+                notifications.show({
+                    title: "Sync Successful",
+                    message: "Comments synced successfully.",
+                    color: "green",
+                });
+            }
+        } catch (error) {
+            notifications.show({
+                title: "Error",
+                message: "An error occurred while syncing comments.",
+                color: "red",
+            });
+        } finally {
+            setSyncLoading(false);
+        }
+    };
 
     return (
         <>
@@ -220,6 +312,20 @@ const Show = () => {
                                     </h2>{" "}
                                     <Badge color="green">Live</Badge>
                                 </div>
+                                <Button
+                                    onClick={handleManualSync}
+                                    disabled={!canSync}
+                                    loading={syncLoading}
+                                    size="sm"
+                                    variant="light"
+                                >
+                                    {syncLoading 
+                                        ? "Syncing..." 
+                                        : canSync 
+                                            ? "Refresh" 
+                                            : `Refresh (${syncTimer}s)`
+                                    }
+                                </Button>
                             </div>
                         </Card.Section>
                         <div
@@ -269,14 +375,49 @@ const Show = () => {
                                 Send
                             </Button>
                         </form>
+                        <div className="flex justify-end mt-4">
+                            <Button
+                                onClick={handleSync}
+                                loading={syncLoading}
+                                disabled={!canSync}
+                                size="sm"
+                                variant="outline"
+                            >
+                                {syncLoading
+                                    ? "Syncing..."
+                                    : canSync
+                                    ? "Sync Comments"
+                                    : `Wait ${syncTimer}s`}
+                            </Button>
+                        </div>
                     </Card>
                 </div>
             ) : (
                 <div
-                    className="text-center text-xl font-bold flex justify-center items-center italic"
+                    className="text-center text-xl font-bold flex flex-col justify-center items-center italic"
                     style={{ height: "80vh", textDecoration: "italic" }}
                 >
-                    No Live Stream Found
+                    <div className="mb-6">No Live Stream Found</div>
+                    <div className="flex flex-col items-center gap-4">
+                        <p className="text-sm text-gray-600 max-w-md">
+                            Sometimes live streams may not be detected automatically. 
+                            Use the manual sync button below to check for live streams.
+                        </p>
+                        <Button
+                            onClick={handleManualSync}
+                            disabled={!canSync}
+                            loading={syncLoading}
+                            size="md"
+                            variant="outline"
+                        >
+                            {syncLoading 
+                                ? "Syncing..." 
+                                : canSync 
+                                    ? "Manual Sync Live Stream" 
+                                    : `Manual Sync (${syncTimer}s)`
+                            }
+                        </Button>
+                    </div>
                 </div>
             )}
         </>

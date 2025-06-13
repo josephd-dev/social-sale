@@ -42,6 +42,9 @@ class GetLatestLivePost
                     ]
                 );
 
+                // Load comments for the post
+                $post->load(['comments' => fn ($comments) => $comments->orderBy('facebook_created_at', 'desc')]);
+
                 return [
                     'success' => true,
                     'message' => 'Live stream detected',
